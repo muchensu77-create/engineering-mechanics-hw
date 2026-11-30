@@ -13,7 +13,7 @@ const TASKS = [
     desc: '研究点的位置、速度、加速度随时间的变化，不涉及受力。' }
 ];
 // 题号前缀 → 任务
-const TASK_OF = { p18: 't11', e11: 't11', p27: 't12', e12: 't12', p36: 't13', p14: 't14', p21: 't21' };
+const TASK_OF = { p18: 't11', e11: 't11', p27: 't12', e12: 't12', p36: 't13', e13: 't13', p14: 't14', p21: 't21' };
 const taskOf = id => TASK_OF[id.split('-')[0]];
 const isEx = p => p.id.startsWith('e');
 const ZONES = { k: '知识点', e: '例题', h: '作业' };
