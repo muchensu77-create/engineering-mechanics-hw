@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工程力学作业讲解</title>
-<meta name="description" content="工程力学四章 21 道作业题的分步动画讲解：平面汇交力系、平面力偶系、平面任意力系、点的运动">
+<title>工程力学讲解</title>
+<meta name="description" content="工程力学（理论力学与材料力学）知识点、例题、作业的分步动画讲解">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -228,6 +228,163 @@ sub,sup{font-size:.7em;line-height:0}
 .stuck.on{border-color:var(--known);color:var(--known)}
 .locked{color:var(--muted)}
 
+/* ===== 知识点芯片、解题路线、先想一想 ===== */
+.kps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 0;max-width:900px}
+.kps>span{font-size:12.5px;color:var(--muted);letter-spacing:.08em;margin-right:4px}
+.kchip{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--hl);padding:2px 10px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.kchip:hover{border-color:var(--hl)}
+.gap{height:22px}
+.route{display:flex;border-bottom:1px solid var(--rule);font-size:12.5px}
+.route:empty{display:none}
+.route span{flex:1;text-align:center;padding:6px 2px;color:var(--muted);border-right:1px solid var(--rule);white-space:nowrap;transition:background .3s,color .3s}
+.route span:last-child{border-right:none}
+.route span.past{color:var(--ink2)}
+.route span.on{background:var(--ink);color:var(--card);font-weight:600}
+.qz{display:none;margin:6px 0 4px;padding:10px 12px;border:1px solid var(--rule);border-left:3px solid var(--unk);background:var(--bg);cursor:default}
+li.gate .qz,.qz.done{display:block}
+li.gate .bd{display:none}
+.qq{margin:0 0 8px;font-size:14.5px}
+.qq b{color:var(--unk);margin-right:8px;font-size:13px;letter-spacing:.06em}
+.qo{display:flex;flex-direction:column;gap:6px}
+.qb{text-align:left;background:var(--card);border:1px solid var(--rule);padding:6px 12px;font-size:14.5px;cursor:pointer;line-height:1.6}
+.qb:hover:not(:disabled){border-color:var(--unk)}
+.qb:disabled{cursor:default}
+.qb.right{border-color:var(--res);background:color-mix(in srgb,var(--res) 10%,var(--card))}
+.qb.wrong{border-color:var(--known);background:color-mix(in srgb,var(--known) 8%,var(--card));text-decoration:line-through}
+.qskip{align-self:flex-start;background:none;border:none;color:var(--muted);font-size:13px;padding:2px 0;cursor:pointer;text-decoration:underline}
+.qz.done .qskip{display:none}
+.qz.done .qb:not(.right):not(.wrong){display:none}
+.qw{font-size:14px;color:var(--ink2);margin-top:6px}
+.qw:empty{display:none}
+.qz.ok .qw b{color:var(--res)}
+.qz.no .qw b{color:var(--known)}
+
+/* ===== 点读 ===== */
+.rdm .sy.k{border-bottom:1.5px dotted var(--unk);cursor:pointer}
+.rdm .sy.k:hover{background:color-mix(in srgb,var(--unk) 12%,transparent)}
+.rdm .wl.hasr{cursor:pointer;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--unk) 55%,transparent);padding-left:8px;margin-left:-8px}
+.rdm .wl.hasr:hover,.rdm .wl.open{background:color-mix(in srgb,var(--unk) 7%,transparent)}
+.rdx{font:14px/1.75 var(--sans);color:var(--ink2);background:var(--bg);border:1px solid var(--rule);border-left:3px solid var(--unk);padding:8px 12px;margin:2px 0 8px;white-space:normal}
+.rdx .btn{margin-top:6px;font-size:12.5px;padding:1px 10px}
+.pop{position:absolute;z-index:60;background:var(--card);border:1px solid var(--ink2);padding:8px 12px;font-size:14px;line-height:1.7;color:var(--ink2)}
+.pop[hidden]{display:none}
+.pop b{font-family:var(--math);font-size:16px;color:var(--ink);font-weight:400}
+.top .theme.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+
+/* ===== 知识点抽屉、知识点页 ===== */
+.kd{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:50;background:var(--card);border-left:1px solid var(--ink2);display:flex;flex-direction:column}
+.kd[hidden]{display:none}
+.kdh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.kdh b{flex:1;font:700 17px var(--serif)}
+.kdb{flex:1;overflow:auto;padding:14px 18px 30px}
+.ksum{font-size:15.5px;margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--hl);background:color-mix(in srgb,var(--hl) 8%,transparent)}
+.khow{font-size:14.5px;color:var(--ink2);margin:0 0 8px}
+.kpage .khow{max-width:820px;font-size:15px}
+.kref{margin:10px 0 2px;padding:8px 12px;background:var(--bg);border:1px solid var(--rule);border-left:3px solid var(--hl);font-size:13.5px;line-height:1.75;color:var(--ink2)}
+.kref p{margin:4px 0 0}
+.kref .kchip{border:none;border-left:none;background:none;padding:0;font-weight:600;color:var(--hl);text-decoration:underline;text-underline-offset:3px}
+.kbody{font-size:14.5px;color:var(--ink2)}
+.kbody p{margin:6px 0}
+.kw{margin:12px 0}
+.kuse{margin-top:16px;border-top:1px solid var(--rule);padding-top:8px}
+.kuse h5{margin:8px 0 4px;font:600 13px var(--sans);color:var(--muted);letter-spacing:.06em}
+.kuse div{display:flex;flex-wrap:wrap;gap:6px}
+.ulink{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--rule);padding:3px 10px;font-size:13.5px;text-decoration:none;background:var(--card)}
+.ulink span{font:600 13px var(--math);color:var(--known)}
+.ulink:hover{border-color:var(--ink2)}
+.kfull{display:inline-block;margin-top:14px;font-size:13.5px;color:var(--unk)}
+.kpage .ksum{max-width:820px;font-size:16px}
+.kpage .kbody{max-width:820px;font-size:15px}
+.kpage .kw{max-width:560px}
+.kw svg.dg{max-height:380px}
+.kpage .tag a{text-decoration:none}
+.kpage .tag a:hover{color:var(--known)}
+
+/* ===== 交互图 ===== */
+.wg{background:var(--card);border:1px solid var(--rule)}
+.wg svg.dg{display:block;width:100%;height:auto}
+.wbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-top:1px solid var(--rule);font-size:13.5px}
+.wbar label{display:flex;justify-content:space-between;width:100%;color:var(--ink2)}
+.wbar label .v{font-family:var(--math);color:var(--ink)}
+.wbar input[type=range]{width:100%;accent-color:var(--known);margin:0}
+.wbtns{display:flex;flex-wrap:wrap;gap:6px}
+.wtip{font-size:12.5px;color:var(--muted);margin-left:auto}
+.wro{padding:8px 12px 10px;border-top:1px solid var(--rule)}
+.wro:empty{display:none}
+.hdl{cursor:grab;touch-action:none}
+.hdlz{fill:transparent}
+.hdld{fill:var(--card);stroke:var(--known);stroke-width:2}
+.dragging,.dragging .hdl{cursor:grabbing}
+svg.drag{touch-action:pan-y}
+.slide{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.slid .slide{transform:translate(var(--tx),var(--ty))}
+.mv{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.instant .mv{transition:none}
+.gone{color:var(--muted);text-decoration:line-through}
+
+/* ===== 首页入口、知识点卡片、目录切换 ===== */
+.ents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px;max-width:900px}
+.ent{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--ink);padding:14px 16px;text-decoration:none}
+.ent b{font:700 20px var(--serif)}
+.ent span{font:600 15px var(--math);color:var(--known)}
+.ent small{font-size:13px;color:var(--muted)}
+.ent:hover{border-color:var(--ink2)}
+.kcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.kcard{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--hl);padding:10px 14px;text-decoration:none;position:relative}
+.kcard b{font-size:15px}
+.kcard span{font-size:13.5px;color:var(--ink2);line-height:1.7}
+.kcard i{position:absolute;right:10px;top:10px;font:12px var(--sans);color:var(--hl)}
+.kcard:hover{border-color:var(--hl)}
+.blk>h3 a{text-decoration:none}
+.blk>h3 a:hover{color:var(--known)}
+.zsw{display:flex;margin:0 14px 10px;border:1px solid var(--rule);position:sticky;top:0;z-index:3;background:var(--bg);box-shadow:0 -10px 0 var(--bg),0 6px 0 var(--bg)}
+.zsw button{flex:1;border:none;background:none;padding:6px 0;font-size:13.5px;cursor:pointer;color:var(--muted);border-right:1px solid var(--rule)}
+.zsw button:last-child{border-right:none}
+.zsw button.on{background:var(--ink);color:var(--card);font-weight:600}
+
+/* ===== 问答框 ===== */
+.aifab{position:fixed;right:22px;bottom:22px;z-index:40;width:48px;height:48px;background:var(--ink);color:var(--card);border:none;font:700 17px var(--serif);cursor:pointer}
+.aibox{position:fixed;right:16px;bottom:16px;width:min(430px,calc(100vw - 32px));height:min(600px,calc(100vh - 40px));z-index:55;background:var(--card);border:1px solid var(--ink2);display:flex;flex-direction:column}
+.aibox[hidden]{display:none}
+.ai-h{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--rule)}
+.ai-h b{flex:1;font:700 16px var(--serif)}
+.ai-h .btn{font-size:12.5px;padding:1px 9px}
+.ai-keyrow{display:flex;gap:6px;padding:8px 10px;border-bottom:1px dashed var(--rule)}
+.ai-keyrow[hidden]{display:none}
+.ai-keyin{flex:1;min-width:0;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:4px 8px;font:13px var(--math)}
+.ai-log{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.ai-m{max-width:94%;font-size:14.5px;line-height:1.7;overflow-wrap:anywhere}
+.ai-m p{margin:0 0 6px}.ai-m ul{margin:0 0 6px;padding-left:20px}
+.ai-m.me{align-self:flex-end;background:var(--ink);color:var(--card);padding:6px 10px}
+.ai-m.ai{align-self:flex-start;border-left:3px solid var(--unk);padding:2px 0 2px 10px}
+.ai-wait{color:var(--muted)}
+.ai-err{color:var(--known)}
+.ai-ctx{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;border-top:1px dashed var(--rule)}
+.ai-ctx[hidden]{display:none}
+.ai-ctx span{background:var(--soft);padding:1px 8px;max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-ctx .btn{padding:0 6px;font-size:12px}
+.ai-form{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--rule)}
+.ai-in{flex:1;min-width:0;resize:none;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:6px 8px;font:inherit;font-size:15px}
+
+@media (max-width: 960px){
+  .top .theme{padding:3px 8px}
+  .zsw{flex:0 0 auto;margin:5px 8px 5px 0;left:0;box-shadow:-10px 0 0 var(--bg),6px 0 0 var(--bg)}
+  .zsw button{padding:4px 10px;white-space:nowrap}
+  .side a.chl .t{display:inline;font-size:12px}
+  .ents{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .ent{padding:10px 10px}
+  .ent b{font-size:17px}
+  .ent small{display:none}
+  .kcards{grid-template-columns:1fr}
+  .route{font-size:12px}
+  .route span{padding:5px 1px}
+  .aifab{right:14px;bottom:calc(76px + env(safe-area-inset-bottom));width:44px;height:44px}
+  body:not(:has(.mbar)) .aifab{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .aibox{left:0;right:0;bottom:0;width:auto;height:min(80vh,600px);border-width:1px 0 0}
+  .kd{top:auto;height:82vh;width:100vw;border-left:none;border-top:1px solid var(--ink2)}
+  .qb{font-size:15px;padding:8px 12px}
+}
+
 /* 分步显隐 */
 [data-s]{opacity:0;transition:opacity .5s ease}
 [data-s].on{opacity:1}
@@ -358,10 +515,12 @@ table.sum a:hover{color:var(--known)}
 </head>
 <body>
 <header class="top">
-  <h1>工程力学作业讲解</h1>
-  <span class="sub">四章 21 题：平面汇交力系 · 平面力偶系 · 平面任意力系 · 点的运动</span>
+  <h1>工程力学讲解</h1>
+  <span class="sub">知识点 · 例题 · 作业</span>
+  <button class="theme" id="rdBtn">点读</button>
   <button class="theme" id="theme">主题</button>
 </header>
+<button class="aifab" id="aifab">问</button>
 <div class="shell">
   <nav class="side" id="nav"></nav>
   <main id="main"></main>
@@ -405,6 +564,7 @@ function lab(t) {
 }
 
 /* 简易公式：$...$ 行内，$$...$$ 独立行；#frac{}{}、#sqrt{}、#t{直立}、_ 下标、^ 上标 */
+const symKey = (b, a) => b + '_' + (a.length === 1 ? a : '{' + a + '}');
 function tex(s, up) {
   let out = '', i = 0;
   const group = () => {
@@ -433,10 +593,16 @@ function tex(s, up) {
       let j = i; while (j < s.length && /[A-Za-z]/.test(s[j])) j++;
       const w = s.slice(i, j); i = j;
       const fm = /^([A-Za-z])(sin|cos|tan)$/.exec(w);
-      if (fm && !up) { out += `<i>${fm[1]}</i>${fm[2]}`; continue; }
-      out += (w.length === 1 && !up) ? `<i>${w}</i>` : w; continue;
+      if (fm && !up) { out += `<span class="sy" data-k="${fm[1]}"><i>${fm[1]}</i></span>${fm[2]}`; continue; }
+      if (w.length === 1 && !up) {
+        let pr = ''; if (s[i] === '′') { pr = '′'; i++; }
+        if (s[i] === '_') { i++; const a = group(); out += `<span class="sy" data-k="${symKey(w + pr, a)}"><i>${w}</i>${pr}<sub>${tex(a, true)}</sub></span>`; continue; }
+        out += `<span class="sy" data-k="${w + pr}"><i>${w}</i>${pr}</span>`; continue;
+      }
+      out += w; continue;
     }
-    if ('θβγαφω'.includes(c) && !up) { out += `<i>${c}</i>`; i++; continue; }
+    if ('θβγαφω'.includes(c) && !up) { out += `<span class="sy" data-k="${c}"><i>${c}</i></span>`; i++; continue; }
+    if (c === 'Σ' && !up) { out += '<span class="sy" data-k="Σ">Σ</span>'; i++; continue; }
     if (c === '=' && !up) { out += '=<wbr>'; i++; continue; }
     if (c === ' ') { out += '&nbsp;'; i++; continue; }
     if (c === '⇒') { out += '<wbr>⇒'; i++; continue; }
@@ -576,7 +742,7 @@ const D = {
 /* ========== 题目注册与渲染 ========== */
 const PROBS = [];
 const reg = p => PROBS.push(p);
-const S = { p: null, vi: 0, cur: 0, params: {}, timer: null };
+const S = { p: null, vi: 0, cur: 0, fig: 0, params: {}, timer: null, qa: new Set() };
 const $ = sel => document.querySelector(sel);
 
 function legendHTML() {
@@ -584,21 +750,24 @@ function legendHTML() {
 }
 
 function renderProb(p) {
-  const idx = PROBS.indexOf(p), prev = PROBS[idx - 1], next = PROBS[idx + 1];
+  const seq = zoneSeq(p), idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1], z = zoneOf(p);
   const tabs = p.variants.length > 1 ? `<div class="vtabs">${p.variants.map((v, i) => `<button data-vi="${i}">${v.label}</button>`).join('')}</div>` : '';
+  const kps = (p.kp || []).filter(id => KP[id]);
+  const navA = (q, sm, right) => `<a href="#${q.id}"${right ? ' style="text-align:right"' : ''}><small>${sm}</small>${q.no || q.nav} ${q.short}</a>`;
   $('#main').innerHTML = `
   <article class="prob">
     <div class="ph">
       <div class="tag">${p.tag}</div>
       <h2>${p.title}</h2>
       <div class="orig" id="orig">${T(p.orig)}</div><button class="omore" id="omore">展开原题</button>
-      <div class="given"><b>已知</b><div>${T(p.given)}</div><b>要求</b><div>${T(p.ask)}</div></div>
+      ${p.given || p.ask ? `<div class="given">${p.given ? `<b>已知</b><div>${T(p.given)}</div>` : ''}<b>要求</b><div>${T(p.ask)}</div></div>` : ''}
+      ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${KP[id].title}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="khead">先搞懂这几个概念（左右滑动）</div>
-    <div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>
+    ${p.know ? `<div class="khead">先搞懂这几个概念（左右滑动）</div><div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>` : '<div class="gap"></div>'}
     <div class="stage">
       <div class="fig" id="fig">
         ${tabs}
+        <div class="route" id="route"></div>
         <div id="svgw"></div>
         <div class="figbar">
           <button class="btn" id="bPrev" title="上一步（←）">上一步</button>
@@ -613,12 +782,12 @@ function renderProb(p) {
       <div class="shead"><span id="shno"></span><button class="btn" id="bAll">展开全部步骤</button></div>
       <ol class="steps" id="steps"></ol>
     </div>
-    <section class="blk"><h3>作业本上这样写 <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
+    <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
     <div class="ans" id="ans"></div>
     <section class="blk" id="pitw"><h3>容易错的地方</h3><ul class="pit" id="pit"></ul></section>
     <nav class="pn">
-      ${prev ? `<a href="#${prev.id}"><small>上一题</small>${prev.nav} ${prev.short}</a>` : `<a href="#intro"><small>上一页</small>先看这页</a>`}
-      ${next && next.ch !== p.ch ? `<a href="#${CHAPTERS[next.ch].id}" style="text-align:right"><small>下一章</small>${CHAPTERS[next.ch].no} ${CHAPTERS[next.ch].name}</a>` : next ? `<a href="#${next.id}" style="text-align:right"><small>下一题</small>${next.nav} ${next.short}</a>` : `<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>`}
+      ${prev ? navA(prev, '上一' + (z === 'e' ? '例' : '题')) : `<a href="#list-${z}"><small>回到</small>${ZONES[z]}目录</a>`}
+      ${next ? navA(next, '下一' + (z === 'e' ? '例' : '题'), 1) : `<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>`}
     </nav>
     <div class="mbar"><button class="btn" id="mPrev">上一步</button><span class="mprog" id="mprog"></span><button class="btn pri" id="mNext">下一步</button></div>
   </article>`;
@@ -631,7 +800,7 @@ function renderProb(p) {
   $('#mNext').onclick = () => {
     stop();
     if (S.cur < allSteps(V()).length - 1) go(S.cur + 1);
-    else { const nx = PROBS[PROBS.indexOf(S.p) + 1]; location.hash = nx ? nx.id : 'sum'; }
+    else location.hash = next ? next.id : 'sum';
   };
   $('#bAll').onclick = () => { const el = $('#steps'); el.classList.toggle('all'); $('#bAll').textContent = el.classList.contains('all') ? '只看当前步' : '展开全部步骤'; };
   // 在图上左右滑动翻步
@@ -649,18 +818,32 @@ function renderProb(p) {
 function V() { return S.p.variants[S.vi]; }
 function pick(k) { const v = V(); return v[k] != null ? v[k] : S.p[k]; }
 
+const PH = ['读题', '选对象', '画受力图', '列方程', '解出、检查'];
 function renderVariant() {
   stopAnim();
   const v = V();
   document.querySelectorAll('.vtabs button').forEach(b => b.classList.toggle('on', +b.dataset.vi === S.vi));
   S.params = {};
   for (const k in (v.params || {})) S.params[k] = v.params[k].val;
-  S.balShown = -1;
+  S.balShown = -1; S.fig = 0;
   drawSVG(true);
+  $('#route').innerHTML = v.ph && v.ph.length ? PH.map((t, k) => `<span data-k="${k}">${t}</span>`).join('') : '';
   // 步骤
-  $('#steps').innerHTML = allSteps(v).map((st, i) => `<li data-i="${i}"><span class="n">${i}</span><button class="stuck${isStuck(i) ? ' on' : ''}" data-i="${i}">${isStuck(i) ? '已标记' : '没看懂'}</button><h4>${T(st[0])}</h4><div class="bd">${T(st[1])}</div></li>`).join('');
+  $('#steps').innerHTML = allSteps(v).map((st, i) => {
+    const q = v.qz && v.qz[i];
+    const qz = q ? `<div class="qz"><p class="qq"><b>先想一想</b>${T(q[0])}</p><div class="qo">${q[1].map((o, j) => `<button class="qb" data-j="${j}">${T(o)}</button>`).join('')}<button class="qskip">直接看</button></div><div class="qw"></div></div>` : '';
+    return `<li data-i="${i}"><span class="n">${i}</span><button class="stuck${isStuck(i) ? ' on' : ''}" data-i="${i}">${isStuck(i) ? '已标记' : '没看懂'}</button><h4>${T(st[0])}</h4>${qz}<div class="bd">${T(st[1])}${krefs(v, i)}</div></li>`;
+  }).join('');
   document.querySelectorAll('#steps li').forEach(li => li.onclick = () => { stop(); go(+li.dataset.i); });
-  document.querySelectorAll('#steps .stuck').forEach(b => b.onclick = e => { e.stopPropagation(); toggleStuck(+b.dataset.i, b); });
+  document.querySelectorAll('#steps .stuck').forEach(b => b.onclick = e => { e.stopPropagation(); toggleStuck(+b.dataset.i, b); if (b.classList.contains('on')) chatOpen(stepCtx(+b.dataset.i)); });
+  document.querySelectorAll('#steps .qz').forEach(qz => {
+    const i = +qz.closest('li').dataset.i;
+    qz.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('.qb, .qskip'); if (!b || qz.classList.contains('done')) return;
+      answerQ(i, b.classList.contains('qskip') ? -1 : +b.dataset.j);
+    });
+  });
   $('#dots').innerHTML = allSteps(v).map((_, i) => `<i data-i="${i}" title="第 ${i} 步"></i>`).join('');
   document.querySelectorAll('#dots i').forEach(d => d.onclick = () => { stop(); go(+d.dataset.i); });
   // 滑块与工具
@@ -674,7 +857,7 @@ function renderVariant() {
   $('#ctrl').innerHTML = c;
   for (const k in (v.params || {})) {
     $('#pr_' + k).addEventListener('input', e => {
-      stopAnim();
+      stopAnim(); stopTween();
       S.params[k] = +e.target.value;
       $('#pv_' + k).textContent = v.params[k].fmt(S.params[k]);
       drawSVG(true); updReadout();
@@ -682,13 +865,16 @@ function renderVariant() {
   }
   if (v.tools) document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => v.tools[+b.dataset.tool].on($('#svgw'), b));
   updReadout();
-  const lk = lockInfo(S.p.id);
-  $('#write').innerHTML = lk ? `<div class="wl zh locked">${lk}</div>` : (pick('write') || []).map(l => typeof l === 'string' ? `<div class="wl">${T(l)}</div>` : `<div class="wl zh">${T(l[0])}</div>`).join('');
+  const lk = lockInfo(S.p.id), rd = pick('rd') || [];
+  const wr = pick('write') || [];
+  $('#writew').style.display = wr.length ? '' : 'none';
+  $('#write').innerHTML = lk ? `<div class="wl zh locked">${lk}</div>` : wr.map((l, i) => `<div class="wl${typeof l === 'string' ? '' : ' zh'}${rd[i] ? ' hasr' : ''}" data-w="${i}">${T(typeof l === 'string' ? l : l[0])}</div>`).join('');
   $('#bCopy').style.display = lk ? 'none' : '';
   $('#ans').innerHTML = `<b>答案</b>${lk ? `<span class="locked">${lk}</span>` : T(pick('ans'))}`;
   const pit = pick('pit') || [];
   $('#pitw').style.display = pit.length ? '' : 'none';
   $('#pit').innerHTML = pit.map(x => `<li>${T(x)}</li>`).join('');
+  markSy($('#main'));
   go(S.cur, true);
   if (v.anim && v.anim.auto) startAnim();
 }
@@ -729,7 +915,7 @@ function applyStep(instant) {
   const svg = $('#svgw svg');
   if (!svg) return;
   if (instant) svg.classList.add('instant');
-  const cur = S.cur;
+  const cur = S.fig != null ? S.fig : S.cur;
   svg.querySelectorAll('[data-s]').forEach(e => { const s = +e.dataset.s, u = e.dataset.u != null ? +e.dataset.u : 1e9; e.classList.toggle('on', cur >= s && cur < u); });
   svg.querySelectorAll('[data-tk]').forEach(e => { e.style.transform = cur >= +e.dataset.tk ? e.dataset.tf : ''; });
   svg.querySelectorAll('[data-dk]').forEach(e => { const a = +e.dataset.dk, b = e.dataset.du != null ? +e.dataset.du : 1e9; e.classList.toggle('dim', cur >= a && cur < b); });
@@ -737,23 +923,43 @@ function applyStep(instant) {
   if (instant) { svg.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('instant'))); }
 }
 
+const qKey = i => `${S.p.id}/${S.vi}/${i}`;
+const gated = i => { const v = V(); return !!(v.qz && v.qz[i]) && !S.qa.has(qKey(i)); };
+function answerQ(i, j) {
+  const q = V().qz[i], li = document.querySelector(`#steps li[data-i="${i}"]`);
+  S.qa.add(qKey(i));
+  if (li && j >= 0) {
+    const qz = li.querySelector('.qz'), ok = j === q[2];
+    qz.classList.add('done', ok ? 'ok' : 'no');
+    qz.querySelectorAll('.qb').forEach(b => { const k = +b.dataset.j; b.classList.toggle('right', k === q[2]); b.classList.toggle('wrong', k === j && !ok); b.disabled = true; });
+    qz.querySelector('.qw').innerHTML = (ok ? '<b>对。</b>' : `<b>不对，</b>应该是“${T(q[1][q[2]])}”。`) + T(q[3]);
+    markSy(qz);
+    track('答题', `${qKey(i)}/${ok ? '对' : '错'}`);
+  }
+  if (S.cur === i) go(i);
+}
 function go(i, instant) {
-  const n = allSteps(V()).length, nf = V().steps.length;
+  const v = V(), n = allSteps(v).length, nf = v.steps.length;
   i = Math.max(0, Math.min(n - 1, i));
   if (!instant || S.cur !== i || !TR.stepKey.startsWith(`${S.p.id}/${S.vi}/`)) trackStep(i);
   S.cur = i;
+  const gate = gated(i);
+  S.fig = gate ? Math.max(0, i - 1) : i;
   const want = i >= nf ? i - nf : -1;
   if (want !== S.balShown) { S.balShown = want; if (want < 0) drawSVG(true); else drawBal(want); }
   else if (want < 0) applyStep(instant);
-  document.querySelectorAll('#steps li').forEach(li => { const k = +li.dataset.i; li.classList.toggle('on', k === i); li.classList.toggle('later', k > i); });
+  if (!gate && v.set && v.set[i]) for (const k in v.set[i]) tweenParam(k, v.set[i][k]);
+  document.querySelectorAll('#steps li').forEach(li => { const k = +li.dataset.i; li.classList.toggle('on', k === i); li.classList.toggle('later', k > i); li.classList.toggle('gate', k === i && gate); });
   document.querySelectorAll('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.i <= i));
+  if (v.ph && v.ph.length) { const ph = i >= nf ? 4 : v.ph[Math.min(i, v.ph.length - 1)]; document.querySelectorAll('#route span').forEach(sp => { const k = +sp.dataset.k; sp.classList.toggle('on', k === ph); sp.classList.toggle('past', k < ph); }); }
   $('#stepno').textContent = `${i} / ${n - 1}`;
   $('#bPrev').disabled = i === 0;
   $('#bNext').disabled = i === n - 1;
   $('#shno').textContent = `第 ${i} 步 / 共 ${n - 1} 步`;
   $('#mprog').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
   $('#mPrev').disabled = i === 0;
-  $('#mNext').textContent = i === n - 1 ? (PROBS[PROBS.indexOf(S.p) + 1] ? '下一题' : '答案汇总') : '下一步';
+  const seq = zoneSeq(S.p), nx = seq[seq.indexOf(S.p) + 1];
+  $('#mNext').textContent = i === n - 1 ? (nx ? (zoneOf(S.p) === 'e' ? '下一例' : '下一题') : '答案汇总') : '下一步';
   if (!instant) {
     const li = document.querySelector('#steps li.on');
     if (li) {
@@ -768,12 +974,29 @@ function go(i, instant) {
     }
   }
 }
+// 参数平滑变到目标值（步骤里自动调滑块用）
+let TW = 0;
+function stopTween() { if (TW) cancelAnimationFrame(TW); TW = 0; }
+function tweenParam(k, to) {
+  stopTween();
+  const from = S.params[k], t0 = performance.now(), dur = 650, v = V();
+  if (from === to) return;
+  const step = ts => {
+    if (V() !== v) return;
+    const u = Math.min(1, (ts - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const st = v.params[k].step || 1; setParam(k, u < 1 ? Math.round((from + (to - from) * e) / st) * st : to);
+    if (u < 1) TW = requestAnimationFrame(step); else TW = 0;
+  };
+  TW = requestAnimationFrame(step);
+}
 
 function togglePlay() {
   if (S.timer) { stop(); return; }
   if (S.cur >= allSteps(V()).length - 1) go(0);
   $('#bPlay').textContent = '停止播放';
-  S.timer = setInterval(() => { if (S.cur >= allSteps(V()).length - 1) { stop(); return; } go(S.cur + 1); }, 4200);
+  const adv = () => { if (S.cur >= allSteps(V()).length - 1) { stop(); return; } if (gated(S.cur + 1)) S.qa.add(qKey(S.cur + 1)); go(S.cur + 1); };
+  if (gated(S.cur)) { S.qa.add(qKey(S.cur)); go(S.cur); }
+  S.timer = setInterval(adv, 4200);
 }
 function stop() { if (S.timer) { clearInterval(S.timer); S.timer = null; } const b = $('#bPlay'); if (b) b.textContent = '自动播放'; }
 
@@ -899,6 +1122,314 @@ function startAnim() {
 const animTool = () => ({ label: '播放运动', id: 'bAnim', on: () => ANIM.raf ? stopAnim() : startAnim() });
 const jumpTool = (label, k, val) => ({ label, on: () => { stopAnim(); setParam(k, val); } });
 
+/* ================= 模块、任务、知识点登记 ================= */
+const MODS = { 1: '模块一 静力学', 2: '模块二 运动学', 3: '模块三 动力学', 4: '模块四 材料力学' };
+const TASKS = [
+  { id: 't11', mod: 1, no: '任务一', name: '静力学基础', page: 'P5–20' },
+  { id: 't12', mod: 1, no: '任务二', name: '平面汇交力系', page: 'P21–28',
+    desc: '各力作用线位于同一平面内且汇交于一点。几何法作力多边形，解析法列两个投影方程，可解两个未知量。' },
+  { id: 't13', mod: 1, no: '任务三', name: '平面力偶系', page: 'P29–37',
+    desc: '物体只受力偶作用。力偶只能与力偶平衡，平衡方程为 $ΣM=0$。' },
+  { id: 't14', mod: 1, no: '任务四', name: '平面任意力系', page: 'P38–56',
+    desc: '各力作用线在同一平面内任意分布。三个独立平衡方程，可解三个未知量。' },
+  { id: 't21', mod: 2, no: '任务一', name: '点的运动学', page: 'P92–105',
+    desc: '研究点的位置、速度、加速度随时间的变化，不涉及受力。' }
+];
+// 题号前缀 → 任务
+const TASK_OF = { p27: 't12', e12: 't12', p36: 't13', p14: 't14', p21: 't21' };
+const taskOf = id => TASK_OF[id.split('-')[0]];
+const isEx = p => p.id.startsWith('e');
+const ZONES = { k: '知识点', e: '例题', h: '作业' };
+
+/* 知识点：{ id, task, title, sum, body, w(el) 可选的交互图 } */
+const KPS = [];
+const KP = {};
+function kp(o) { KPS.push(o); KP[o.id] = o; }
+
+// 第三、四章、力偶的知识点（文字版，交互图还没做）
+[
+  ['t13', '力偶和力偶矩', '大小相等、方向相反、作用线平行而不重合的两个力。力偶只使物体转动，力偶矩 $M=±F·d$，逆时针为正。'],
+  ['t13', '力偶只能由力偶平衡', '构件上只作用一个力偶和两个约束力时，两约束力必等值、反向、平行，组成与之平衡的力偶。'],
+  ['t13', '力偶臂', '力偶两力作用线之间的垂直距离 d。'],
+  ['t14', '力对点之矩', '$M_O(F)=±F·d$，d 为矩心 O 到力作用线的垂直距离，逆时针为正。矩心取在未知力作用线的交点，方程中未知量最少。'],
+  ['t14', '三个平衡方程', '$ΣF_x=0$，$ΣF_y=0$，$ΣM_A=0$，可解三个未知量。'],
+  ['t14', '均布载荷', '集度为 q、长度为 l 的均布载荷，合力大小为 ql，作用于该段中点。'],
+  ['t14', '固定端', '限制移动和转动，约束力为 $F_{Ax}$、$F_{Ay}$ 和约束力偶 $M_A$。'],
+  ['t14', '物体系统', '由多个物体组成时，可取整体或单个物体为研究对象；先取未知量不超过三个的部分。'],
+  ['t14', '桁架', '零杆由结点平衡直接判断；求指定杆的内力用截面法，一次截断的未知内力不超过三个。'],
+  ['t21', '运动方程', '直角坐标法：$x=f_1(t)$，$y=f_2(t)$；自然法：$s=f(t)$。'],
+  ['t21', '速度和加速度', '$v_x=#frac{dx}{dt}$，$a_x=#frac{dv_x}{dt}$；自然法 $v=#frac{ds}{dt}$。'],
+  ['t21', '切向和法向加速度', '$a_τ=#frac{dv}{dt}$，反映速度大小的变化；$a_n=#frac{v^2}{ρ}$，反映速度方向的变化，指向曲率中心。'],
+  ['t21', '定轴转动刚体上的点', '到转轴距离为 r 的点：$v=rω$，$a_τ=rα$，$a_n=rω^2$。'],
+  ['t21', '轨迹方程', '由运动方程消去 t，得到 x 与 y 的关系。']
+].forEach(([t, title, sum], i, arr) => {
+  const n = arr.slice(0, i).filter(a => a[0] === t).length + 1;
+  kp({ id: `${t}-${n}`, task: t, title, sum });
+});
+
+/* ================= 任务一、任务二的知识点（带交互图） ================= */
+// 交互图共用：屏幕坐标 → SVG 坐标；拖动 data-h 的把手
+function svgPt(svg, e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; }
+function dragH(svg, onMove, onEnd) {
+  svg.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-h]'); if (!h) return;
+    e.preventDefault();
+    const i = +h.dataset.h;
+    svg.classList.add('dragging');
+    const mv = ev => onMove(i, svgPt(svg, ev));
+    const up = () => { svg.classList.remove('dragging'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); onEnd && onEnd(); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+}
+const hdl = (x, y, i) => `<g data-h="${i}" class="hdl"><circle cx="${f(x)}" cy="${f(y)}" r="16" class="hdlz"/><circle cx="${f(x)}" cy="${f(y)}" r="5" class="hdld"/></g>`;
+const len = v => Math.hypot(v[0], v[1]);
+const angOf = v => { let a = Math.atan2(-v[1], v[0]) / RAD; return a < 0 ? a + 360 : a; };
+const wbox = (svg, bar, ro) => `<div class="wg">${svg}${bar ? `<div class="wbar">${bar}</div>` : ''}${ro ? '<div class="readout wro"></div>' : ''}</div>`;
+const SUBS = ['₁', '₂', '₃', '₄'];
+
+/* ---------- 任务一 ---------- */
+kp({
+  id: 't11-a', task: 't11', title: '二力构件（二力杆）',
+  sum: '只在两点受力、自重不计的构件；两力等值、反向，沿两受力点连线。',
+  how: '判断：只在两处铰接，中间无载荷，自重不计；直杆、曲杆均可。指向未知时设为拉，解得负值即受压。',
+  body: '<p>依据是二力平衡公理：刚体只受两个力作用而平衡的充要条件是两力等值、反向、共线。二力构件的两个受力点就是两铰中心，所以两力的作用线必沿两铰中心的连线；对曲杆，这条连线不沿杆身。</p>',
+  w(el) {
+    const A = [50, 150], B = [190, 60], C = [250, 150], E = [390, 60];
+    let s = D.rod([A, B]) + D.pin(...A) + D.pin(...B);
+    s += `<g class="rod"><path d="M${C} C ${C[0] + 10},${C[1] - 90} ${E[0] - 90},${E[1] - 10} ${E}" class="rodO"/><path d="M${C} C ${C[0] + 10},${C[1] - 90} ${E[0] - 90},${E[1] - 10} ${E}" class="rodI"/></g>` + D.pin(...C) + D.pin(...E);
+    s += D.ln(...C, ...E, 'dsh h');
+    const d1 = angOf([B[0] - A[0], B[1] - A[1]]), d2 = angOf([E[0] - C[0], E[1] - C[1]]);
+    s += D.af(...B, 48, d1, { g: 7, l: 'F', lp: [B[0] + 46, B[1] - 14] }) + D.af(...A, 48, d1 + 180, { g: 7, l: 'F′', lp: [A[0] - 24, A[1] + 40] });
+    s += D.af(...E, 48, d2, { g: 7, l: 'F', lp: [E[0] + 28, E[1] - 30] }) + D.af(...C, 48, d2 + 180, { g: 7, l: 'F′', lp: [C[0] - 34, C[1] + 34] });
+    s += D.note(120, 200, '直杆') + D.note(320, 200, '弯杆：力沿虚线，不沿杆');
+    el.innerHTML = wbox(`<svg class="dg" viewBox="0 0 440 215">${s}</svg>`);
+  }
+});
+kp({
+  id: 't11-b', task: 't11', title: '三力平衡汇交定理',
+  sum: '刚体受三个不平行的力而平衡，三力作用线汇交于一点。',
+  how: '用法：已知两力作用线的交点，第三力的作用线必过此点。',
+  body: '<p>例 1-2-2 的刚架：B 点受力 F，D 为滚动支座（约束力铅直），A 为固定铰支座（约束力方向未知）。F 的方向改变时，F 与 $F_D$ 作用线的交点随之移动，$F_A$ 的方位也随之改变。</p>',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg" viewBox="0 -50 470 370"></svg>', '<label><span>F 与水平线夹角</span><span class="v"></span></label><input type="range" min="-25" max="25" step="1" value="0">', 1);
+    const svg = el.querySelector('svg'), inp = el.querySelector('input'), ro = el.querySelector('.wro');
+    const A = [110, 220], Dd = [380, 220], B = [110, 85], C = [380, 85], Fm = 20, W = Dd[0] - A[0];
+    const draw = () => {
+      const b = +inp.value, u = [Math.cos(b * RAD), Math.sin(b * RAD)];
+      el.querySelector('.v').textContent = b + '°';
+      const Ky = B[1] - W * Math.tan(b * RAD), K = [Dd[0], Ky];
+      // F_A 沿 A→K，解 F + F_D·(0,1) + t·uAK = 0
+      const ak = [K[0] - A[0], -(K[1] - A[1])], L = len(ak), ua = [ak[0] / L, ak[1] / L];
+      const t = -Fm * u[0] / ua[0], FD = -Fm * u[1] - t * ua[1];
+      let s = D.rod([A, B, C, Dd]) + D.fixed(...A) + D.roller(...Dd) + D.pin(...B) + D.pin(...C);
+      s += D.txt(A[0] - 18, A[1] + 4, 'A') + D.txt(Dd[0] + 20, Dd[1] + 4, 'D') + D.txt(B[0] - 6, B[1] - 14, 'B') + D.txt(C[0] + 18, C[1] - 8, 'C');
+      s += D.ln(...pol(...B, 60, b + 180), ...pol(...K, 30, b), 'dsh') + D.ln(Dd[0], -40, Dd[0], 300, 'dsh');
+      s += D.ln(A[0], A[1], K[0] + (K[0] - A[0]) * 0.1, K[1] + (K[1] - A[1]) * 0.1, 'dsh h');
+      s += `<circle cx="${K[0]}" cy="${f(Ky)}" r="6" class="kdot"/>` + D.note(K[0] - 12, Ky - 10, '交点', { a: 'end' });
+      s += D.ai(...B, 62, b, { g: 6, l: 'F', lp: pol(...B, 52, b + 180).map((v, k) => v + (k ? -14 : 0)) });
+      const sgn = t >= 0 ? 1 : -1, da = angOf([ua[0] * sgn, -ua[1] * sgn]);
+      s += D.af(...A, 20 + Math.abs(t) * 3, da, { c: 'r', g: 7, l: 'F_A' });
+      s += D.ai(...Dd, 16 + Math.abs(FD) * 3, FD >= 0 ? 90 : 270, { c: 'r', g: 30, l: 'F_D', lp: [Dd[0] + 26, Dd[1] + (FD >= 0 ? 60 : -40)] });
+      svg.innerHTML = s;
+      ro.innerHTML = T(`F = 20 kN 时：$F_A$ = <b>${Math.abs(t).toFixed(1)} kN</b>，$F_D$ = <b>${Math.abs(FD).toFixed(1)} kN</b>${b === 0 ? '（例 1-2-2）' : ''}`);
+    };
+    inp.oninput = draw; draw();
+  }
+});
+
+kp({
+  id: 't11-c', task: 't11', title: '约束和约束力',
+  sum: '约束力的方向与约束所能阻止的运动方向相反。',
+  how: '柔索沿绳背离物体；光滑面沿公法线指向物体；固定铰用两个正交分力表示；活动铰垂直于支承面。',
+  w(el) {
+    const fig = (svg, cap) => `<figure><svg viewBox="0 0 160 130">${svg}</svg><figcaption>${cap}</figcaption></figure>`;
+    const c1 = D.hatch(40, 18, 120, 18, -1) + D.ln(80, 18, 80, 76, 'rope') + `<rect x="58" y="76" width="44" height="32" class="body"/>` + D.af(80, 76, 40, 90, { c: 'u', l: 'F_T', lp: [104, 52] });
+    const c5 = D.hatch(20, 110, 140, 110, 1) + `<circle cx="80" cy="72" r="38" class="body"/>` + D.af(80, 110, 46, 90, { c: 'u', g: 0, l: 'F_N', lp: [104, 80] });
+    const c2 = D.fixed(80, 78) + D.af(80, 78, 46, 0, { c: 'u', g: 6, l: 'F_x', lp: [140, 70] }) + D.af(80, 78, 46, 90, { c: 'u', g: 6, l: 'F_y', lp: [100, 26] });
+    const c3 = D.roller(80, 80) + D.af(80, 80, 50, 90, { c: 'u', g: 6, l: 'F_N', lp: [104, 30] });
+    el.innerHTML = `<div class="cons">${fig(c1, '<b>柔索</b>')}${fig(c5, '<b>光滑接触面</b>')}${fig(c2, '<b>固定铰支座</b>')}${fig(c3, '<b>活动铰支座</b>')}</div>`;
+  }
+});
+kp({
+  id: 't11-d', task: 't11', title: '平衡',
+  sum: '物体相对地面静止或做匀速直线运动。',
+  how: '平衡时合力为零；匀速直线运动也按平衡列方程。'
+});
+
+/* ---------- 任务二 平面汇交力系 ---------- */
+kp({
+  id: 't12-a', task: 't12', title: '平面汇交力系',
+  sum: '各力作用线在同一平面内且汇交于一点。',
+  how: '判断：延长各力作用线，看是否交于一点。',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg" viewBox="0 0 400 230"></svg>', '<button class="btn pri">沿作用线滑到交点</button>');
+    const svg = el.querySelector('svg'), btn = el.querySelector('button');
+    const A = [210, 125], F = [[20, -90], [150, 40], [262, -100]];
+    let s = '<path d="M92,58 L238,16 L305,105 L252,206 L104,192 Z" class="body"/>';
+    F.forEach(([d]) => { const [x1, y1] = pol(...A, 160, d), [x2, y2] = pol(...A, 160, d + 180); s += D.ln(x1, y1, x2, y2, 'dsh'); });
+    F.forEach(([d, t], i) => {
+      const [px, py] = pol(...A, t, d);
+      s += `<g class="slide" style="--tx:${f(A[0] - px)}px;--ty:${f(A[1] - py)}px">${D.af(px, py, 62, d, { g: 0, l: 'F_' + (i + 1) })}</g>`;
+    });
+    s += `<circle cx="${A[0]}" cy="${A[1]}" r="4.5" class="kdot"/>` + D.txt(A[0] + 2, A[1] + 26, 'A');
+    svg.innerHTML = s;
+    btn.onclick = () => { const on = svg.classList.toggle('slid'); btn.textContent = on ? '放回原处' : '沿作用线滑到交点'; };
+  }
+});
+
+// 拖动三个力的通用图：mode 'chain' 首尾相接 / 'proj' 投影求和 / 'close' 封闭
+function forceToy(el, mode) {
+  const bars = {
+    chain: '<button class="btn pri" data-a="chain">首尾相接</button><button class="btn" data-a="order">换个顺序</button>',
+    proj: '',
+    close: '<button class="btn pri" data-a="fill">补上缺口</button>'
+  };
+  el.innerHTML = wbox(`<svg class="dg drag" viewBox="0 0 460 ${mode === 'proj' ? 360 : 300}"></svg>`, bars[mode], 1);
+  const svg = el.querySelector('svg'), ro = el.querySelector('.wro');
+  const O = mode === 'proj' ? [230, 170] : mode === 'close' ? [110, 220] : [120, 110], H = mode === 'proj' ? 360 : 300;
+  const V = mode === 'close' ? [[120, -90], [110, 60], [-120, 40]] : [[110, -70], [70, 40], [-30, 75]];
+  let chain = mode === 'close', order = [0, 1, 2];
+  const sum = () => V.reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+  const draw = () => {
+    let s = '';
+    const R = sum(), r = len(R);
+    if (mode === 'proj') {
+      s += D.arrow(30, O[1], 440, O[1], { c: 'ax', h: 10, w: 4, l: 'x', lp: [450, O[1] + 5] }) + D.arrow(O[0], 340, O[0], 12, { c: 'ax', h: 10, w: 4, l: 'y', lp: [O[0] + 12, 20] });
+      // x 方向投影一段接一段排在下面，y 方向排在左边
+      let x = O[0], y = O[1];
+      V.forEach((v, i) => {
+        s += D.ln(O[0] + v[0], O[1] + v[1], O[0] + v[0], 318 - i * 12, 'dsh');
+        if (Math.abs(v[0]) > 4) s += D.arrow(x, 318 - i * 12, x + v[0], 318 - i * 12, { c: 'g', h: 8, w: 3.5 });
+        x += v[0];
+        if (Math.abs(v[1]) > 4) s += D.arrow(28 + i * 12, y, 28 + i * 12, y + v[1], { c: 'g', h: 8, w: 3.5 });
+        y += v[1];
+      });
+      if (Math.abs(R[0]) > 4) s += D.arrow(O[0], 346, O[0] + R[0], 346, { c: 'r', h: 9, w: 4, l: 'F_{Rx}', lp: [O[0] + R[0] + (R[0] > 0 ? 26 : -26), 351] });
+      if (Math.abs(R[1]) > 4) s += D.arrow(64, O[1], 64, O[1] + R[1], { c: 'r', h: 9, w: 4, l: 'F_{Ry}', lp: [86, O[1] + R[1] + (R[1] > 0 ? 10 : -6)] });
+      s += D.arrow(...O, O[0] + R[0], O[1] + R[1], { c: 'r', dash: 1, l: 'F_R' });
+      V.forEach((v, i) => { s += D.arrow(...O, O[0] + v[0], O[1] + v[1], { l: 'F_' + (i + 1) }); });
+      V.forEach((v, i) => { s += hdl(O[0] + v[0], O[1] + v[1], i); });
+      svg.innerHTML = s;
+      const n = v => (v / 10).toFixed(1);
+      ro.innerHTML = T(`投影（1 格 = 10 N，向右、向上为正）：<br>$F_{1x}+F_{2x}+F_{3x}$ = ${V.map(v => n(v[0])).join(' + ').replace(/\+ -/g, '− ')} = <b>${n(R[0])}</b> = $F_{Rx}$<br>$F_{1y}+F_{2y}+F_{3y}$ = ${V.map(v => n(-v[1])).join(' + ').replace(/\+ -/g, '− ')} = <b>${n(-R[1])}</b> = $F_{Ry}$`);
+      return;
+    }
+    // 先画合力（首尾相接时出现），再画各力
+    let off = [0, 0];
+    const offs = [];
+    order.forEach(i => { offs[i] = chain ? off.slice() : [0, 0]; off = [off[0] + V[i][0], off[1] + V[i][1]]; });
+    const closed = mode === 'close' && r < 7;
+    if (chain && r > 4) s += D.arrow(...O, O[0] + R[0], O[1] + R[1], { c: 'r', l: mode === 'close' ? '缺口' : 'F_R', lp: [O[0] + R[0] / 2 + (R[1] > 0 ? 18 : -18), O[1] + R[1] / 2 + 18] });
+    V.forEach((v, i) => {
+      const [ox, oy] = offs[i];
+      s += `<g class="mv" style="transform:translate(${f(ox)}px,${f(oy)}px)">${D.arrow(...O, O[0] + v[0], O[1] + v[1], { c: closed ? 'r' : 'k', l: 'F_' + (i + 1), lp: [O[0] + v[0] * 0.55 + (v[1] > 0 ? 16 : -16) * (v[0] >= 0 ? 1 : -1), O[1] + v[1] * 0.55 - 10] })}</g>`;
+    });
+    V.forEach((v, i) => { s += hdl(O[0] + offs[i][0] + v[0], O[1] + offs[i][1] + v[1], i); });
+    s += `<circle cx="${O[0]}" cy="${O[1]}" r="4" class="kdot"/>`;
+    svg.innerHTML = s;
+    const val = (r / 10).toFixed(1);
+    if (mode === 'chain') ro.innerHTML = chain ? T(`顺序：${order.map(i => '$F_' + (i + 1) + '$').join(' → ')}，合力 $F_R$ = <b>${val}</b>（1 格 = 10 N）`) : '';
+    else ro.innerHTML = closed ? T('力多边形自行封闭，合力为零，三力平衡。') : T(`力多边形不封闭，封闭边即合力：$F_R$ = <b>${val}</b>`);
+  };
+  dragH(svg, (i, p) => {
+    const o = mode === 'proj' || !chain ? [0, 0] : (() => { let a = [0, 0]; for (const j of order) { if (j === i) break; a = [a[0] + V[j][0], a[1] + V[j][1]]; } return a; })();
+    p = [Math.max(12, Math.min(448, p[0])), Math.max(12, Math.min(H - 12, p[1]))];
+    V[i] = [p[0] - O[0] - o[0], p[1] - O[1] - o[1]];
+    if (mode === 'close') { const R = sum(); if (len(R) < 9) { V[i][0] -= R[0]; V[i][1] -= R[1]; } }
+    svg.classList.add('instant'); draw();
+  }, () => svg.classList.remove('instant'));
+  el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'chain') { chain = !chain; b.textContent = chain ? '回到同一点' : '首尾相接'; }
+    if (a === 'order') { if (!chain) { chain = true; el.querySelector('[data-a=chain]').textContent = '回到同一点'; } order = order.slice(1).concat(order[0]); }
+    if (a === 'fill') { const R = sum(); V[2] = [V[2][0] - R[0], V[2][1] - R[1]]; }
+    svg.classList.remove('instant'); draw();
+  });
+  draw();
+}
+
+kp({
+  id: 't12-b', task: 't12', title: '力多边形法则（几何法求合力）',
+  sum: '各力首尾相接，由起点指向终点的封闭边即合力。',
+  how: '作图顺序可任意，合力不变。',
+  body: '<p>$$F_R=F_1+F_2+…+F_n=ΣF$$（矢量和）。由起点指向终点的边称为力多边形的封闭边。</p>',
+  w: el => forceToy(el, 'chain')
+});
+kp({
+  id: 't12-c', task: 't12', title: '力的投影',
+  sum: '投影 = 力的大小 × 力与轴正向夹角的余弦，是代数量。',
+  how: '计算：大小 = F × 与该轴所夹锐角的余弦；指向与轴正向一致取正。',
+  body: '<p>$$F_x=Fcosα，F_y=Fsinα$$α 为力与 x 轴正向的夹角。</p>',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg" viewBox="0 0 400 290"></svg>', '<label><span>力与 x 轴正向的夹角 α</span><span class="v"></span></label><input type="range" min="0" max="359" step="1" value="35">', 1);
+    const svg = el.querySelector('svg'), inp = el.querySelector('input'), ro = el.querySelector('.wro');
+    const draw = () => {
+      const a = +inp.value, O = [200, 145], L = 115, c = Math.cos(a * RAD), sn = Math.sin(a * RAD), [tx, ty] = pol(...O, L, a);
+      el.querySelector('.v').textContent = a + '°';
+      let s = D.arrow(20, O[1], 385, O[1], { c: 'ax', h: 10, w: 4, l: 'x', lp: [392, O[1] + 18] }) + D.arrow(O[0], 280, O[0], 10, { c: 'ax', h: 10, w: 4, l: 'y', lp: [O[0] + 14, 18] });
+      s += D.ln(tx, ty, tx, O[1], 'dsh') + D.ln(tx, ty, O[0], ty, 'dsh');
+      if (Math.abs(L * c) > 14) s += D.arrow(...O, tx, O[1], { c: 'r', l: 'F_x', lp: [(O[0] + tx) / 2, O[1] + (sn > 0 ? 26 : -12)] });
+      if (Math.abs(L * sn) > 14) s += D.arrow(...O, O[0], ty, { c: 'r', l: 'F_y', lp: [O[0] + (c > 0 ? -24 : 24), (O[1] + ty) / 2 + 5] });
+      s += D.arrow(...O, tx, ty, { l: 'F', lp: [tx + 14 * c, ty - 14 * sn + 5] });
+      if (a > 4) s += D.arc(...O, 34, 0, a, 'α', { lo: 12 });
+      svg.innerHTML = s;
+      const sg = v => (v >= 0 ? '' : '−') + Math.abs(100 * v).toFixed(1);
+      ro.innerHTML = T(`设 F = 100 N：$F_x=Fcosα$ = <b>${sg(c)} N</b>，$F_y=Fsinα$ = <b>${sg(sn)} N</b>`);
+    };
+    inp.oninput = draw; draw();
+  }
+});
+kp({
+  id: 't12-d', task: 't12', title: '合力投影定理（解析法求合力）',
+  sum: '合力在某轴上的投影，等于各分力在该轴上投影的代数和。',
+  how: '$F_R=#sqrt{(ΣF_x)^2+(ΣF_y)^2}$，指向由 $ΣF_x$、$ΣF_y$ 的正负确定。',
+  body: '<p>图中灰色箭头为各分力的投影，依次相接后总长等于合力的投影（绿色）。</p>',
+  w: el => forceToy(el, 'proj')
+});
+kp({
+  id: 't12-e', task: 't12', title: '平衡的几何条件：力多边形自行封闭',
+  sum: '汇交力系平衡的充要条件：力多边形自行封闭。',
+  how: '三力平衡时为封闭三角形，可用三角关系求解。',
+  w: el => forceToy(el, 'close')
+});
+kp({
+  id: 't12-f', task: 't12', title: '平衡方程 ΣFx = 0，ΣFy = 0',
+  sum: '$ΣF_x=0$，$ΣF_y=0$，可解两个未知量。',
+  how: '选轴：坐标轴垂直于某未知力，该力不出现在此方程中。',
+  body: '<p>圆环挂重物 W = 100 N，两绳拉力 $T_1$、$T_2$ 未知。坐标轴转到与某个未知力垂直时，该项从方程中消失；解得的 $T_1$、$T_2$ 与坐标轴的选取无关。</p>',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg" viewBox="0 0 440 270"></svg>', '<label><span>x 轴转过的角度</span><span class="v"></span></label><input type="range" min="0" max="179" step="1" value="0"><div class="wbtns"><button class="btn" data-p="0">水平、竖直</button><button class="btn" data-p="135">x 轴垂直于 T₂</button><button class="btn" data-p="150">y 轴垂直于 T₁</button></div>', 1);
+    const svg = el.querySelector('svg'), inp = el.querySelector('input'), ro = el.querySelector('.wro');
+    const O = [220, 150], d1 = 150, d2 = 45, T1 = 73.2, T2 = 89.7;
+    const draw = () => {
+      const p = +inp.value;
+      el.querySelector('.v').textContent = p + '°';
+      let s = D.hatch(60, 20, 380, 20, -1);
+      const [a1, b1] = pol(...O, 150, d1), [a2, b2] = pol(...O, 150, d2);
+      s += D.ln(...O, a1, Math.max(20, b1), 'rope') + D.ln(...O, a2, Math.max(20, b2), 'rope');
+      s += D.ln(O[0], O[1], O[0], 205, 'rope') + '<rect x="200" y="205" width="40" height="30" class="body"/>';
+      const ax = (d, l) => { const [x1, y1] = pol(...O, 120, d), [x0, y0] = pol(...O, 120, d + 180); return D.arrow(x0, y0, x1, y1, { c: 'ax', h: 10, w: 4, l, lp: pol(...O, 134, d).map((v, k) => v + (k ? 5 : 0)) }); };
+      s += ax(p, 'x′') + ax(p + 90, 'y′');
+      s += D.af(...O, 72, d1, { c: 'u', g: 6, l: 'T_1' }) + D.af(...O, 72, d2, { c: 'u', g: 6, l: 'T_2' }) + D.af(...O, 60, 270, { g: 6, l: 'W', lp: [O[0] + 22, O[1] + 58] });
+      s += `<circle cx="${O[0]}" cy="${O[1]}" r="6" class="pinc"/>`;
+      svg.innerHTML = s;
+      const term = (c, name) => Math.abs(c) < 0.015 ? `<span class="gone">+ 0·${name}</span>` : `${c < 0 ? '− ' : '+ '}${Math.abs(c).toFixed(3)}${name}`;
+      const eq = ph => { const a = Math.cos((d1 - ph) * RAD), b = Math.cos((d2 - ph) * RAD), w = Math.cos((270 - ph) * RAD) * 100; return `${term(a, '$T_1$')} ${term(b, '$T_2$')} ${w < -0.05 ? '− ' + Math.abs(w).toFixed(1) : w > 0.05 ? '+ ' + w.toFixed(1) : ''} = 0`.replace(/^\+ /, ''); };
+      const one = [p, p + 90].some(ph => Math.abs(Math.cos((d1 - ph) * RAD)) < 0.015 || Math.abs(Math.cos((d2 - ph) * RAD)) < 0.015);
+      ro.innerHTML = T(`$ΣF_{x′}=0$：${eq(p)}<br>$ΣF_{y′}=0$：${eq(p + 90)}<br>${one ? '<b>有一个方程只含一个未知量。</b>' : '两个方程均含 $T_1$、$T_2$，需联立求解。'} 解得 $T_1$ = 73.2 N，$T_2$ = 89.7 N。`);
+    };
+    inp.oninput = draw;
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { inp.value = b.dataset.p; draw(); });
+    draw();
+  }
+});
+kp({
+  id: 't12-g', task: 't12', title: '解析法解题步骤',
+  sum: '选研究对象 → 画受力图 → 列方程求解 → 由正负定指向。',
+  how: '研究对象上的未知量不超过两个。',
+  body: '<ol class="four"><li><b>选研究对象</b>：取同时受已知力和待求力作用的物体或结点，未知量不超过两个。</li><li><b>画受力图</b>：解除约束，按约束类型画出约束力；先判断二力构件。</li><li><b>列方程求解</b>：坐标轴尽量垂直于未知力，先列只含一个未知量的方程。</li><li><b>判断指向</b>：解得负值表示实际指向与假设相反，大小取绝对值。</li></ol>'
+});
+
 /* ================= P27 平面汇交力系 ================= */
 
 /* ---------- 第 6 题 ---------- */
@@ -909,11 +1440,6 @@ reg({
   orig: '固定在墙壁上的圆环受三条绳索的拉力作用，力 $F_1$ 沿水平方向，力 $F_3$ 沿铅直方向，力 $F_2$ 与水平线成 40° 角。三力的大小分别为 $F_1$ = 2000 N，$F_2$ = 2500 N，$F_3$ = 1500 N，求三力的合力。',
   given: '$F_1$ = 2000 N，水平向左；$F_2$ = 2500 N，向左下，与水平线成 40°；$F_3$ = 1500 N，竖直向下',
   ask: '合力 $F_R$ 的大小和方向',
-  know: [
-    ['汇交力系', '几个力的作用线交于同一点。这题三根绳都拴在圆环上，力的作用线都过圆环中心，可以看成从同一点发出的三支箭头。'],
-    ['投影（把斜的力拆开）', '一个斜着的力可以拆成水平、竖直两部分。和水平线夹角为 α 时：水平部分 = $Fcosα$，竖直部分 = $Fsinα$。'],
-    ['合力怎么求', '所有水平部分加起来得 $F_{Rx}$，竖直部分加起来得 $F_{Ry}$，再用勾股定理：$F_R=#sqrt{F_{Rx}^2+F_{Ry}^2}$。']
-  ],
   sum: ['三力的合力', '$F_R$ ≈ 5.0 kN，指向左下方，与水平线成 38.4°'],
   variants: [{
     svg() {
@@ -955,12 +1481,12 @@ reg({
       return s;
     },
     steps: [
-      ['先看懂图', '圆环用一根短杆固定在右边墙上。三根绳往外拉它：$F_1$ 朝左，$F_3$ 朝下，$F_2$ 朝左下，和水平线夹 40°。<br>绳子只能拉、不能推，所以拉力一定顺着绳子、背离圆环。'],
-      ['把三个力画到同一点', '三根绳的拉力作用线都经过圆环中心 O，可以都画成从 O 出发的箭头。几个力交于一点，就叫<b>平面汇交力系</b>。图里箭头的长短按力的大小比例画。'],
-      ['建坐标，把斜的力拆开', '取 x 轴水平向右、y 轴竖直向上，朝左、朝下的分量带负号。<br>$F_1$ 是水平的：$F_{1x}$ = −2000 N，$F_{1y}$ = 0。<br>$F_3$ 是竖直的：$F_{3x}$ = 0，$F_{3y}$ = −1500 N。<br>只有 $F_2$ 是斜的，拆成图里两段灰色虚线：$$F_{2x}=-F_2cos40°=-2500*0.766=-1915 #t{N}$$$$F_{2y}=-F_2sin40°=-2500*0.643=-1607 #t{N}$$<div class="tip"><b>记法</b>　角是和哪条轴的夹角，往这条轴上投影就用 cos，往另一条轴上投影就用 sin。</div>'],
-      ['同方向的加起来', '$$F_{Rx}=ΣF_x=-2000-1915+0=-3915 #t{N}$$$$F_{Ry}=ΣF_y=0-1607-1500=-3107 #t{N}$$两个都是负数：合力既朝左又朝下，指向左下方。图里两段绿色虚线就是它们。'],
-      ['勾股定理求大小，反正切求方向', '$$F_R=#sqrt{F_{Rx}^2+F_{Ry}^2}=#sqrt{3915^2+3107^2}≈4998 #t{N}≈5.0 #t{kN}$$$$tanα=#frac{|F_{Ry}|}{|F_{Rx}|}=#frac{3107}{3915}=0.794，α≈38.4°$$合力约 5.0 kN，指向左下方，和水平线（$F_1$ 的方向）夹 38.4°。'],
-      ['换个方法验算：力多边形', '把 $F_2$ 平移到 $F_1$ 的箭头尖上，再把 $F_3$ 平移到 $F_2$ 的箭头尖上，首尾相接。从起点 O 指向最后一个箭头尖的那条边就是合力，正好和上一步算出的绿色箭头重合。<br>这个画法叫<b>几何法</b>，可以用来检查计算有没有出错。']
+      ['读图', '圆环固定在墙上，受三根绳的拉力：$F_1$ 水平向左，$F_3$ 铅直向下，$F_2$ 指向左下，与水平线成 40°。绳只能受拉，拉力沿绳并背离圆环。'],
+      ['三力汇交于 O', '三根绳的作用线都过圆环中心 O，三力构成平面汇交力系，可将各力移至 O 点。图中箭头长度与力的大小成比例。'],
+      ['建立坐标系，求各力投影', '取 x 轴水平向右，y 轴铅直向上。$$F_{1x}=-2000 #t{N}，F_{1y}=0$$$$F_{2x}=-F_2cos40°=-1915 #t{N}，F_{2y}=-F_2sin40°=-1607 #t{N}$$$$F_{3x}=0，F_{3y}=-1500 #t{N}$$'],
+      ['合力投影定理', '$$F_{Rx}=ΣF_x=-2000-1915+0=-3915 #t{N}$$$$F_{Ry}=ΣF_y=0-1607-1500=-3107 #t{N}$$两者均为负，合力指向左下方。'],
+      ['求合力的大小和方向', '$$F_R=#sqrt{F_{Rx}^2+F_{Ry}^2}=#sqrt{3915^2+3107^2}≈4998 #t{N}≈5.0 #t{kN}$$$$tanα=#frac{|F_{Ry}|}{|F_{Rx}|}=#frac{3107}{3915}=0.794，α≈38.4°$$α 为合力与水平线的夹角。'],
+      ['用几何法校核', '将 $F_1$、$F_2$、$F_3$ 依次首尾相接，由 O 指向 $F_3$ 终点的封闭边即合力，与解析法结果一致。']
     ]
   }],
   write: [
@@ -972,10 +1498,7 @@ reg({
     ['答：合力 $F_R$ ≈ 5.0 kN，指向左下方，与水平线成 38.4°（38°26′）。']
   ],
   ans: '$F_R$ ≈ 5.0 kN，指向左下方，与水平线（$F_1$ 方向）成 38.4°。',
-  pit: [
-    '$F_2$ 的 40° 是和水平线的夹角，水平分量用 cos，竖直分量用 sin。',
-    '朝左、朝下的分量要带负号；最后看 $F_{Rx}$、$F_{Ry}$ 的正负来判断合力指向哪边。'
-  ]
+  pit: ['$F_2$ 与水平线成 40°：x 投影用 cos40°，y 投影用 sin40°。', '投影的正负由力的指向与坐标轴正向是否一致确定；合力指向由 $F_{Rx}$、$F_{Ry}$ 的正负判断。']
 });
 
 /* ---------- 第 7 题 ---------- */
@@ -986,11 +1509,6 @@ reg({
   orig: '物体重 W = 20 kN，用绳子挂在支架的滑轮 B 上，绳子的另一端系在绞车 D 上。转动绞车，物体便能升起。A、B、C 处均为光滑铰链连接。钢丝绳、杆和滑轮的自重不计，并忽略摩擦和滑轮的大小。试求平衡时杆 AB 和杆 BC 所受的力。',
   given: 'W = 20 kN；AB 水平，∠ABC = 30°；绳 BD 与竖直线成 30°',
   ask: '杆 AB、杆 BC 受的力（大小，以及是拉还是压）',
-  know: [
-    ['二力杆', '两端用铰链连接、中间不受力、自重不计的杆。它受的力一定沿两个铰链的连线，要么拉，要么压。'],
-    ['滑轮两边绳力相等', '同一根绳绕过光滑滑轮，两边的拉力一样大。所以绞车那边的绳拉力也是 20 kN。'],
-    ['正负号说明方向', '先把杆力都设成拉力，算出负数就说明实际是压力，大小取绝对值。']
-  ],
   sum: ['杆 AB、BC 受的力', '$F_{AB}$ ≈ 54.6 kN（拉），$F_{BC}$ ≈ 74.6 kN（压）'],
   variants: [{
     svg() {
@@ -1027,12 +1545,12 @@ reg({
       return s;
     },
     steps: [
-      ['先看懂图', '重物挂在滑轮 B 上，绳子绕过滑轮通到绞车 D。AB 水平，BC 和 AB 夹 30°，绳 BD 和竖直方向夹 30°。题目说忽略滑轮大小和摩擦，所以所有力都可以看成作用在 B 点。'],
-      ['认出二力杆', 'AB、BC 两根杆只在两端用铰链连接，中间不受力，自重又不计，都是<b>二力杆</b>：受的力沿杆的方向，要么拉，要么压。<div class="tip"><b>小技巧</b>　不知道拉还是压时，先都假设成拉力，算出来是负数就说明其实是压力。</div>'],
-      ['取滑轮 B，画受力图', 'B 点一共受四个力：<br>重物那边的绳拉力 $F_{T1}$ = W = 20 kN，竖直向下；<br>绞车那边的绳拉力 $F_{T2}$ = 20 kN，沿 BD 方向；<br>$F_{AB}$ 沿 BA、$F_{BC}$ 沿 BC，都先设为拉力（蓝色，待求）。'],
-      ['先列只含一个未知数的方程', '取 x 轴水平向右、y 轴竖直向上。$F_{AB}$ 是水平的，在 y 方向没有分量，所以先列 y 方向：$$ΣF_y=0：-F_{BC}sin30°-F_{T1}-F_{T2}cos30°=0$$$$F_{BC}=-#frac{20+20*0.866}{0.5}=-74.6 #t{kN}$$<div class="tip"><b>角度</b>　$F_{T2}$ 和<b>竖直线</b>夹 30°，竖直分量是 $F_{T2}cos30°$；$F_{BC}$ 和<b>水平线</b>夹 30°，竖直分量是 $F_{BC}sin30°$。</div>'],
-      ['再列 x 方向', '$$ΣF_x=0：-F_{AB}-F_{BC}cos30°-F_{T2}sin30°=0$$$$F_{AB}=-(-74.6)*0.866-20*0.5=54.6 #t{kN}$$'],
-      ['看正负，判断拉压', '$F_{AB}$ = 54.6 kN 是正的，假设对了，AB 杆受<b>拉</b>。<br>$F_{BC}$ = −74.6 kN 是负的，真实方向和假设相反，BC 杆受<b>压</b>，大小 74.6 kN。图里绿色箭头是真实方向：BC 杆在往上顶 B 点。']
+      ['读图', '重物挂在滑轮 B 上，绳绕过滑轮通到绞车 D。AB 水平，BC 与 AB 成 30°，绳 BD 与铅直线成 30°。滑轮尺寸不计，各力均作用于 B 点。'],
+      ['判断二力杆', 'AB、BC 两端铰接，中间无载荷，自重不计，均为二力杆，杆力沿杆轴线。两杆均设为受拉。'],
+      ['取滑轮 B，画受力图', 'B 受四个力：$F_{T1}=W$ = 20 kN，铅直向下；$F_{T2}$ = 20 kN，沿 BD（同一根绳绕过光滑滑轮，两侧拉力相等）；$F_{AB}$ 沿 BA，$F_{BC}$ 沿 BC，均设为拉力。'],
+      ['先列 y 方向的方程', '取 x 轴水平向右，y 轴铅直向上。$F_{AB}$ 垂直于 y 轴，不出现在 y 方向方程中：$$ΣF_y=0：-F_{BC}sin30°-F_{T1}-F_{T2}cos30°=0$$$$F_{BC}=-#frac{20+20*0.866}{0.5}=-74.6 #t{kN}$$$F_{T2}$ 与铅直线成 30°，铅直投影为 $F_{T2}cos30°$；$F_{BC}$ 与水平线成 30°，铅直投影为 $F_{BC}sin30°$。'],
+      ['再列 x 方向的方程', '$$ΣF_x=0：-F_{AB}-F_{BC}cos30°-F_{T2}sin30°=0$$$$F_{AB}=-(-74.6)*0.866-20*0.5=54.6 #t{kN}$$'],
+      ['由正负判断拉压', '$F_{AB}$ = 54.6 kN，为正，AB 受拉。<br>$F_{BC}$ = −74.6 kN，为负，实际指向与假设相反，BC 受压，压力 74.6 kN。绿色箭头为实际指向。']
     ]
   }],
   write: [
@@ -1044,11 +1562,7 @@ reg({
     ['答：AB 杆受拉力 54.6 kN；BC 杆受压力 74.6 kN（结果为负，表示实际受压）。']
   ],
   ans: 'AB 杆受拉，$F_{AB}$ = 20(1 + √3) ≈ 54.6 kN；BC 杆受压，$F_{BC}$ = 20(2 + √3) ≈ 74.6 kN。',
-  pit: [
-    '滑轮两边的绳拉力都是 20 kN，绞车那根绳的 $F_{T2}$ 很容易漏掉。',
-    '$F_{T2}$ 的 30° 是和竖直线的夹角，$F_{BC}$ 的 30° 是和水平线的夹角，投影时 sin、cos 正好相反。',
-    '算出负号不要改符号重算，直接写"负号表示实际方向与假设相反，杆受压"。'
-  ]
+  pit: ['$F_{T2}$ 与 $F_{T1}$ 大小相等，均为 W，不能漏画。', '$F_{T2}$ 的 30° 从铅直线量起，$F_{BC}$ 的 30° 从水平线量起，两者投影的正弦、余弦对应不同。', '解得负值时不改假设重算，答案中注明“负号表示实际指向与假设相反，杆受压”。']
 });
 
 /* ---------- 第 11 题 ---------- */
@@ -1059,11 +1573,6 @@ reg({
   orig: '火箭沿与水平面成 β = 25° 角的方向做匀速直线运动。火箭的推力 <span class="chg">$F_1$ = 100 kN（老师改的，书上印 1000 kN）</span> 与运动方向成 θ = 5° 角。如火箭重 W = 200 kN，求空气动力 $F_2$ 及其与飞行方向之间的夹角 γ。',
   given: '$F_1$ = 100 kN，θ = 5°；W = 200 kN；β = 25°',
   ask: '空气动力 $F_2$ 的大小，和它与飞行方向的夹角 γ',
-  know: [
-    ['匀速直线运动也是平衡', '物体静止，或者做匀速直线运动，合力都为零，照样列 $ΣF_x=0$、$ΣF_y=0$。'],
-    ['坐标轴可以斜着取', '坐标轴不一定要水平、竖直。沿飞行方向取 x 轴，推力只偏 5°，重力只偏 25°，投影最简单。'],
-    ['三力平衡', '三个力平衡时，首尾相接能围成一个封闭的三角形。']
-  ],
   sum: ['空气动力 $F_2$ 和夹角 γ', '$F_2$ ≈ 173 kN，γ ≈ 95°'],
   variants: [{
     svg() {
@@ -1115,13 +1624,13 @@ reg({
       return s;
     },
     steps: [
-      ['先看懂图', '火箭沿着和水平面成 β = 25° 的方向飞（黄色虚线是飞行方向）。箭体轴线（点划线，也就是推力 $F_1$ 的方向）比飞行方向再抬高 θ = 5°，图里两条线之间那条黄色窄扇形就是 θ。它受三个力：发动机推力 $F_1$（沿箭体轴线）、重力 W（竖直向下）、空气动力 $F_2$（大小、方向都不知道）。<div class="tip"><b>注意</b>　老师把 $F_1$ 改成了 100 kN，书上印的 1000 kN 不用。</div>'],
-      ['匀速直线运动 = 平衡', '物体静止，或者做匀速直线运动，合力都等于零，都叫<b>平衡</b>。火箭虽然在飞，照样可以列平衡方程 $ΣF_x=0$、$ΣF_y=0$。'],
-      ['画受力图', '三个力都画到火箭上一点 O。推力沿箭体轴线，可以沿作用线滑到 O 点。$F_2$ 是要求的，大小方向都不知道，先随便画一个方向（蓝色）。'],
-      ['坐标轴转个角度更好算', '把 x 轴转到飞行方向上，y 轴垂直于飞行方向（看图里坐标轴转动）。这样：<br>$F_1$ 和 x 轴只差 θ = 5°；<br>W 竖直向下，和 −y 方向夹 β = 25°。$$F_{1x}=F_1cos5°=99.62，F_{1y}=F_1sin5°=8.72$$$$W_x=-Wsin25°=-84.52，W_y=-Wcos25°=-181.26$$（单位都是 kN）<div class="tip"><b>为什么 W 用 sin</b>　W 和 y 轴夹 25°，往 y 轴投影用 cos，往 x 轴投影就用 sin。</div>'],
-      ['列平衡方程，求 F₂ 的两个分量', '$$ΣF_x=0：99.62-84.52+F_{2x}=0 ⇒ F_{2x}=-15.10 #t{kN}$$$$ΣF_y=0：8.72-181.26+F_{2y}=0 ⇒ F_{2y}=172.55 #t{kN}$$$F_{2x}$ 是负的、很小；$F_{2y}$ 是正的、很大。所以 $F_2$ 差不多垂直于飞行方向朝上，稍微往后偏。'],
-      ['合成 F₂，求夹角 γ', '$$F_2=#sqrt{15.10^2+172.55^2}≈173 #t{kN}$$$F_2$ 越过了 y 轴、往后偏了一点，它和 −x 方向的夹角 φ：$$tanφ=#frac{172.55}{15.10}=11.43，φ≈85.0°$$所以 $F_2$ 和飞行方向的夹角 γ = 180° − 85.0° = 95°。'],
-      ['画力三角形检查', '把 $F_1$、W、$F_2$ 首尾相接，正好围成一个封闭三角形。三角形封闭说明合力为零，火箭确实平衡，结果没算错。']
+      ['读图', '火箭沿与水平面成 β = 25° 的方向飞行（黄色虚线）。推力 $F_1$ 沿箭体轴线（点划线），与飞行方向成 θ = 5°。火箭受推力 $F_1$、重力 W 和空气动力 $F_2$，$F_2$ 的大小和方向均未知。<div class="tip"><b>数据</b>　按老师要求取 $F_1$ = 100 kN。</div>'],
+      ['匀速直线运动属于平衡', '火箭做匀速直线运动，加速度为零，所受合力为零，可列 $ΣF_x=0$、$ΣF_y=0$。'],
+      ['画受力图', '三力作用线交于 O 点，构成平面汇交力系。$F_2$ 方向未知，先任设一个方向（蓝色）。'],
+      ['沿飞行方向建立坐标系', 'x 轴沿飞行方向，y 轴垂直于飞行方向。$F_1$ 与 x 轴成 5°，W 与 −y 轴成 25°：$$F_{1x}=F_1cos5°=99.62，F_{1y}=F_1sin5°=8.72$$$$W_x=-Wsin25°=-84.52，W_y=-Wcos25°=-181.26$$（单位 kN）'],
+      ['列平衡方程，求 $F_2$ 的分量', '$$ΣF_x=0：99.62-84.52+F_{2x}=0 ⇒ F_{2x}=-15.10 #t{kN}$$$$ΣF_y=0：8.72-181.26+F_{2y}=0 ⇒ F_{2y}=172.55 #t{kN}$$$F_{2x}$ 为负、$F_{2y}$ 为正：$F_2$ 偏向飞行的反方向。'],
+      ['合成 $F_2$，求夹角 γ', '$$F_2=#sqrt{15.10^2+172.55^2}≈173 #t{kN}$$设 $F_2$ 与 −x 方向的夹角为 φ：$$tanφ=#frac{172.55}{15.10}=11.43，φ≈85.0°$$$$γ=180°-85.0°=95°$$'],
+      ['用力三角形校核', '$F_1$、W、$F_2$ 首尾相接构成封闭三角形，合力为零，结果正确。']
     ]
   }],
   write: [
@@ -1135,11 +1644,7 @@ reg({
     ['答：空气动力 $F_2$ ≈ 173 kN，与飞行方向的夹角 γ ≈ 95°。']
   ],
   ans: '$F_2$ ≈ 173 kN，与飞行方向的夹角 γ ≈ 95°（按 $F_1$ = 100 kN 计算）。',
-  pit: [
-    '$F_1$ 按老师要求取 100 kN。',
-    'β 是飞行方向和水平面的夹角，θ 是推力和飞行方向的夹角，两个角别混用。',
-    '坐标轴沿飞行方向取，W 的分量用 β：$W_x=-Wsinβ$，$W_y=-Wcosβ$。'
-  ]
+  pit: ['按老师要求 $F_1$ 取 100 kN。', 'β 是飞行方向与水平面的夹角，θ 是推力与飞行方向的夹角。', 'x 轴沿飞行方向时，$W_x=-Wsinβ$，$W_y=-Wcosβ$。']
 });
 
 /* ---------- 第 12 题 ---------- */
@@ -1150,11 +1655,6 @@ reg({
   orig: '在桩的点 A 上系一绳，将绳的另一端固定在点 C，在绳的另一点 B 系另一绳 BE，将它的另一端固定在点 E。然后在绳的点 D 用力向下拉，并使绳的 BD 段水平，AB 段铅直，DE 段与水平线、CB 段与铅直线间成等角 θ = 0.1 rad（当 θ 很小时，tanθ ≈ θ）。如向下的拉力 F = 800 N，求绳 AB 作用于桩上的拉力。',
   given: 'F = 800 N，θ = 0.1 rad；BD 水平，AB 铅直',
   ask: '绳 AB 拉桩的力',
-  know: [
-    ['绳子只能受拉', '绳的拉力沿绳子方向，背离所研究的点。'],
-    ['先挑未知数少的点', '平面汇交力系只有两个方程，所以先找只有两个未知力的点下手。'],
-    ['小角近似', 'θ 很小时，tanθ ≈ θ（θ 用弧度）。0.1 rad 约等于 5.7°。']
-  ],
   sum: ['绳 AB 拉桩的力', '$F_{AB}=F/θ^2$ = 80 kN'],
   variants: [{
     params: { th: { min: 0.05, max: 0.3, step: 0.01, val: 0.1, label: '角度 θ（拖动试试）', fmt: v => `${v.toFixed(2)} rad（${(v / RAD).toFixed(1)}°）` } },
@@ -1192,11 +1692,11 @@ reg({
       return s;
     },
     steps: [
-      ['先看懂装置', '绳的一端拴在桩顶 A，另一端固定在架子顶上的 C；绳上 B 点再拴一根绳通到左边柱子上的 E。人在 D 点往下拉。BD 水平，AB 竖直；DE 和水平线、CB 和竖直线都夹一个很小的角 θ = 0.1 rad（约 5.7°）。<div class="tip"><b>拖动图下面的滑块</b>　可以改 θ，看拉桩的力怎么变。</div>'],
-      ['找两个绳结', '整个装置有两个绳结：D 和 B。D 处只有两根绳的力未知，先算 D；算出 BD 的拉力后，B 处也只剩两个未知力，再算 B。'],
-      ['结点 D', '受力：向下的拉力 F = 800 N，绳 DE 的拉力 $F_{DE}$，绳 DB 的拉力 $F_{DB}$。$$ΣF_y=0：F_{DE}sinθ-F=0 ⇒ F_{DE}=#frac{F}{sinθ}$$$$ΣF_x=0：F_{DB}-F_{DE}cosθ=0 ⇒ F_{DB}=#frac{F}{tanθ}$$θ 很小时 tanθ ≈ θ：$$F_{DB}≈#frac{800}{0.1}=8000 #t{N}=8 #t{kN}$$'],
-      ['结点 B', '受力：绳 BD 的拉力 $F_{BD}$ = 8 kN（刚算出来，变成已知），绳 BC 的拉力 $F_{BC}$，绳 BA 的拉力 $F_{BA}$。$$ΣF_x=0：F_{BC}sinθ-F_{BD}=0$$$$ΣF_y=0：F_{BC}cosθ-F_{BA}=0 ⇒ F_{BA}=#frac{F_{BD}}{tanθ}$$$$F_{BA}≈#frac{8000}{0.1}=80000 #t{N}=80 #t{kN}$$'],
-      ['结果：力放大了 100 倍', '绳 AB 拉桩的力：$$F_{AB}=#frac{F}{tan^2θ}≈#frac{F}{θ^2}=#frac{800}{0.01}=80 #t{kN}$$每经过一个绳结，力放大 1/θ = 10 倍，两次就是 100 倍。人只用 800 N，就能用 80 kN 的力拔桩。']
+      ['读图', '绳的一端系在桩顶 A，另一端固定于 C；绳上 B 点另系一绳 BE，E 端固定。在 D 点向下施力 F = 800 N。BD 水平，AB 铅直；DE 与水平线、CB 与铅直线的夹角均为 θ = 0.1 rad（约 5.7°）。'],
+      ['确定求解顺序', '结点 D 只有 $F_{DE}$、$F_{DB}$ 两个未知力，可直接求解；结点 B 有三个未知力，须在求出 $F_{BD}$ 后求解。先取 D，后取 B。'],
+      ['结点 D', '受力：F = 800 N（向下），$F_{DE}$，$F_{DB}$（均为拉力）。$$ΣF_y=0：F_{DE}sinθ-F=0 ⇒ F_{DE}=#frac{F}{sinθ}$$$$ΣF_x=0：F_{DB}-F_{DE}cosθ=0 ⇒ F_{DB}=#frac{F}{tanθ}$$θ 很小时 tanθ ≈ θ（θ 以弧度计）：$$F_{DB}≈#frac{800}{0.1}=8000 #t{N}=8 #t{kN}$$'],
+      ['结点 B', '受力：$F_{BD}$ = 8 kN（已求出），$F_{BC}$，$F_{BA}$。$$ΣF_x=0：F_{BC}sinθ-F_{BD}=0$$$$ΣF_y=0：F_{BC}cosθ-F_{BA}=0 ⇒ F_{BA}=#frac{F_{BD}}{tanθ}$$$$F_{BA}≈#frac{8000}{0.1}=80000 #t{N}=80 #t{kN}$$'],
+      ['结果', '$$F_{AB}=#frac{F}{tan^2θ}≈#frac{F}{θ^2}=#frac{800}{0.01}=80 #t{kN}$$每经过一个结点，力放大约 1/θ = 10 倍，两个结点共放大约 100 倍。']
     ]
   }],
   write: [
@@ -1209,11 +1709,7 @@ reg({
     ['答：绳 AB 作用于桩上的拉力 $F_{AB}=F/θ^2$ = 80 kN，方向铅直向上。']
   ],
   ans: '绳 AB 拉桩的力 $F_{AB}≈F/θ^2$ = 80 kN，竖直向上。',
-  pit: [
-    '要先算 D 再算 B：B 处一开始有三个未知力，直接算解不出来。',
-    '两个 θ 的位置不同：DE 和水平线夹 θ，CB 和竖直线夹 θ。',
-    '题目让用 tanθ ≈ θ，所以写 80 kN；用精确值算是 79.5 kN。'
-  ]
+  pit: ['结点 B 初始有三个未知力，须先由结点 D 求出 $F_{BD}$。', 'DE 与水平线成 θ，CB 与铅直线成 θ。', '题目给定 tanθ ≈ θ，结果为 80 kN；按 tan0.1 精确计算为 79.5 kN。']
 });
 
 /* ---------- 第 13 题 ---------- */
@@ -1224,11 +1720,6 @@ reg({
   orig: '液压夹紧机构中，D 为固定铰链，B、C、E 为活动铰链。已知力 F，机构平衡时角度如图所示，各构件自重不计，各接触处光滑。求此时工件 H 所受的压紧力。',
   given: '活塞推力 F；BC 与水平线成 θ，CD、CE 与竖直线各成 θ',
   ask: '工件 H 受到的压紧力 $F_H$（用 F 和 θ 表示）',
-  know: [
-    ['二力杆', 'BC、CD、CE 都只在两端铰接、不计自重，力沿杆的方向。'],
-    ['坐标轴垂直于不要的力', '把某个坐标轴取得和一个未知力垂直，这个力在该轴上的投影是零，方程里就少一个未知数。'],
-    ['这个机构为什么能"增力"', '杆越接近水平（θ 越小），同样的推力 F 产生的压紧力越大。']
-  ],
   sum: ['工件 H 的压紧力', '$F_H=#frac{F}{2sin^2θ}$'],
   variants: [{
     params: { th: { min: 12, max: 40, step: 1, val: 25, label: '角度 θ（拖动试试）', fmt: v => v + '°' } },
@@ -1280,11 +1771,11 @@ reg({
       return s;
     },
     steps: [
-      ['先看懂机构', '油压推活塞 A，推力 F 经活塞杆传到铰 B。杆 BC 把力传给铰 C，C 又被杆 CD 拉住（D 是固定铰），最后杆 CE 推压板，把工件 H 压紧。<br>角度关系：BC 和水平线夹 θ，CD、CE 都和竖直线夹 θ。<div class="tip"><b>拖动图下面的滑块</b>　改变 θ，看压紧力怎么变。</div>'],
-      ['认出三根二力杆', 'BC、CD、CE 都是两端铰接、中间不受力、不计自重的杆，都是<b>二力杆</b>，力沿杆的方向。所以只要研究两个铰：先研究 B，再研究 C。'],
-      ['铰 B：求 BC 杆的力', 'B 受三个力：活塞杆传来的 F（向下）、BC 杆的力 $F_{BC}$（沿 BC）、缸体给活塞杆的水平力 $F_{NB}$。竖直方向只有 F 和 $F_{BC}$ 有分量：$$ΣF_y=0：F_{BC}sinθ-F=0 ⇒ F_{BC}=#frac{F}{sinθ}$$'],
-      ['铰 C：坐标轴沿 BC 方向', 'C 受三个力：$F_{CB}$（大小等于 $F_{BC}$）、$F_{CD}$、$F_{CE}$。<br>BC 和 CD 正好互相垂直（图中直角符号）。把 x′ 轴取在 BC 方向上，$F_{CD}$ 在 x′ 上的投影为零，一个方程就求出 $F_{CE}$：$$ΣF_{x′}=0：F_{CB}-F_{CE}sin2θ=0$$$$F_{CE}=#frac{F_{CB}}{sin2θ}=#frac{F}{sinθ·sin2θ}$$<div class="tip"><b>为什么是 sin2θ</b>　CE 和竖直线夹 θ，BC 和水平线夹 θ，所以 CE 和 BC 的夹角是 90° − 2θ，投影 = $F_{CE}cos(90°-2θ)=F_{CE}sin2θ$。</div>'],
-      ['压板 E：竖直分量就是压紧力', 'CE 杆斜着推压板。压板被两侧导轨夹住，只能上下动，水平分量由导轨承担，竖直分量压在工件上：$$F_H=F_{CE}cosθ=#frac{Fcosθ}{sinθ·2sinθcosθ}=#frac{F}{2sin^2θ}$$θ 越小，压紧力越大。θ = 10° 时，压紧力约是 F 的 16.6 倍。']
+      ['读图', '油压推动活塞，推力 F 经活塞杆作用于铰 B。杆 BC 将力传到铰 C，杆 CD 的 D 端为固定铰，杆 CE 推动压板压紧工件 H。BC 与水平线成 θ，CD、CE 与铅直线成 θ。'],
+      ['判断二力杆', 'BC、CD、CE 两端铰接，中间无载荷，自重不计，均为二力杆。依次取铰 B、铰 C、压板 E 为研究对象。'],
+      ['铰 B：求 $F_{BC}$', 'B 受三力：F（向下）、$F_{BC}$（沿 BC）、缸壁对活塞杆的水平约束力 $F_{NB}$。$F_{NB}$ 垂直于 y 轴：$$ΣF_y=0：F_{BC}sinθ-F=0 ⇒ F_{BC}=#frac{F}{sinθ}$$'],
+      ['铰 C：x′ 轴沿 BC', 'C 受 $F_{CB}$（$=F_{BC}$）、$F_{CD}$、$F_{CE}$。BC ⊥ CD，取 x′ 轴沿 BC，则 $F_{CD}$ 不出现在 x′ 方向方程中。CE 与 BC 的夹角为 90° − 2θ：$$ΣF_{x′}=0：F_{CB}-F_{CE}sin2θ=0$$$$F_{CE}=#frac{F_{CB}}{sin2θ}=#frac{F}{sinθ·sin2θ}$$'],
+      ['压板 E：求压紧力', '压板只能沿铅直方向移动，导轨承受 $F_{CE}$ 的水平分力，工件承受其铅直分力：$$F_H=F_{CE}cosθ=#frac{Fcosθ}{sinθ·2sinθcosθ}=#frac{F}{2sin^2θ}$$θ 越小，压紧力越大；θ = 10° 时 $F_H$ ≈ 16.6F。']
     ]
   }],
   write: [
@@ -1298,10 +1789,7 @@ reg({
     ['答：工件 H 所受压紧力 $F_H=#frac{F}{2sin^2θ}$，方向铅直向下。']
   ],
   ans: '$F_H=#frac{F}{2sin^2θ}$，铅直向下压在工件上。',
-  pit: [
-    '研究铰 C 时如果用水平、竖直坐标轴，要解二元一次方程组；把轴取在 BC 方向，CD 的力直接消掉。',
-    '工件受的是 $F_{CE}$ 的竖直分量 $F_{CE}cosθ$，不是 $F_{CE}$ 本身。'
-  ]
+  pit: ['取铰 C 时若用水平、铅直坐标轴，需联立求解；x′ 轴取沿 BC，可消去 $F_{CD}$。', '工件受的是 $F_{CE}$ 的铅直分力 $F_{CE}cosθ$，不是 $F_{CE}$。']
 });
 
 /* ---------- 第 14 题 ---------- */
@@ -1312,10 +1800,6 @@ reg({
   orig: '铰链四杆机构 CABD 的 CD 边固定，在铰链 A、B 处分别有力 $F_1$、$F_2$ 作用。该铰链机构在图示位置平衡，杆重略去不计。求力 $F_1$ 与 $F_2$ 的关系。',
   given: '$F_1$ 与 AB 夹 45°、与 AC 夹 60°；$F_2$ 与 BA、BD 各夹 30°；AC 竖直',
   ask: '$F_1$ 与 $F_2$ 的比值',
-  know: [
-    ['两个结点接力', 'A、B 两个铰各受三个力。A 处算出 AB 杆的力，再拿到 B 处用，AB 杆就是两个结点之间的"接力棒"。'],
-    ['轴垂直于不想要的力', '在 A 点让 x 轴垂直于 AC，在 B 点让 x′ 轴垂直于 BD，每个点只用一个方程。']
-  ],
   sum: ['$F_1$ 与 $F_2$ 的关系', '$F_1/F_2=cos15°/1.5≈0.644$'],
   variants: [{
     svg() {
@@ -1348,11 +1832,11 @@ reg({
       return s;
     },
     steps: [
-      ['先看懂图', '四根杆围成四边形 CABD，底边 CD 固定，C、D 是固定铰支座。铰 A 上作用 $F_1$，铰 B 上作用 $F_2$，机构在图示位置不动。要找 $F_1$ 和 $F_2$ 的关系。<br>图上的角：$F_1$ 和 AB 夹 45°、和 AC 夹 60°；$F_2$ 和 BA、BD 都夹 30°。'],
-      ['三根杆都是二力杆', 'AC、AB、BD 都是两端铰接、不计自重的杆，力都沿杆的方向。A、B 两个铰各受三个力。思路：从铰 A 求出 AB 杆的力，再拿到铰 B 去用。'],
-      ['铰 A：x 轴垂直于 AC', 'A 受 $F_1$、$F_{AB}$、$F_{AC}$（杆力先设为拉力）。$F_{AC}$ 是竖直的，取 x 轴水平，它就不出现在方程里。<br>$F_1$ 和 AC 夹 60°，所以和水平线夹 30°；AB 和 AC 夹 45° + 60° = 105°，所以 AB 和水平线夹 15°。$$ΣF_x=0：F_1cos30°+F_{AB}cos15°=0$$$$F_{AB}=-#frac{cos30°}{cos15°}F_1=-0.897F_1$$负号说明 AB 杆实际受压。'],
-      ['铰 B：x′ 轴垂直于 BD', 'B 受 $F_2$、$F_{BA}$、$F_{BD}$。这次让 x′ 轴垂直于 BD，$F_{BD}$ 就消掉了。<br>$F_2$ 和 BD 夹 30°，所以和 x′ 轴夹 60°；BA 和 BD 夹 60°，所以和 x′ 轴夹 30°。两个力都在 x′ 轴的负方向一侧：$$ΣF_{x′}=0：-F_{BA}cos30°-F_2cos60°=0$$$$F_2=-#frac{cos30°}{cos60°}F_{BA}=-1.732F_{BA}$$'],
-      ['把两步接起来', '$F_{BA}$ 和 $F_{AB}$ 是同一根杆的力，代入：$$F_2=-1.732*(-0.897F_1)=1.553F_1$$$$#frac{F_1}{F_2}=#frac{cos15°}{1.5}≈0.644$$']
+      ['读图', '四杆机构 CABD 的 CD 边固定，C、D 为固定铰支座。铰 A 受 $F_1$，铰 B 受 $F_2$，机构在图示位置平衡，求 $F_1$ 与 $F_2$ 的关系。$F_1$ 与 AB 成 45°、与 AC 成 60°；$F_2$ 与 BA、BD 均成 30°。'],
+      ['判断二力杆', 'AC、AB、BD 均为二力杆。铰 A、铰 B 各受三个力。先由铰 A 求 $F_{AB}$，再取铰 B 建立 $F_2$ 与 $F_{BA}$ 的关系。'],
+      ['铰 A：x 轴垂直于 AC', '杆力均设为拉力。AC 铅直，取 x 轴水平，则 $F_{AC}$ 不出现在 x 方向方程中。$F_1$ 与 AC 成 60°，即与水平线成 30°；AB 与 AC 成 45° + 60° = 105°，即与水平线成 15°。$$ΣF_x=0：F_1cos30°+F_{AB}cos15°=0$$$$F_{AB}=-#frac{cos30°}{cos15°}F_1=-0.897F_1$$负值表示 AB 受压。'],
+      ['铰 B：x′ 轴垂直于 BD', '取 x′ 轴垂直于 BD，则 $F_{BD}$ 不出现在 x′ 方向方程中。$F_2$ 与 x′ 轴成 60°，$F_{BA}$ 与 x′ 轴成 30°，两者投影均为负：$$ΣF_{x′}=0：-F_{BA}cos30°-F_2cos60°=0$$$$F_2=-#frac{cos30°}{cos60°}F_{BA}=-1.732F_{BA}$$'],
+      ['联立求关系', '$F_{BA}=F_{AB}$（同一杆两端的力）：$$F_2=-1.732*(-0.897F_1)=1.553F_1$$$$#frac{F_1}{F_2}=#frac{cos15°}{1.5}≈0.644$$']
     ]
   }],
   write: [
@@ -1366,10 +1850,7 @@ reg({
     ['答：$F_1$ ≈ 0.644 $F_2$（或写作 $F_2$ ≈ 1.553 $F_1$）。']
   ],
   ans: '$#frac{F_1}{F_2}=#frac{cos15°}{1.5}=#frac{#sqrt{6}+#sqrt{2}}{6}≈0.644$',
-  pit: [
-    '每个结点都让坐标轴垂直于一个不想要的未知力，这样每个点只要一个方程。',
-    'AB 和水平线夹 15° 是推出来的：45° + 60° = 105°，再减去 90°。图上没直接标。'
-  ]
+  pit: ['每个结点取一根坐标轴垂直于一个不需要求的未知力，一个方程即可解出所需未知量。', 'AB 与水平线的 15° 由 45° + 60° − 90° 得到，图中未直接标出。']
 });
 
 /* ---------- 第 15 题 ---------- */
@@ -1410,7 +1891,7 @@ function q15svg(cs) {
   }
   return s;
 }
-const q15step1 = ['把右半边单独拿出来', '在 C 处拆开。右半边 BC 上没有外力，只在 B、C 两个铰处受力，所以它是<b>二力构件</b>：两个力等大、反向，都沿 B、C 的连线。B、C 水平差 a、竖直差 a，连线和水平线成 45°。<div class="tip"><b>二力构件不一定是直杆</b>　弯的、折的都行，只看它是不是只在两点受力。</div>'];
+const q15step1 = ['右半刚架是二力构件', '在 C 处拆开。右半刚架 BC 上无外载荷，只在 B、C 两铰处受力，是二力构件：$F_B$、$F_C$ 等值、反向，沿 BC 连线。B、C 的水平距离、铅直距离均为 a，连线与水平线成 45°。'];
 reg({
   id: 'p27-15', nav: '27·15', short: '三铰刚架',
   tag: 'P27 · 第 15 题 · 平面汇交力系 · 图 1-2-18',
@@ -1418,22 +1899,17 @@ reg({
   orig: '三铰门式刚架受集中力 F 作用，不计自重，试求图示 a、b 两种情况下铰支座 A、B 的约束力。',
   given: '跨度 2a、高 a，C 为中间铰；图 a：水平力 F 作用在左上角；图 b：竖直力 F 作用在左半顶梁上、离左端 a/2',
   ask: 'a、b 两种情况下 A、B 处的约束力',
-  know: [
-    ['三力平衡汇交', '一个物体只受三个力而平衡时，如果其中两个力的作用线交于一点，第三个力的作用线也必定过这一点。'],
-    ['二力构件', '只在两点受力的构件，不管形状直的弯的，两个力都沿这两点的连线。'],
-    ['两种情况分开看', '图上方可以切换图 a、图 b，两个的步骤不同。']
-  ],
   sum: ['A、B 的约束力', '图 a：$F_A=F_B≈0.707F$；图 b：$F_A≈0.791F$，$F_B≈0.354F$'],
   variants: [
     {
       label: '图 a　水平力', svg: () => q15svg('a'),
       steps: [
-        ['先看懂图', '门形刚架由左右两半在顶部用铰链 C 连接，底部 A、B 是固定铰支座，这叫<b>三铰刚架</b>。图 a 中水平力 F 作用在左上角，向右。'],
-        q15step1,
-        ['左半边：三力平衡必汇交', '左半边受三个力：F、右半边在 C 处给它的力 $F_C$（沿 BC 连线）、A 处的力 $F_A$（方向暂时不知道）。<br>F 的作用线是顶部那条水平线，BC 连线也过 C，两条线交在 C 点。三力平衡必汇交，所以 $F_A$ 的作用线也过 C，沿 AC 方向，同样和水平成 45°。'],
-        ['列方程', '左半边上，$F_A$ 指向左下，$F_C$ 指向左上，都和水平线成 45°：$$ΣF_y=0：F_Csin45°-F_Asin45°=0 ⇒ F_A=F_C$$$$ΣF_x=0：F-F_Acos45°-F_Ccos45°=0 ⇒ F_A=#frac{F}{2cos45°}=#frac{#sqrt{2}}{2}F$$'],
-        ['结果', '$$F_A=F_B=F_C=#frac{#sqrt{2}}{2}F≈0.707F$$$F_A$ 沿 CA 方向指向左下；$F_B$ 沿 BC 方向指向左上（右半边受压）。']
-      ],
+      ['读图', '三铰刚架：左右两半在顶部由铰 C 连接，A、B 为固定铰支座。图 a 中水平力 F 作用于左上角，向右。'],
+      q15step1,
+      ['左半刚架：三力平衡汇交', '左半刚架受 F、$F_C$（沿 BC 连线）和 $F_A$。F 的作用线与 BC 连线交于 C 点，由三力平衡汇交定理，$F_A$ 的作用线也过 C，即沿 AC，与水平线成 45°。'],
+      ['列平衡方程', '$F_A$ 指向左下，$F_C$ 指向左上，均与水平线成 45°：$$ΣF_y=0：F_Csin45°-F_Asin45°=0 ⇒ F_A=F_C$$$$ΣF_x=0：F-F_Acos45°-F_Ccos45°=0 ⇒ F_A=#frac{#sqrt{2}}{2}F$$'],
+      ['结果', '$$F_A=F_B=F_C=#frac{#sqrt{2}}{2}F≈0.707F$$$F_A$ 沿 CA 指向左下；$F_B$ 沿 BC 指向左上，右半刚架受压。']
+    ],
       write: [
         ['解：右半刚架 BC 只在 B、C 两处受力，为二力构件，$F_B$、$F_C$ 沿 BC 连线（与水平成 45°）。'],
         ['取左半刚架 AC，受 F、$F_C$、$F_A$ 三力平衡，F 与 $F_C$ 交于 C 点，故 $F_A$ 也过 C 点，沿 AC 方向。'],
@@ -1446,12 +1922,12 @@ reg({
     {
       label: '图 b　竖直力', svg: () => q15svg('b'),
       steps: [
-        ['先看懂图', '同一个三铰刚架，图 b 中竖直向下的力 F 作用在左半边顶梁上，离左端 a/2。'],
-        q15step1,
-        ['左半边：找汇交点 K', '左半边受 F、$F_C$（沿 BC 连线）、$F_A$ 三个力。把 F 的作用线（竖直线）和 BC 连线延长，交于 K 点。三力平衡必汇交，$F_A$ 也必须过 K，沿 AK 方向。<br>K 在 A 右边 a/2、上面 a + a/2 = 1.5a，所以 AK 的倾角：$$tanα=#frac{1.5a}{0.5a}=3，α≈71.6°$$'],
-        ['列方程', '$F_A$ 指向右上（倾角 α），$F_C$ 指向左上（45°）：$$ΣF_x=0：F_Acosα-F_Ccos45°=0$$$$ΣF_y=0：F_Asinα+F_Csin45°-F=0$$由第一式 $F_Csin45°=F_Acosα$，代入第二式，并用 $sinα=#frac{3}{#sqrt{10}}$、$cosα=#frac{1}{#sqrt{10}}$：$$F_A=#frac{F}{sinα+cosα}=#frac{#sqrt{10}}{4}F≈0.791F$$$$F_C=#frac{F_Acosα}{cos45°}=#frac{#sqrt{2}}{4}F≈0.354F$$'],
-        ['结果', '$$F_A=#frac{#sqrt{10}}{4}F≈0.791F，F_B=F_C=#frac{#sqrt{2}}{4}F≈0.354F$$$F_A$ 沿 AK 指向右上，和水平线成 71.6°；$F_B$ 沿 BC 连线指向左上。']
-      ],
+      ['读图', '同一三铰刚架，图 b 中铅直向下的力 F 作用在左半刚架顶梁上，距左端 a/2。'],
+      q15step1,
+      ['左半刚架：求汇交点 K', '左半刚架受 F、$F_C$（沿 BC 连线）和 $F_A$。F 的作用线（铅直）与 BC 连线的延长线交于 K，由三力平衡汇交定理，$F_A$ 沿 AK。K 在 A 右方 a/2、上方 1.5a：$$tanα=#frac{1.5a}{0.5a}=3，α≈71.6°$$'],
+      ['列平衡方程', '$F_A$ 指向右上（倾角 α），$F_C$ 指向左上（45°）：$$ΣF_x=0：F_Acosα-F_Ccos45°=0$$$$ΣF_y=0：F_Asinα+F_Csin45°-F=0$$由 $sinα=#frac{3}{#sqrt{10}}$、$cosα=#frac{1}{#sqrt{10}}$ 解得：$$F_A=#frac{F}{sinα+cosα}=#frac{#sqrt{10}}{4}F≈0.791F$$$$F_C=#frac{F_Acosα}{cos45°}=#frac{#sqrt{2}}{4}F≈0.354F$$'],
+      ['结果', '$$F_A=#frac{#sqrt{10}}{4}F≈0.791F，F_B=F_C=#frac{#sqrt{2}}{4}F≈0.354F$$$F_A$ 沿 AK 指向右上，与水平线成 71.6°；$F_B$ 沿 BC 连线指向左上。']
+    ],
       write: [
         ['解：右半刚架 BC 为二力构件，$F_B$、$F_C$ 沿 BC 连线。'],
         ['取左半刚架 AC，F 的作用线与 BC 连线交于 K 点，由三力平衡汇交定理，$F_A$ 沿 AK 方向，$tanα=#frac{1.5a}{0.5a}=3$。'],
@@ -1463,10 +1939,7 @@ reg({
       ans: '$F_A=#frac{#sqrt{10}}{4}F≈0.791F$（右上，与水平成 71.6°）；$F_B=#frac{#sqrt{2}}{4}F≈0.354F$（沿 BC 指向左上）。'
     }
   ],
-  pit: [
-    '先找二力构件。这题没有外力的是右半边，它是折线形状，照样算二力构件。',
-    '本节学的是汇交力系，所以用"三力平衡必汇交"定方向，再列投影方程。学了力矩以后，可以对 A 点取矩来验算。'
-  ]
+  pit: ['右半刚架为折线形，只在 B、C 两点受力，仍是二力构件。', '本任务用三力平衡汇交确定 $F_A$ 的方位后列投影方程；学过力矩后可对 A 点取矩校核。']
 });
 
 /* ================= P36 平面力偶系 ================= */
@@ -2693,6 +3166,697 @@ reg({
   ]
 });
 
+/* ================= 任务二 平面汇交力系：例题、思考题、新增练习题 ================= */
+// 解题路线的阶段编号：0 读题 1 选对象 2 画受力图 3 列方程 4 解出、检查
+
+/* ---------- 任务实施：绞车提升重物 ---------- */
+reg({
+  id: 'e12-0', nav: '实施', short: '绞车支架两杆受力', no: '任务实施',
+  tag: '任务二 · 任务描述与实施 · 图 1-2-1、图 1-2-7',
+  title: '绞车吊重物，求杆 AB 和杆 BC 受的力',
+  orig: '如图 1-2-1 所示，重物重 W = 20 kN，用钢丝绳挂在支架的滑轮 B 上，钢丝绳的另一端缠绕在绞车 D 上。杆 AB 与杆 BC 铰接，并以铰链 A、C 与墙连接。如两杆和滑轮的自重不计，并忽略摩擦和滑轮的大小，试求平衡时杆 AB 和 BC 所受的力。',
+  given: 'W = 20 kN；AB 与铅直线成 60°，BC 与铅直线成 30°；绳 BD 水平',
+  ask: '杆 AB、杆 BC 受的力（大小，以及是拉还是压）',
+  kp: ['t11-a', 't12-g', 't12-f'],
+  sym: { 'F_1': '重物那边的绳拉力，等于 W = 20 kN，竖直向下', 'F_2': '绞车那边的绳拉力。同一根绳绕过光滑滑轮，大小也是 W，水平指向 D', 'F_{BA}': '杆 AB 对滑轮 B 的力，先假设 AB 受拉（指向 A）', 'F_{BC}': '杆 BC 对滑轮 B 的力，先假设 BC 受压（背离 C）' },
+  sum: ['杆 AB、BC 受的力', 'AB 受压 7.32 kN，BC 受压 27.32 kN'],
+  variants: [{
+    ph: [0, 1, 1, 2, 3, 3, 3, 4],
+    qz: {
+      1: ['杆 AB、BC 受的力沿什么方向？', ['沿杆轴线（两铰中心连线）', '方向未知，需分解为两个分力', '垂直于杆'], 0, 'AB、BC 两端铰接、中间无载荷、自重不计，是二力杆。'],
+      2: ['先取哪个物体为研究对象？', ['杆 AB', '滑轮 B', '重物'], 1, 'B 上同时作用着已知绳力和两个待求杆力，未知量为两个，可由两个平衡方程求解。'],
+      4: ['坐标轴怎样选取，可使每个方程只含一个未知量？', ['水平、铅直', 'x 轴沿 AB，y 轴沿 BC', '任意选取均可'], 1, 'AB ⊥ BC。x 轴沿 AB 时 $F_{BC}$ 的 x 投影为零，y 轴沿 BC 时 $F_{BA}$ 的 y 投影为零。']
+    },
+    svg() {
+      const B = [380, 150], A = pol(...B, 150, 150), C = pol(...B, 259.8, 240), Dw = [172, 150];
+      let s = '';
+      let sc = D.hatch(250, 40, 250, 108, 1) + D.hatch(250, 340, 250, 410, 1) + D.ln(250, 40, 250, 410, 'dd');
+      sc += D.hatch(118, 196, 250, 196, 1) + `<path d="M${Dw[0]},${Dw[1]} L${Dw[0] - 22},196 L${Dw[0] + 22},196 Z" class="body"/><circle cx="${Dw[0]}" cy="${Dw[1]}" r="16" class="body"/>` + D.pin(...Dw, { r: 4 });
+      sc += D.ln(Dw[0], Dw[1] - 16, B[0], B[1] - 14, 'rope') + D.ln(B[0] + 14, B[1], B[0] + 14, 236, 'rope');
+      sc += `<rect x="${B[0] - 4}" y="236" width="36" height="30" class="body"/>` + D.af(B[0] + 14, 266, 40, 270, { l: 'W', lp: [B[0] + 36, 300] });
+      sc += D.arc(...A, 44, 270, 330, '60°', { lo: 16 }) + D.arc(...C, 56, 60, 90, '30°', { lo: 16 });
+      s += D.g(sc, { dk: 3 });
+      s += D.rod([A, B], { hk: '1', dk: 3 }) + D.rod([C, B], { hk: '1', dk: 3 });
+      s += `<circle cx="${B[0]}" cy="${B[1]}" r="14" class="body"${at({ dk: 3 })}/>`;
+      s += D.pin(...A) + D.pin(...C) + D.pin(...B);
+      s += D.txt(A[0] + 18, A[1] - 8, 'A') + D.txt(B[0] + 4, B[1] - 22, 'B') + D.txt(C[0] + 20, C[1] + 6, 'C') + D.txt(Dw[0] - 4, Dw[1] - 24, 'D');
+      s += `<circle cx="${B[0]}" cy="${B[1]}" r="30" class="focus"${at({ s: 2, u: 3 })}/>`;
+      // 受力图
+      s += D.af(...B, 70, 270, { s: 3, l: 'F_1', lp: [B[0] + 22, B[1] + 74] });
+      s += D.af(...B, 70, 180, { s: 3, l: 'F_2', lp: [B[0] - 70, B[1] + 24] });
+      s += D.af(...B, 70, 150, { c: 'u', s: 3, u: 7, l: 'F_{BA}', lp: [B[0] - 74, B[1] - 40] });
+      s += D.af(...B, 70, 60, { c: 'u', s: 3, u: 7, l: 'F_{BC}', lp: [B[0] + 60, B[1] - 46] });
+      s += D.axes(...B, { len: 92, back: 30, rot: -30, s: 4, u: 7, lx: 'x', ly: 'y' });
+      s += D.af(...B, 40, 330, { c: 'r', s: 7, l: 'F_{BA}', lp: [B[0] + 58, B[1] + 34], v: '7.32 kN 压', vp: [B[0] + 46, B[1] + 56], va: 'start' });
+      s += D.af(...B, 92, 60, { c: 'r', s: 7, l: 'F_{BC}', lp: [B[0] + 70, B[1] - 64], v: '27.3 kN 压', vp: [B[0] + 74, B[1] - 44], va: 'start' });
+      return s;
+    },
+    steps: [
+      ['读图', '重物挂在滑轮 B 上，钢丝绳绕过滑轮水平通到绞车 D。AB 与铅直线成 60°，BC 与铅直线成 30°，两杆在 B 铰接，A、C 铰接于墙。'],
+      ['判断二力杆', 'AB、BC 两端铰接，中间无载荷，自重不计，均为二力杆，杆力沿杆轴线。'],
+      ['取滑轮 B 为研究对象', 'B 上作用有已知的绳拉力和两个待求的杆力，未知量为两个。滑轮尺寸不计，各力汇交于 B。'],
+      ['画 B 的受力图', '$F_1=W$ = 20 kN，铅直向下；$F_2=W$ = 20 kN，水平指向 D（同一根绳绕过光滑滑轮，两侧拉力相等）；$F_{BA}$：设 AB 受拉，指向 A；$F_{BC}$：设 BC 受压，背离 C。'],
+      ['沿两杆建立坐标系', 'AB ⊥ BC。取 x 轴沿 AB 指向右下，y 轴沿 CB 指向右上，则 $F_{BC}$ 垂直于 x 轴，$F_{BA}$ 垂直于 y 轴，每个方程只含一个未知量。'],
+      ['ΣFx = 0，求 $F_{BA}$', '$F_1$ 与 x 轴成 60°，投影为 $F_1cos60°=F_1sin30°$；$F_2$ 与 x 轴成 150°，投影为 $-F_2sin60°$；$F_{BA}$ 与 x 轴反向。$$F_1sin30°-F_2sin60°-F_{BA}=0$$$$F_{BA}=20*(0.5-0.866)=-7.32 #t{kN}$$'],
+      ['ΣFy = 0，求 $F_{BC}$', '$F_1$ 与 y 轴成 150°，$F_2$ 与 y 轴成 120°：$$F_{BC}-F_1cos30°-F_2cos60°=0$$$$F_{BC}=20*(0.866+0.5)=27.32 #t{kN}$$'],
+      ['由正负判断拉压', '$F_{BC}$ 为正，BC 受压，27.32 kN。$F_{BA}$ 为负，实际指向与假设相反，AB 受压，7.32 kN。绿色箭头为实际指向。']
+    ]
+  }],
+  write: [
+    ['解：AB、BC 为二力杆。取滑轮 B 为研究对象，设杆 AB 受拉、杆 BC 受压。B 受 $F_1=F_2=W$ = 20 kN 及 $F_{BA}$、$F_{BC}$。取 x 轴沿 AB，y 轴沿 CB。'],
+    '$ΣF_x=0：F_1sin30°-F_2sin60°-F_{BA}=0$',
+    '$F_{BA}=W(sin30°-sin60°)=-0.366W=-7.32 #t{kN}$',
+    '$ΣF_y=0：F_{BC}-F_1cos30°-F_2cos60°=0$',
+    '$F_{BC}=W(cos30°+cos60°)=1.366W=27.32 #t{kN}$',
+    ['答：杆 AB 受压力 7.32 kN，杆 BC 受压力 27.32 kN。']
+  ],
+  rd: [
+    '写明研究对象、杆力的假设指向和坐标轴，解得的正负号才有确定含义。',
+    'x 轴沿 AB 指向右下。$F_1$ 与 x 轴成 60°，投影为 $F_1sin30°$；$F_2$ 与 x 轴成 150°，投影为 $-F_2sin60°$；$F_{BA}$ 与 x 轴反向；$F_{BC}$ 垂直于 x 轴，投影为零。',
+    '代入 W = 20 kN：20 × (0.5 − 0.866) = −7.32。负号表示 $F_{BA}$ 的实际指向与假设相反。',
+    'y 轴沿 CB 指向右上。$F_1$ 与 y 轴成 150°，投影为 $-F_1cos30°$；$F_2$ 与 y 轴成 120°，投影为 $-F_2cos60°$；$F_{BA}$ 垂直于 y 轴，投影为零。',
+    '20 × (0.866 + 0.5) = 27.32，为正，BC 受压的假设成立。',
+    '$F_{BA}$ 为负，AB 实际受压。'
+  ],
+  ans: '杆 AB 受压 7.32 kN，杆 BC 受压 27.32 kN。',
+  pit: ['$F_2$ 与 $F_1$ 是同一根绳的拉力，大小均为 W。', '本题与第 7 题（图 1-2-10）几何关系不同，答案不同。']
+});
+
+/* ---------- 例 1-2-1 压路碾子 ---------- */
+function rollerSvg(mode, ps) {
+  const O = [200, 220], R = 120, A = pol(...O, R, 240), B = [200, 340], K = 5; // 5 px/kN
+  let s = D.hatch(36, 340, 410, 340, 1) + `<rect x="60" y="${f(A[1])}" width="${f(A[0] - 60)}" height="${f(340 - A[1])}" class="body"/>`;
+  s += `<circle cx="${O[0]}" cy="${O[1]}" r="${R}" class="body"/>` + D.pin(...O, { r: 3 });
+  s += D.txt(O[0] + 16, O[1] - 8, 'O') + D.txt(A[0] - 14, A[1] - 6, 'A') + D.txt(B[0] + 14, B[1] + 18, 'B');
+  const a = [470, 100], b = [470, 200], PL = [a[0] + 16, a[1] + 56];
+  if (mode === 1) {
+    s += D.af(...O, 25, 180, { l: 'F', lp: [O[0] - 34, O[1] - 10] });
+    s += D.af(...O, 100, 270, { s: 1, l: 'P', lp: [O[0] + 16, O[1] + 96] });
+    s += D.ai(...A, 50, 60, { c: 'u', s: 1, u: 4, l: 'F_A', lp: [A[0] - 40, A[1] + 30] });
+    s += D.ai(...B, 56.7, 90, { c: 'u', s: 1, u: 4, l: 'F_B', lp: [B[0] - 22, B[1] + 52] });
+    s += D.g(D.ln(...O, ...A, 'dsh h') + D.ln(...O, O[0], 340, 'dsh') + D.arc(...O, 46, 240, 270, 'α', { lo: 13 }), { s: 2 });
+    const c = [b[0] - 25, b[1]], d = [b[0] - 25, b[1] - 56.7];
+    s += D.g(D.note(...a.map((v, i) => v + (i ? -6 : 10)), 'a', { a: 'start' }) + D.note(b[0] + 10, b[1] + 14, 'b', { a: 'start' }) + D.note(c[0] - 8, c[1] + 14, 'c', { a: 'end' }) + D.note(d[0] - 8, d[1], 'd', { a: 'end' }), { s: 3 });
+    s += D.arrow(...a, ...b, { s: 3, l: 'P', lp: PL });
+    s += D.arrow(...b, ...c, { s: 3, style: 'transition-delay:.5s', l: 'F', lp: [b[0] - 12, b[1] + 24] });
+    s += D.arrow(...c, ...d, { c: 'u', s: 3, u: 4, style: 'transition-delay:1s', l: 'F_B', lp: [c[0] - 23, c[1] - 24] });
+    s += D.arrow(...d, ...a, { c: 'u', s: 3, u: 4, style: 'transition-delay:1.5s', l: 'F_A', lp: [d[0] - 7, d[1] - 27] });
+    s += D.arrow(...c, ...d, { c: 'r', s: 4, l: 'F_B', lp: [c[0] - 23, c[1] - 24] }) + D.arrow(...d, ...a, { c: 'r', s: 4, l: 'F_A', lp: [d[0] - 7, d[1] - 27] });
+    s += D.ai(...A, 50, 60, { c: 'r', s: 4, l: 'F_A', lp: [A[0] - 40, A[1] + 30], v: '10 kN', vp: [A[0] - 66, A[1] - 16] });
+    s += D.ai(...B, 56.7, 90, { c: 'r', s: 4, l: 'F_B', lp: [B[0] - 22, B[1] + 52], v: '11.34 kN', vp: [B[0] + 14, B[1] + 52], va: 'start' });
+  } else if (mode === 2) {
+    const F = 11.547, c = [b[0] - F * K, 190];
+    s += D.af(...O, F * K, 180, { l: 'F', lp: [O[0] - 66, O[1] - 10] }) + D.af(...O, 100, 270, { l: 'P', lp: [O[0] + 16, O[1] + 96] });
+    s += D.note(B[0] + 30, B[1] - 8, '刚离地：F_B = 0', { a: 'start', s: 0 });
+    s += D.ai(...A, 115.5 * 0.6, 60, { c: 'u', s: 1, u: 2, l: 'F_A', lp: [A[0] - 50, A[1] + 44] });
+    s += D.g(D.ln(...O, ...A, 'dsh h') + D.arc(...O, 46, 240, 270, 'α', { lo: 13 }) + D.ln(...O, O[0], 340, 'dsh'), { s: 1 });
+    s += D.arrow(...a, ...b, { s: 1, l: 'P', lp: PL }) + D.arrow(...b, ...c, { s: 1, style: 'transition-delay:.5s', l: 'F', lp: [(b[0] + c[0]) / 2, b[1] + 22] });
+    s += D.arrow(...c, ...a, { c: 'u', s: 1, u: 2, style: 'transition-delay:1s', l: 'F_A', lp: [(a[0] + c[0]) / 2 - 22, (a[1] + c[1]) / 2 - 4] });
+    s += D.arc(...a, 36, 240, 270, 'α', { s: 1, lo: 12 });
+    s += D.arrow(...c, ...a, { c: 'r', s: 2, l: 'F_A', lp: [(a[0] + c[0]) / 2 - 22, (a[1] + c[1]) / 2 - 4], v: '23.1 kN', vp: [(a[0] + c[0]) / 2 - 22, (a[1] + c[1]) / 2 + 18], va: 'end' });
+    s += D.note((b[0] + c[0]) / 2, b[1] + 46, 'F = 11.5 kN', { s: 2, c: 'r' });
+  } else {
+    const bt = ps.b, F = 10 / Math.sin((bt + 60) * RAD), t = 2 * F * Math.cos(bt * RAD);
+    const c = [b[0] - F * K * Math.cos(bt * RAD), b[1] - F * K * Math.sin(bt * RAD)];
+    s += D.af(...O, F * K, 180 - bt, { l: 'F', lp: pol(...O, F * K + 18, 180 - bt).map((v, i) => v + (i ? -6 : 0)) }) + D.af(...O, 100, 270, { l: 'P', lp: [O[0] + 16, O[1] + 96] });
+    s += D.ln(...O, ...A, 'dsh h');
+    s += D.ln(...pol(...a, 40, 60), ...pol(...a, 175, 240), 'dsh');
+    s += D.arrow(...a, ...b, { l: 'P', lp: PL }) + D.arrow(...b, ...c, { l: 'F', lp: [c[0] - 4 + (b[0] - c[0]) / 2, c[1] + (b[1] - c[1]) / 2 + (bt > 10 ? 22 : 24)] });
+    s += D.arrow(...c, ...a, { c: 'u', l: 'F_A', lp: [(a[0] + c[0]) / 2 - 22, (a[1] + c[1]) / 2 - 4] });
+    s += D.g(D.rt(...pol(...b, 86.6, 150), 330, 240, 9) + D.ln(...b, ...pol(...b, 86.6, 150), 'dsh r'), { s: 1 });
+    s += D.note(a[0] - 20, b[1] + 64, `F = ${F.toFixed(2)} kN`, { c: Math.abs(bt - 30) < 0.6 ? 'r' : '' });
+  }
+  return s;
+}
+reg({
+  id: 'e12-1', nav: '例1', short: '压路碾子过障碍', no: '例 1-2-1',
+  tag: '任务二 · 例 1-2-1 · 几何法 · 图 1-2-5',
+  title: '压路碾子越过障碍物',
+  orig: '如图 1-2-5a 所示的压路碾子，自重 P = 20 kN，半径 R = 0.6 m，障碍物高 h = 0.08 m。碾子中心 O 处作用一水平拉力 F。试求：（1）当水平拉力 F = 5 kN 时，碾子对地面及障碍物的压力；（2）欲将碾子拉过障碍物，水平拉力至少应为多大；（3）力 F 沿什么方向拉动碾子最省力，此时力 F 多大。',
+  given: 'P = 20 kN，R = 0.6 m，h = 0.08 m',
+  ask: '（1）F = 5 kN 时对地面、障碍物的压力；（2）拉过障碍物的最小水平拉力；（3）最省力的方向和大小',
+  kp: ['t12-a', 't12-e', 't12-b'],
+  sym: { 'P': '碾子自重 20 kN，作用在中心 O，竖直向下', 'F_A': '障碍物棱角 A 对碾子的力，光滑接触，沿 AO 指向圆心', 'F_B': '地面在 B 点对碾子的支持力，竖直向上', 'F_{min}': '最省力时的拉力', 'α': 'AO 与竖直线的夹角，$cosα=#frac{R-h}{R}$' },
+  sum: ['对地面、障碍物的压力；最小拉力', '（1）11.34 kN，10 kN；（2）11.5 kN；（3）与水平成 30° 斜向上，10 kN'],
+  variants: [{
+    label: '（1）F = 5 kN',
+    ph: [0, 2, 3, 3, 4, 4],
+    qz: {
+      1: ['障碍物 A 对碾子的约束力沿什么方向？', ['铅直向上', '沿 AO 指向圆心 O', '水平向右'], 1, '光滑接触面的约束力沿接触点公法线指向物体。圆周上任一点的法线过圆心，故 $F_A$ 沿 AO。'],
+      3: ['平衡时，各力首尾相接后，最后一个力的终点在哪里？', ['与第一个力的起点重合', '不与起点重合'], 0, '平衡的几何条件：力多边形自行封闭。']
+    },
+    svg: ps => rollerSvg(1, ps),
+    steps: [
+      ['读图', '碾子重 P = 20 kN，半径 R = 0.6 m；障碍物高 h = 0.08 m。碾子与地面接触于 B，与障碍物棱角接触于 A，中心 O 受水平拉力 F = 5 kN。'],
+      ['取碾子，画受力图', 'P、F 作用于 O；地面约束力 $F_B$ 铅直向上；障碍物约束力 $F_A$ 沿 AO 指向圆心。四力作用线均过 O，为平面汇交力系。'],
+      ['求 α', 'α 为 AO 与铅直线的夹角，O 到 A 的铅直距离为 R − h：$$cosα=#frac{R-h}{R}=#frac{0.6-0.08}{0.6}=0.866，α≈30°$$'],
+      ['作封闭力多边形', '从已知力开始：作 P（a→b），再作 F（b→c）；过 c 作铅直线（$F_B$ 的方位），过 a 作 AO 的平行线（$F_A$ 的方位），两线交于 d。abcd 即封闭力多边形。'],
+      ['由几何关系求解', '水平方向：$F_A$ 的水平分量与 F 平衡；铅直方向：$F_B$ 与 $F_A$ 的铅直分量之和与 P 平衡。$$F_Asinα=F ⇒ F_A=#frac{5}{0.5}=10 #t{kN}$$$$F_B=P-F_Acosα=20-10*0.866=11.34 #t{kN}$$'],
+      ['结论', '碾子对地面、障碍物的压力分别与 $F_B$、$F_A$ 等值反向：对地面 11.34 kN，对障碍物 10 kN。']
+    ]
+  }, {
+    label: '（2）拉过障碍物',
+    ph: [1, 3, 4],
+    qz: { 0: ['碾子刚要离开地面时，地面 B 处的约束力为多少？', ['等于 P', '零', '等于 F'], 1, '碾子刚离开地面时，地面对它不再有约束力，$F_B=0$。'] },
+    svg: ps => rollerSvg(2, ps),
+    steps: [
+      ['越过障碍物的条件', 'F 增大时 $F_B$ 减小。$F_B=0$ 时碾子开始离开地面，此时的 F 即越过障碍物所需的最小水平拉力。'],
+      ['作力三角形', '只剩 P、F、$F_A$ 三力。P 铅直、F 水平，力三角形为直角三角形，$F_A$ 为斜边，与 P 成 α = 30°。'],
+      ['解直角三角形', '$$F=Ptanα=20*tan30°=11.5 #t{kN}$$$$F_A=#frac{P}{cosα}=#frac{20}{0.866}=23.1 #t{kN}$$']
+    ]
+  }, {
+    label: '（3）最省力',
+    ph: [1, 3, 4],
+    qz: { 1: ['P 固定，$F_A$ 的方位固定。F 沿什么方向时最小？', ['水平', '垂直于 $F_A$', '铅直向上'], 1, '力三角形中 F 的起点固定在 b，终点在 $F_A$ 的方位线上；点到直线以垂线段最短。'] },
+    params: { b: { min: -20, max: 80, step: 1, val: 0, label: 'F 与水平线的夹角（向上为正）', fmt: v => v + '°' } },
+    set: { 0: { b: 0 }, 1: { b: 30 } },
+    readout: ps => { const F = 10 / Math.sin((ps.b + 60) * RAD); return `F = <b>${F.toFixed(2)} kN</b>，$F_A$ = ${(2 * F * Math.cos(ps.b * RAD)).toFixed(2)} kN`; },
+    svg: ps => rollerSvg(3, ps),
+    steps: [
+      ['F 方向可变', '仍取 $F_B=0$。力三角形中 P 的大小和方向已知，$F_A$ 的方位沿 AO 已知，F 的方向可变，所需大小随之变化。'],
+      ['F 垂直于 $F_A$ 时最小', 'F 由 b 点出发，终点落在 $F_A$ 的方位线（灰色虚线）上。点到直线以垂线段最短，故 F ⊥ AO 时最小，此时 F 与水平线成 30°，斜向上。'],
+      ['求最小值', '$$F_{min}=Psinα=20*sin30°=10 #t{kN}$$小于第（2）问的水平拉力 11.5 kN。']
+    ]
+  }],
+  write: [
+    ['解：（1）取碾子为研究对象，受 P、F、$F_A$、$F_B$ 四力，汇交于 O。'],
+    '$cosα=#frac{R-h}{R}=#frac{0.6-0.08}{0.6}=0.866，α=30°$',
+    '$F_Asinα=F，F_A=#frac{F}{sinα}=#frac{5}{0.5}=10 #t{kN}$',
+    '$F_B=P-F_Acosα=20-10*0.866=11.34 #t{kN}$',
+    ['碾子对地面压力 11.34 kN，对障碍物压力 10 kN。'],
+    ['（2）碾子刚离开地面时 $F_B=0$：'],
+    '$F=Ptanα=20*0.577=11.5 #t{kN}，F_A=#frac{P}{cosα}=23.1 #t{kN}$',
+    ['（3）F 垂直于 $F_A$ 时最小：'],
+    '$F_{min}=Psinα=20*0.5=10 #t{kN}$',
+    ['答：（1）11.34 kN、10 kN；（2）至少 11.5 kN；（3）F 与水平线成 30° 斜向上时最省力，$F_{min}$ = 10 kN。']
+  ],
+  rd: [
+    '写明研究对象和四个力，四力汇交于 O。',
+    'O 到 A 的铅直距离为 R − h，与半径 R 之比为 cosα。',
+    '$F_A$ 的水平分量 $F_Asinα$ 与 F 平衡。',
+    '铅直方向：$F_B+F_Acosα=P$。',
+    '所求压力是 $F_B$、$F_A$ 的反作用力，大小相同。',
+    '“刚好拉过”写成力学条件 $F_B=0$。',
+    '直角三角形中 F 为 α 的对边、P 为邻边，故 F = P tanα；$F_A$ 为斜边。',
+    '写明取最小值的条件：F ⊥ $F_A$。',
+    '$F_{min}$ 为直角三角形中 α 的对边。'
+  ],
+  ans: '（1）碾子对地面压力 11.34 kN，对障碍物压力 10 kN；（2）水平拉力至少 11.5 kN；（3）F 与水平线成 30° 斜向上（垂直于 AO）时最省力，$F_{min}$ = 10 kN。',
+  pit: ['$F_A$ 沿 AO 指向圆心，不是铅直方向。', '“刚好拉过”的条件是 $F_B=0$。']
+});
+
+/* ---------- 例 1-2-2 刚架 ---------- */
+reg({
+  id: 'e12-2', nav: '例2', short: '刚架两处约束力', no: '例 1-2-2',
+  tag: '任务二 · 例 1-2-2 · 解析法 · 图 1-2-6',
+  title: '刚架 B 点受水平力，求 A、D 处的约束力',
+  orig: '如图 1-2-6a 所示刚架，在点 B 受一水平力作用，F = 20 kN，刚架质量忽略不计，求图示情况下 A 和 D 处的约束力。',
+  given: 'F = 20 kN，水平向右，作用在 B；刚架宽 8 m、高 4 m；A 固定铰支座，D 滚动支座',
+  ask: 'A、D 处的约束力',
+  kp: ['t11-b', 't12-f', 't12-g'],
+  sym: { 'F_A': 'A 处固定铰对刚架的力，方向由三力平衡汇交定理确定，沿 AC', 'F_D': 'D 处滚动支座的力，垂直于支承面，竖直方向', 'α': 'AC 与水平线的夹角，tanα = 4/8' },
+  sum: ['A、D 处约束力', '$F_A$ = 22.4 kN（沿 CA 指向左下），$F_D$ = 10 kN（向上）'],
+  variants: [{
+    ph: [0, 2, 2, 3, 3, 3, 4],
+    qz: {
+      1: ['D 处滚动支座的约束力沿什么方向？', ['垂直于支承面（铅直）', '水平', '方向未知'], 0, '滚动支座只限制垂直于支承面方向的运动，约束力垂直于支承面。'],
+      2: ['A 处固定铰支座的约束力方向未知，如何确定？', ['必为铅直', '由三力平衡汇交定理，$F_A$ 过 F 与 $F_D$ 作用线的交点 C', '无法确定'], 1, '刚架只受三力而平衡，三力作用线汇交于一点。若将 $F_A$ 分解为 $F_{Ax}$、$F_{Ay}$，则为平面任意力系，需用任务四的三个平衡方程。']
+    },
+    svg() {
+      const A = [80, 300], Dd = [400, 300], B = [80, 140], C = [400, 140];
+      let s = D.rod([A, B, C, Dd]) + `<path d="M${A[0] + 6},${A[1] - 8} L130,200 L170,168 L310,168 L350,200 L${Dd[0] - 6},${Dd[1] - 8}" class="frm"/>`;
+      s += D.fixed(...A) + D.roller(...Dd) + D.pin(...B) + D.pin(...C);
+      s += D.txt(62, 300, 'A') + D.txt(420, 300, 'D') + D.txt(72, 128, 'B') + D.txt(414, 128, 'C');
+      s += D.dim(80, 350, 400, 350, '8 m', { off: 14 }) + D.dim(450, 300, 450, 140, '4 m', { off: -16 });
+      s += D.ai(...B, 70, 0, { g: 6, l: 'F', lp: [B[0] - 46, B[1] - 12], v: '20 kN', vp: [B[0] - 44, B[1] + 20] });
+      s += D.ai(...Dd, 60, 90, { c: 'u', s: 1, u: 6, g: 30, l: 'F_D', lp: [Dd[0] + 24, Dd[1] + 70] });
+      s += D.g(D.ln(...B, 430, 140, 'dsh') + D.ln(400, 380, 400, 110, 'dsh') + `<circle cx="400" cy="140" r="7" class="kdot"/>`, { s: 2 });
+      s += D.ln(...A, ...C, 'dsh h', { s: 2 });
+      s += D.af(...A, 64, 206.57, { c: 'u', s: 2, u: 6, g: 7, l: 'F_A', lp: [A[0] - 62, A[1] + 10] });
+      s += D.arc(...A, 70, 0, 26.57, 'α', { s: 3, lo: 12 }) + D.note(250, 236, '4√5 m', { s: 3 });
+      s += D.af(...A, 64, 206.57, { c: 'r', s: 6, g: 7, l: 'F_A', lp: [A[0] - 62, A[1] + 10], v: '22.4 kN', vp: [A[0] - 40, A[1] + 50] });
+      s += D.ai(...Dd, 60, 90, { c: 'r', s: 6, g: 30, l: 'F_D', lp: [Dd[0] + 24, Dd[1] + 70], v: '10 kN', vp: [Dd[0] - 24, Dd[1] + 70], va: 'end' });
+      return s;
+    },
+    steps: [
+      ['读图', '刚架宽 8 m、高 4 m，B 点受水平力 F = 20 kN。A 为固定铰支座，D 为滚动支座，自重不计。'],
+      ['D 处约束力', '滚动支座的约束力垂直于支承面，$F_D$ 铅直，设向上。'],
+      ['A 处约束力：三力平衡汇交', '刚架只受 F、$F_D$、$F_A$ 三力而平衡。F 的作用线（过 B 的水平线）与 $F_D$ 的作用线（过 D 的铅直线）交于 C，故 $F_A$ 的作用线过 C，沿 AC，设指向左下。'],
+      ['几何关系', '$$AC=#sqrt{8^2+4^2}=4#sqrt{5} #t{m}$$$$sinα=#frac{1}{#sqrt{5}}，cosα=#frac{2}{#sqrt{5}}$$'],
+      ['ΣFx = 0，求 $F_A$', '$$F-F_Acosα=0 ⇒ F_A=#frac{#sqrt{5}}{2}F=22.4 #t{kN}$$'],
+      ['ΣFy = 0，求 $F_D$', '$$F_D-F_Asinα=0 ⇒ F_D=#frac{F_A}{#sqrt{5}}=10 #t{kN}$$'],
+      ['结论', '两结果均为正，假设指向正确：$F_A$ = 22.4 kN，沿 CA 指向左下；$F_D$ = 10 kN，铅直向上。']
+    ]
+  }],
+  write: [
+    ['解：取刚架为研究对象。D 为滚动支座，$F_D$ 铅直向上；刚架受三力平衡，F 与 $F_D$ 作用线交于 C，故 $F_A$ 沿 AC。'],
+    '$sinα=#frac{4}{4#sqrt{5}}=#frac{1}{#sqrt{5}}，cosα=#frac{8}{4#sqrt{5}}=#frac{2}{#sqrt{5}}$',
+    '$ΣF_x=0：F-F_Acosα=0，F_A=#frac{#sqrt{5}}{2}F=22.4 #t{kN}$',
+    '$ΣF_y=0：F_D-F_Asinα=0，F_D=#frac{F_A}{#sqrt{5}}=10 #t{kN}$',
+    ['答：$F_A$ = 22.4 kN，沿 CA 指向左下；$F_D$ = 10 kN，铅直向上。']
+  ],
+  rd: [
+    '写明 $F_A$ 方位的依据：三力平衡汇交定理。',
+    'AC = 4√5 m，对边 4 m，邻边 8 m。',
+    '$F_A$ 指向左下，水平分量向左，取负号。√5/2 × 20 = 22.36。',
+    '$F_A$ 的铅直分量向下，与 $F_D$ 平衡。',
+    '两结果均为正，指向与假设一致。'
+  ],
+  ans: '$F_A$ = 22.4 kN，沿 CA 指向左下；$F_D$ = 10 kN，竖直向上。',
+  pit: ['A 为固定铰支座，约束力方向未知，不能直接画成铅直。', '若将 $F_A$ 分解为两个分力，共有三个未知量，需用平面任意力系的三个平衡方程。']
+});
+
+/* ---------- 思考题 1：合力一定比分力大吗 ---------- */
+reg({
+  id: 'p27-1', nav: '27·1', short: '合力一定比分力大？', think: 1,
+  tag: 'P27 · 第 1 题 · 思考题',
+  title: '汇交力系的合力是否一定比分力大？',
+  orig: '汇交力系的合力是否一定比分力大？',
+  given: '', ask: '判断并说明理由',
+  kp: ['t12-b'],
+  sum: ['合力一定比分力大吗', '不一定，合力在 |F₁ − F₂| 和 F₁ + F₂ 之间'],
+  variants: [{
+    qz: { 0: ['汇交力系的合力一定比分力大吗？', ['一定', '不一定'], 1, '合力是各分力的矢量和，其大小与分力间的夹角有关。'] },
+    params: { th: { min: 0, max: 180, step: 1, val: 60, label: '两个力的夹角', fmt: v => v + '°' } },
+    set: { 0: { th: 60 }, 1: { th: 0 }, 2: { th: 120 }, 3: { th: 180 } },
+    readout: ps => { const R = Math.sqrt(3600 + 1600 + 4800 * Math.cos(ps.th * RAD)); return `$F_1$ = 60 N，$F_2$ = 40 N，合力 $F_R$ = <b>${R.toFixed(1)} N</b>${R < 40 ? '，比两个分力都小' : R < 60 ? '，比 $F_1$ 小' : ''}`; },
+    svg(ps) {
+      const O = [230, 200], k = 2, a = ps.th, v1 = [60 * k, 0], [x2, y2] = pol(0, 0, 40 * k, a), R = [v1[0] + x2, y2];
+      let s = D.ln(O[0] + v1[0], O[1], O[0] + R[0], O[1] + R[1], 'dsh') + D.ln(O[0] + x2, O[1] + y2, O[0] + R[0], O[1] + R[1], 'dsh');
+      s += D.arrow(...O, O[0] + v1[0], O[1], { l: 'F_1', lp: [O[0] + v1[0] + 14, O[1] + 22] });
+      s += D.arrow(...O, O[0] + x2, O[1] + y2, { l: 'F_2', lp: pol(...O, 40 * k + 18, a).map((v, i) => v + (i ? 6 : 0)) });
+      if (len(R) > 6) s += D.arrow(...O, O[0] + R[0], O[1] + R[1], { c: 'r', l: 'F_R', lp: [O[0] + R[0] + 14, O[1] + R[1] - 10] });
+      if (a > 3) s += D.arc(...O, 30, 0, a, a + '°', { lo: 16 });
+      s += `<circle cx="${O[0]}" cy="${O[1]}" r="4" class="kdot"/><rect x="60" y="20" width="10" height="10" fill="none"/><rect x="400" y="230" width="10" height="10" fill="none"/>`;
+      return s;
+    },
+    steps: [
+      ['问题', '$F_1$ = 60 N，$F_2$ = 40 N，绿色箭头为合力。两力夹角由 0° 增大到 180° 时，合力逐渐减小。'],
+      ['夹角 0°：合力最大', '两力同向，$F_R=F_1+F_2$ = 100 N，大于任一分力。'],
+      ['夹角增大，合力减小', '夹角 120° 时：$$F_R=#sqrt{60^2+40^2+2*60*40cos120°}=52.9 #t{N}$$小于 $F_1$。'],
+      ['夹角 180°：合力最小', '两力反向，$F_R=F_1-F_2$ = 20 N，小于任一分力。'],
+      ['结论', '不一定。两力合力的大小介于 $|F_1-F_2|$ 与 $F_1+F_2$ 之间，取决于两力夹角。']
+    ]
+  }],
+  write: [['答：不一定。合力是各分力的矢量和，大小取决于分力之间的夹角。例如两力反向时，合力等于两力之差，可能比每个分力都小。']],
+  ans: '不一定。合力的大小取决于分力的夹角，两力反向时合力最小，可以比分力小。',
+  pit: ['合力是矢量和，大小不能直接相加。']
+});
+
+/* ---------- 思考题 2：力多边形一定封闭吗 ---------- */
+reg({
+  id: 'p27-2', nav: '27·2', short: '力多边形一定封闭？', think: 1,
+  tag: 'P27 · 第 2 题 · 思考题',
+  title: '汇交力系的力多边形是否一定封闭？',
+  orig: '汇交力系的力多边形是否一定封闭？',
+  given: '', ask: '判断并说明理由',
+  kp: ['t12-b', 't12-e'],
+  sum: ['力多边形一定封闭吗', '不一定，只有平衡时才自行封闭'],
+  variants: [{
+    qz: { 0: ['汇交力系的力多边形一定封闭吗？', ['一定', '不一定'], 1, '力多边形自行封闭等价于合力为零，即力系平衡；不平衡时不封闭。'] },
+    svg() {
+      const P = [[60, 200], [150, 110], [240, 140], [230, 220]];
+      let s = '';
+      for (let i = 0; i < 3; i++) s += D.arrow(...P[i], ...P[i + 1], { l: 'F_' + (i + 1), lp: [(P[i][0] + P[i + 1][0]) / 2 + [-16, 8, 22][i], (P[i][1] + P[i + 1][1]) / 2 + [-8, -14, 6][i]] });
+      s += D.arrow(...P[0], ...P[3], { c: 'r', s: 1, l: 'F_R', lp: [150, 236] }) + D.note(150, 270, '有缺口：不平衡', { s: 1 });
+      const Q = [[340, 200], [430, 110], [520, 140], [340, 200]];
+      let q = '';
+      for (let i = 0; i < 3; i++) q += D.arrow(...Q[i], ...Q[i + 1], { c: 'r', l: 'F_' + (i + 1), lp: [(Q[i][0] + Q[i + 1][0]) / 2 + [-16, 8, 14][i], (Q[i][1] + Q[i + 1][1]) / 2 + [-8, -14, 20][i]] });
+      s += D.g(q + D.note(430, 270, '自行封闭：平衡'), { s: 2 });
+      return s;
+    },
+    steps: [
+      ['问题', '力多边形：各力矢依次首尾相接所得的图形。'],
+      ['不平衡：力多边形不封闭', '左图三力首尾相接，最后一个力的终点与第一个力的起点不重合。由起点指向终点的封闭边即合力 $F_R$。'],
+      ['平衡：力多边形自行封闭', '右图最后一个力的终点与第一个力的起点重合，合力为零，力系平衡。'],
+      ['结论', '不一定。仅当汇交力系平衡时，力多边形自行封闭。']
+    ]
+  }],
+  write: [['答：不一定。只有平衡的汇交力系，力多边形才自行封闭；不平衡时力多边形不封闭，从第一个力起点指向最后一个力终点的封闭边就是合力。']],
+  ans: '不一定。平衡时才自行封闭；不平衡时有缺口，封闭边表示合力。',
+  pit: []
+});
+
+/* ---------- 思考题 3：几何法还是解析法 ---------- */
+reg({
+  id: 'p27-3', nav: '27·3', short: '几何法还是解析法', think: 1,
+  tag: 'P27 · 第 3 题 · 思考题',
+  title: '力少用什么方法求合力？力多呢？',
+  orig: '汇交力系中力的个数较少时，宜用什么方法求其合力？力的个数较多时，宜用什么方法求其合力？',
+  given: '', ask: '分别说明',
+  kp: ['t12-b', 't12-d'],
+  sum: ['力少、力多各用什么方法', '力少用几何法（力三角形），力多用解析法（投影）'],
+  variants: [{
+    qz: { 0: ['只有两个力时，用什么方法求合力较简便？', ['几何法：作力三角形，用三角公式计算', '解析法：求各力在两轴上的投影'], 0, '两力与合力构成三角形，用余弦定理、正弦定理可直接求解。'] },
+    svg() {
+      const O = [60, 190];
+      let s = D.arrow(...O, 190, 190, { l: 'F_1', lp: [126, 212] }) + D.arrow(190, 190, 240, 100, { l: 'F_2', lp: [232, 150] });
+      s += D.arrow(...O, 240, 100, { c: 'r', l: 'F_R', lp: [138, 128] }) + D.note(150, 250, '力少：一个三角形');
+      const P = [440, 160], V = [[80, -30], [40, 50], [-50, 60], [-70, -20], [-25, -70]];
+      let q = D.arrow(320, P[1], 580, P[1], { c: 'ax', h: 9, w: 4, l: 'x', lp: [590, P[1] + 5] }) + D.arrow(P[0], 260, P[0], 60, { c: 'ax', h: 9, w: 4, l: 'y', lp: [P[0] + 12, 66] });
+      V.forEach((v, i) => { q += D.arrow(...P, P[0] + v[0], P[1] + v[1], { l: 'F_' + (i + 1), lp: [P[0] + v[0] * 1.25, P[1] + v[1] * 1.25 + 5] }); });
+      s += D.g(q + D.note(450, 280, '力多：投影求和'), { s: 2 });
+      return s;
+    },
+    steps: [
+      ['问题', '分别讨论力的个数少和多两种情况。'],
+      ['力少：几何法', '两个力与其合力构成力三角形，已知两边及夹角，用余弦定理求合力大小、正弦定理求方向，不需建立坐标系。'],
+      ['力多：解析法', '多个力的力多边形边多、角多，三角关系复杂。用合力投影定理：$$F_{Rx}=ΣF_x，F_{Ry}=ΣF_y$$再求合力大小和方向，步骤固定。'],
+      ['结论', '力少宜用几何法（力三角形和三角公式），力多宜用解析法（合力投影定理）。']
+    ]
+  }],
+  write: [['答：力的个数较少（如两三个）时，宜用几何法，画力三角形，用三角公式计算；力的个数较多时，宜用解析法，先求各力投影的代数和，再求合力的大小和方向。']],
+  ans: '力少用几何法（力三角形），力多用解析法（投影求和）。',
+  pit: []
+});
+
+/* ---------- 思考题 4：投影相等，力相等吗 ---------- */
+reg({
+  id: 'p27-4', nav: '27·4', short: '投影相等，力相等吗', think: 1,
+  tag: 'P27 · 第 4 题 · 思考题',
+  title: '两个力在同一轴上的投影相等，这两个力是否一定相等？',
+  orig: '若力 $F_1$、$F_2$ 在同一轴上的投影相等，问这两个力是否一定相等？为什么？',
+  given: '', ask: '判断并说明理由',
+  kp: ['t12-c'],
+  sum: ['投影相等，力一定相等吗', '不一定，还要在另一根不平行的轴上投影也相等'],
+  variants: [{
+    qz: { 0: ['$F_1$、$F_2$ 在 x 轴上的投影相等，这两个力一定相等吗？', ['一定', '不一定'], 1, '力在某轴上的投影只反映沿该轴的分量，垂直于该轴的分量可以不同。'] },
+    params: { ph: { min: -65, max: 65, step: 1, val: -40, label: 'F₂ 与 x 轴的夹角', fmt: v => v + '°' } },
+    readout: ps => `$F_{1x}=F_{2x}$ = 60 N，$F_1$ = 100 N，$F_2$ = <b>${(60 / Math.cos(ps.ph * RAD)).toFixed(1)} N</b>`,
+    svg(ps) {
+      const O = [120, 200], k = 2.2, F1 = [60 * k, -80 * k], c = Math.cos(ps.ph * RAD), F2 = [60 * k, -60 * k * Math.tan(ps.ph * RAD)];
+      let s = D.arrow(40, O[1], 400, O[1], { c: 'ax', h: 10, w: 4, l: 'x', lp: [410, O[1] + 5] });
+      s += D.ln(O[0] + F1[0], O[1] + F1[1], O[0] + F1[0], O[1], 'dsh') + D.ln(O[0] + F2[0], O[1] + F2[1], O[0] + F2[0], O[1], 'dsh');
+      s += D.arrow(...O, O[0] + F1[0], O[1] + F1[1], { l: 'F_1', lp: [O[0] + F1[0] + 18, O[1] + F1[1] + 4] });
+      s += D.arrow(...O, O[0] + F2[0], O[1] + F2[1], { c: 'u', l: 'F_2', lp: [O[0] + F2[0] + 20, O[1] + F2[1] + (ps.ph > 0 ? 4 : 12)] });
+      s += D.arrow(...O, O[0] + 60 * k, O[1], { c: 'r', l: 'F_{1x}=F_{2x}', lp: [O[0] + 66, O[1] + (ps.ph > 0 ? 26 : -10)] });
+      s += `<rect x="60" y="0" width="10" height="10" fill="none"/><rect x="60" y="370" width="10" height="10" fill="none"/>`;
+      return s;
+    },
+    steps: [
+      ['问题', '$F_1$ 固定。$F_2$ 的方向可变，其在 x 轴上的投影始终与 $F_1$ 相同，均为 60 N。'],
+      ['投影相等，两力可以不等', '$F_1$、$F_2$ 在 x 轴上的投影相等，但大小和方向都不同。投影只反映力沿该轴的分量。'],
+      ['两力相等的条件', '两力在两根不平行的轴上的投影分别相等时，两力才相等。'],
+      ['结论', '不一定。']
+    ]
+  }],
+  write: [['答：不一定。力在某轴上的投影只反映力沿该轴方向的作用，投影相等的两个力，大小和方向都可以不同。只有两力在两个不平行的轴上的投影分别相等时，两力才相等。']],
+  ans: '不一定。只有在两根不平行轴上的投影都分别相等，两力才相等。',
+  pit: []
+});
+
+/* ---------- 思考题 5：读力多边形 ---------- */
+const POLY5 = {
+  a: { v: [[[60, 200], [200, 110], 'F_1', [118, 142]], [[200, 110], [330, 125], 'F_2', [268, 106]], [[330, 125], [345, 205], 'F_3', [362, 166]], [[60, 200], [345, 205], 'F_4', [200, 228]]], res: 3, txt: '$F_1$、$F_2$、$F_3$ 依次首尾相接，由左端到右下角；$F_4$ 的起点和终点与之相同。故 $F_4$ 是 $F_1$、$F_2$、$F_3$ 的合力。' },
+  b: { v: [[[340, 60], [230, 35], 'F_1', [290, 34]], [[230, 35], [320, 215], 'F_2', [318, 160]], [[320, 215], [120, 225], 'F_3', [220, 242]], [[120, 225], [340, 60], 'F_4', [176, 162]]], res: -1, txt: '$F_1$、$F_2$、$F_3$、$F_4$ 依次首尾相接，$F_4$ 的终点回到 $F_1$ 的起点，力多边形自行封闭，力系平衡。两边在图中相交不影响结论。' },
+  c: { v: [[[96, 165], [96, 250], 'F_2', [118, 215]], [[80, 250], [80, 45], 'F_3', [58, 150]], [[80, 45], [230, 118], 'F_4', [168, 64]], [[96, 165], [230, 118], 'F_1', [172, 162]]], res: 3, txt: '$F_2$ 与 $F_3$ 画在两条相邻的铅直线上，$F_2$ 的终点即 $F_3$ 的起点。$F_2$、$F_3$、$F_4$ 依次首尾相接，由左侧中部一点到右侧顶点；$F_1$ 的起点和终点与之相同。故 $F_1$ 是 $F_2$、$F_3$、$F_4$ 的合力。' },
+  d: { v: [[[150, 250], [150, 150], 'F_1', [128, 205]], [[150, 150], [150, 40], 'F_4', [128, 95]], [[166, 40], [166, 128], 'F_3', [190, 80]], [[166, 250], [166, 128], 'F_2', [190, 196]]], res: 3, txt: '四力共线，图中分两列画出。$F_1$、$F_4$、$F_3$ 依次首尾相接，由底端到中部一点；$F_2$ 的起点和终点与之相同。故 $F_2$ 是 $F_1$、$F_3$、$F_4$ 的合力。' },
+  e: { v: [[[100, 190], [100, 110], 'F_4', [78, 155]], [[100, 110], [200, 60], 'F_1', [140, 70]], [[200, 60], [225, 200], 'F_2', [236, 128]], [[100, 190], [225, 200], 'F_3', [160, 222]]], res: 3, txt: '$F_4$、$F_1$、$F_2$ 依次首尾相接，由左下角到右下角；$F_3$ 的起点和终点与之相同。故 $F_3$ 是 $F_1$、$F_2$、$F_4$ 的合力。' }
+};
+reg({
+  id: 'p27-5', nav: '27·5', short: '读力多边形', think: 1,
+  tag: 'P27 · 第 5 题 · 思考题 · 图 1-2-8',
+  title: '哪个力多边形是平衡力系？哪个有合力？',
+  orig: '某刚体受平面汇交力系作用，其力多边形如图 1-2-8 所示。问这些图中哪一个图是平衡力系？哪一个图是有合力的？其合力又是哪一个力？',
+  given: '', ask: '逐个判断 a～e',
+  kp: ['t12-b', 't12-e'],
+  sum: ['哪个平衡，哪个有合力', 'b 平衡；a、c、d、e 的合力分别是 $F_4$、$F_1$、$F_2$、$F_3$'],
+  variants: Object.keys(POLY5).map(k => {
+    const P = POLY5[k], bal = P.res < 0;
+    return {
+      label: '图 ' + k,
+      qz: { 0: [`图 ${k} 的力系是平衡还是有合力？`, ['平衡', '有合力'], bal ? 0 : 1, bal ? '各力依次首尾相接，最后一个力的终点回到第一个力的起点，力多边形自行封闭。' : '某个力的起点、终点与其余各力首尾相接所得折线的起点、终点分别相同，该力即其余各力的合力。'] },
+      svg() {
+        let s = '';
+        P.v.forEach(([a, b, l, lp], i) => { s += D.arrow(...a, ...b, { l, lp: [lp[0], lp[1] + 5] }); if (i === P.res) s += D.arrow(...a, ...b, { c: 'r', s: 1, l, lp: [lp[0], lp[1] + 5] }); });
+        s += `<rect x="40" y="20" width="4" height="4" fill="none"/><rect x="380" y="250" width="4" height="4" fill="none"/>`;
+        return s;
+      },
+      steps: [
+        ['判断方法', '沿箭头方向检查各力是否依次首尾相接，以及最后一个力的终点是否回到第一个力的起点。'],
+        [bal ? '力多边形自行封闭：平衡' : '找出合力', P.txt]
+      ]
+    };
+  }),
+  write: [['答：图 b 的力多边形自行封闭，是平衡力系。图 a、c、d、e 有合力：图 a 中 $F_4$ 是 $F_1$、$F_2$、$F_3$ 的合力；图 c 中 $F_1$ 是 $F_2$、$F_3$、$F_4$ 的合力；图 d 中 $F_2$ 是 $F_1$、$F_3$、$F_4$ 的合力；图 e 中 $F_3$ 是 $F_1$、$F_2$、$F_4$ 的合力。']],
+  ans: 'b 是平衡力系；a、c、d、e 有合力，分别是 $F_4$、$F_1$、$F_2$、$F_3$（各自等于其余三力的合力）。',
+  pit: ['某力的起点、终点与其余各力首尾相接所得折线的起点、终点分别相同时，该力为其余各力的合力。']
+});
+
+/* ---------- 第 8 题：简易压榨机 ---------- */
+reg({
+  id: 'p27-8', nav: '27·8', short: '压榨机压榨力',
+  tag: 'P27 · 第 8 题 · 平面汇交力系 · 图 1-2-11',
+  title: '简易压榨机：B 点向下压，求水平压榨力',
+  orig: '如图 1-2-11 所示，简易压榨机由两端铰链的杆 AB、BC 和压板 D 组成，已知 AB = BC，杆的倾角为 α，点 B 所受铅垂压力为 F。如不计各构件自重和各处摩擦，试求水平压榨力的大小。',
+  given: 'AB = BC，两杆倾角都是 α；B 点受铅垂压力 F',
+  ask: '压板 D 受的水平压榨力',
+  kp: ['t11-a', 't12-f', 't12-g'],
+  sym: { 'F_{BA}': '杆 AB 对铰 B 的力，设为压力（背离 A）', 'F_{BC}': '杆 BC 对铰 B 的力，设为压力（背离 C）', 'F_D': '水平压榨力，等于杆 BC 推压板的水平分量', 'α': '杆与水平线的夹角' },
+  sum: ['水平压榨力', '$F_D=#frac{F}{2tanα}$'],
+  variants: [{
+    ph: [0, 1, 2, 3, 3, 4],
+    qz: {
+      2: ['先取哪一部分为研究对象？', ['铰 B', '压板 D', '铰 A'], 0, '已知力 F 作用于 B，B 只与两根二力杆相连，未知量为两个。'],
+      4: ['求出 $F_{BC}$ 后，压板受到的水平压力为多少？', ['$F_{BC}$', '$F_{BC}cosα$', '$F_{BC}sinα$'], 1, 'BC 对压板的推力与水平线成 α，水平分力为 $F_{BC}cosα$。']
+    },
+    params: { al: { min: 5, max: 40, step: 1, val: 15, label: '杆的倾角 α', fmt: v => v + '°' } },
+    set: { 5: { al: 8 } },
+    readout: ps => `α = ${ps.al}° 时，压榨力 $F_D$ = <b>${(1 / (2 * Math.tan(ps.al * RAD))).toFixed(2)} F</b>`,
+    svg(ps) {
+      const a = ps.al, L = 210, A = [60, 300], B = pol(...A, L, a), C = pol(...B, L, -a);
+      let s = D.hatch(20, 314, 560, 314, 1) + D.fixed(...A) + `<rect x="${f(C[0] + 6)}" y="${f(C[1] - 30)}" width="40" height="44" class="body"/>` + D.hatch(C[0] + 70, 230, C[0] + 70, 314, -1) + `<rect x="${f(C[0] + 46)}" y="${f(C[1] - 46)}" width="24" height="60" class="body" style="fill:color-mix(in srgb,var(--hl) 25%,var(--card))"/>`;
+      s += D.rod([A, B], { hk: '1' }) + D.rod([B, C], { hk: '1' }) + D.pin(...B) + D.pin(...C);
+      s += D.txt(A[0] - 4, A[1] - 16, 'A') + D.txt(B[0], B[1] - 20, 'B') + D.txt(C[0] - 4, C[1] - 18, 'C') + D.txt(C[0] + 26, C[1] - 6, 'D');
+      s += D.ln(A[0], A[1], C[0], C[1], 'dsh') + D.arc(...A, 70, 0, a, 'α', { lo: 12 }) + D.arc(...C, 70, 180 - a, 180, 'α', { lo: 12 });
+      s += D.ai(...B, 60, 270, { g: 6, l: 'F', lp: [B[0] + 18, B[1] - 46] });
+      s += D.af(...B, 60, a, { c: 'u', s: 2, u: 5, g: 6, l: 'F_{BA}', lp: pol(...B, 82, a + 12) });
+      s += D.af(...B, 60, 180 - a, { c: 'u', s: 2, u: 5, g: 6, l: 'F_{BC}', lp: pol(...B, 84, 168 - a) });
+      s += D.af(...C, 50, 0, { c: 'r', s: 4, g: 8, l: 'F_D', lp: [C[0] + 50, C[1] + 26] });
+      s += D.af(...B, 60, a, { c: 'r', s: 5, g: 6, l: 'F_{BA}', lp: pol(...B, 82, a + 12) }) + D.af(...B, 60, 180 - a, { c: 'r', s: 5, g: 6, l: 'F_{BC}', lp: pol(...B, 84, 168 - a) });
+      return s;
+    },
+    steps: [
+      ['读图', '杆 AB、BC 等长，在 B 铰接；A 端铰接于地面，C 端顶住压板 D。B 点受铅直压力 F，C 端推动压板 D 水平压紧工件。'],
+      ['判断二力杆', 'AB、BC 两端铰接，中间无载荷，自重不计，均为二力杆。B 受压后两杆被压缩，均设为受压。'],
+      ['取铰 B，画受力图', '铰 B 受三力：F 铅直向下；$F_{BA}$ 沿 AB 背离 A；$F_{BC}$ 沿 CB 背离 C。三力汇交于 B。'],
+      ['列平衡方程求杆力', '$$ΣF_x=0：F_{BA}cosα-F_{BC}cosα=0 ⇒ F_{BA}=F_{BC}$$$$ΣF_y=0：F_{BA}sinα+F_{BC}sinα-F=0 ⇒ F_{BC}=#frac{F}{2sinα}$$'],
+      ['取压板 D，求压榨力', '杆 BC 对压板的推力沿杆轴线，与水平线成 α。其水平分力压紧工件，铅直分力由地面承受：$$F_D=F_{BC}cosα=#frac{F}{2tanα}$$'],
+      ['α 对压榨力的影响', 'α 越小，tanα 越小，压榨力越大：α = 8° 时 $F_D$ ≈ 3.6F，α = 5° 时 $F_D$ ≈ 5.7F。']
+    ]
+  }],
+  write: [
+    ['解：AB、BC 为二力杆。取铰 B，受 F、$F_{BA}$、$F_{BC}$（均设为压力）。'],
+    '$ΣF_x=0：F_{BA}cosα-F_{BC}cosα=0，F_{BA}=F_{BC}$',
+    '$ΣF_y=0：F_{BA}sinα+F_{BC}sinα-F=0，F_{BC}=#frac{F}{2sinα}$',
+    ['取压板 D，水平方向受力：'],
+    '$F_D=F_{BC}cosα=#frac{F}{2sinα}cosα=#frac{F}{2tanα}$',
+    ['答：水平压榨力 $F_D=#frac{F}{2tanα}=#frac{F}{2}cotα$。']
+  ],
+  rd: [
+    '写明二力杆和研究对象，两杆均设为受压（力背离杆的另一端）。',
+    '两杆力的水平分量方向相反，平衡要求两杆力相等。',
+    '两杆力的铅直分量之和与 F 平衡。',
+    '改取压板 D 为研究对象。',
+    '压板受到 $F_{BC}$ 的水平分力。',
+    '$#frac{1}{tanα}=cotα$，两种写法等价。'
+  ],
+  ans: '水平压榨力 $F_D=#frac{F}{2tanα}$（即 $#frac{F}{2}cotα$）。',
+  pit: ['压榨力是杆力的水平分量 $F_{BC}cosα$，不是杆力本身。']
+});
+
+/* ---------- 第 9 题：输电线 ---------- */
+reg({
+  id: 'p27-9', nav: '27·9', short: '输电线中点和两端拉力',
+  tag: 'P27 · 第 9 题 · 平面汇交力系 · 图 1-2-12',
+  title: '输电线下垂 1 m，求中点和两端的拉力',
+  orig: '如图 1-2-12 所示，输电线 ACB 架在两电线杆之间，形成一下垂曲线，下垂距离 CD = f = 1 m，两电线杆间距离 AB = 40 m。假设 ACB 段重 P = 400 N，可近似认为沿 AB 直线均匀分布。求电线的中点和两端的拉力。',
+  given: 'AB = 40 m，下垂 f = 1 m，电线重 P = 400 N（沿 AB 均匀分布）',
+  ask: '中点 C 的拉力、两端 A、B 的拉力',
+  kp: ['t11-b', 't12-f'],
+  sym: { 'F_C': '右半段电线在中点 C 拉左半段的力，由对称性是水平的', 'F_A': '电线杆在 A 端拉电线的力，沿 A 点的切线方向', 'θ': '$F_A$ 与水平线的夹角，tanθ = 1/10', 'P': '整根电线重 400 N' },
+  sum: ['中点、两端的拉力', '中点 2000 N，两端各 2010 N'],
+  variants: [{
+    ph: [0, 1, 2, 2, 3, 4],
+    qz: {
+      1: ['求中点拉力，取哪部分为研究对象？', ['整根电线', '左半段 AC', 'C 点'], 1, '取整根电线时，中点处的拉力是内力，不出现在受力图中；在 C 处截开后，$F_C$ 成为左半段的外力。'],
+      3: ['左半段只受三个力，$F_A$ 的方位如何确定？', ['过另外两力作用线的交点（三力平衡汇交）', '沿 AC 连线', '铅直向上'], 0, '重力铅直、$F_C$ 水平，两作用线交于 K，$F_A$ 必过 K。']
+    },
+    svg() {
+      const A = [60, 110], B = [540, 110], C = [300, 160], K = [180, 160];
+      let s = '';
+      [A, B].forEach(p => { s += `<rect x="${p[0] - 7}" y="${p[1]}" width="14" height="190" class="body"${at({ dk: 2 })}/>`; });
+      s += D.hatch(20, 300, 580, 300, 1, { dk: 2 });
+      s += `<path d="M${A} Q ${C[0]},${2 * C[1] - A[1]} ${B}" class="rope"/>`;
+      s += `<path d="M${C} Q ${(C[0] + B[0]) / 2},${C[1]} ${B}" class="rope" style="stroke:var(--card);stroke-width:5"${at({ s: 2 })}/>`;
+      s += D.ln(...A, ...B, 'dsh') + D.ln(300, 110, 300, 160, 'dsh');
+      s += D.txt(A[0] - 18, A[1] - 6, 'A') + D.txt(B[0] + 18, B[1] - 6, 'B') + D.txt(C[0] + 2, C[1] + 22, 'C') + D.txt(312, 104, 'D');
+      s += D.dim(60, 70, 540, 70, '40 m', { off: -10 }) + D.note(292, 140, 'f = 1 m', { a: 'end' });
+      s += D.ln(300, 128, 300, 192, 'cut', { s: 1 });
+      s += D.af(...C, 70, 0, { c: 'u', s: 2, u: 5, g: 0, l: 'F_C', lp: [C[0] + 76, C[1] + 22] });
+      s += D.af(180, 140, 40, 270, { s: 2, l: 'P/2', lp: [204, 196] });
+      s += D.af(...A, 70, 174.29, { c: 'u', s: 2, u: 5, g: 0, l: 'F_A', lp: [A[0] - 60, A[1] - 18] });
+      s += D.g(D.ln(...C, 160, 160, 'dsh h') + D.ln(180, 120, 180, 175, 'dsh h') + D.ln(...A, 200, 162, 'dsh h') + `<circle cx="${K[0]}" cy="${K[1]}" r="5.5" class="kdot"/>` + D.txt(K[0] - 6, K[1] + 24, 'K'), { s: 3 });
+      s += D.arc(...A, 46, 354.29, 360, '', { s: 3 }) + D.note(118, 104, 'θ', { s: 3 });
+      s += D.af(...C, 70, 0, { c: 'r', s: 5, g: 0, l: 'F_C', lp: [C[0] + 76, C[1] + 22], v: '2000 N', vp: [C[0] + 40, C[1] - 10] });
+      s += D.af(...A, 70, 174.29, { c: 'r', s: 5, g: 0, l: 'F_A', lp: [A[0] - 60, A[1] - 18], v: '2010 N', vp: [A[0] - 40, A[1] + 22] });
+      return s;
+    },
+    steps: [
+      ['读图', '两电线杆相距 40 m，电线中点下垂 f = 1 m，电线重 P = 400 N，按沿 AB 均匀分布计算。图中下垂量已放大。'],
+      ['在中点截开，取左半段', '电线左右对称，中点 C 处切线水平，故 C 处拉力 $F_C$ 水平。在 C 处截开，取左半段 AC。'],
+      ['左半段受力', '重力 P/2 = 200 N，作用于 AC 段中点（距 A 水平 10 m），铅直向下；$F_C$ 水平向右；$F_A$ 沿 A 点切线，方位待定。'],
+      ['三力平衡汇交，确定 $F_A$ 的方位', '重力作用线（距 A 10 m 的铅直线）与 $F_C$ 作用线（比 A 低 1 m 的水平线）交于 K，$F_A$ 必过 K：$$tanθ=#frac{1 #t{m}}{10 #t{m}}=0.1$$'],
+      ['列平衡方程', '$$ΣF_y=0：F_Asinθ-200=0$$$$ΣF_x=0：F_C-F_Acosθ=0$$两式相除：$$F_C=#frac{200}{tanθ}=2000 #t{N}$$$$F_A=#sqrt{2000^2+200^2}≈2010 #t{N}$$'],
+      ['结论', '中点拉力 2000 N，两端拉力各 2010 N。下垂量越小，tanθ 越小，拉力越大。']
+    ]
+  }],
+  write: [
+    ['解：由对称性，中点 C 处拉力 $F_C$ 水平。取左半段 AC，受 $F_A$、$F_C$ 和重力 P/2 = 200 N（作用在离 A 10 m 处）。三力汇交于 K，$tanθ=#frac{1}{10}$。'],
+    '$ΣF_y=0：F_Asinθ-200=0$',
+    '$ΣF_x=0：F_C-F_Acosθ=0$',
+    '$F_C=#frac{200}{tanθ}=2000 #t{N}，F_A=#sqrt{2000^2+200^2}≈2010 #t{N}$',
+    ['答：电线中点拉力 2000 N，两端拉力均为 2010 N。']
+  ],
+  rd: [
+    '写明 $F_C$ 水平的理由、重力作用点和 $F_A$ 方位的依据。',
+    '铅直方向：$F_A$ 的铅直分量与半段电线的重力平衡。',
+    '水平方向：$F_A$ 的水平分量与 $F_C$ 平衡。',
+    '由第一式 $F_Asinθ$ = 200，第二式 $F_Acosθ=F_C$，相除得 tanθ = 200 / $F_C$。',
+    '由对称性，A、B 两端拉力相等。'
+  ],
+  ans: '中点拉力 2000 N（2 kN），两端拉力均约 2010 N（2.01 kN）。',
+  pit: ['半段电线的重力作用在 AC 段中点（距 A 10 m），不在 C 点。', 'tanθ = 1 m / 10 m，不是 1 m / 20 m。']
+});
+
+/* ---------- 第 10 题：支架 ---------- */
+reg({
+  id: 'p27-10', nav: '27·10', short: '支架两杆受力',
+  tag: 'P27 · 第 10 题 · 平面汇交力系 · 图 1-2-13',
+  title: '支架 B 处挂重物，求杆 AB、BC 受的力',
+  orig: '如图 1-2-13 所示支架在 B 处悬重为 G = 10 kN 的重物，试求杆 AB、BC 所受的力。',
+  given: 'G = 10 kN；AB 水平，∠ABC = 60°',
+  ask: '杆 AB、杆 BC 受的力（大小，拉还是压）',
+  kp: ['t11-a', 't12-f', 't12-g'],
+  sym: { 'F_{AB}': '杆 AB 对铰 B 的力，设为拉力（指向 A）', 'F_{BC}': '杆 BC 对铰 B 的力，设为拉力（指向 C）', 'G': '重物重 10 kN' },
+  sum: ['杆 AB、BC 受的力', 'AB 受拉 5.77 kN，BC 受压 11.55 kN'],
+  variants: [{
+    ph: [0, 1, 2, 3, 3, 4],
+    qz: {
+      3: ['先列哪个方程，可直接解出一个未知量？', ['ΣFx = 0', 'ΣFy = 0'], 1, '$F_{AB}$ 水平，y 方向投影为零，y 方向方程只含 $F_{BC}$。']
+    },
+    svg() {
+      const A = [80, 70], B = [260, 70], C = [80, 381.8];
+      let s = D.hatch(80, 30, 80, 420, 1, { dk: 2 });
+      s += D.rod([A, B], { hk: '1', dk: 2 }) + D.rod([C, B], { hk: '1', dk: 2 }) + D.pin(...A) + D.pin(...C) + D.pin(...B);
+      s += D.g(D.ln(...B, 260, 150, 'rope') + '<rect x="240" y="150" width="40" height="36" class="body"/>' + D.af(260, 186, 44, 270, { l: 'G', lp: [280, 226] }), { dk: 2 });
+      s += D.arc(...B, 48, 180, 240, '60°', { lo: 16 });
+      s += D.txt(66, 60, 'A') + D.txt(276, 58, 'B') + D.txt(62, 398, 'C');
+      s += D.af(...B, 64, 270, { s: 2, l: 'G', lp: [278, 140] });
+      s += D.af(...B, 64, 180, { c: 'u', s: 2, u: 5, l: 'F_{AB}', lp: [196, 58] });
+      s += D.af(...B, 64, 240, { c: 'u', s: 2, u: 5, l: 'F_{BC}', lp: [200, 150] });
+      s += D.axes(...B, { len: 70, back: 24, s: 3 });
+      s += D.af(...B, 50, 180, { c: 'r', s: 5, l: 'F_{AB}', lp: [214, 58], v: '5.77 kN 拉', vp: [130, 62] });
+      s += D.ai(...B, 90, 60, { c: 'r', s: 5, l: 'F_{BC}', lp: [196, 178], v: '11.55 kN 压', vp: [194, 200] });
+      return s;
+    },
+    steps: [
+      ['读图', 'AB 水平，A 端铰接于墙；BC 的 C 端铰接于墙，与 AB 成 60°。B 点悬挂重物 G = 10 kN。'],
+      ['判断二力杆', 'AB、BC 两端铰接，中间无载荷，自重不计，均为二力杆。'],
+      ['取铰 B，画受力图', 'B 受三力：G 铅直向下；$F_{AB}$、$F_{BC}$ 均设为拉力，分别指向 A、C。'],
+      ['先列 y 方向的方程', '取 x 轴水平向右，y 轴铅直向上。$F_{AB}$ 垂直于 y 轴；$F_{BC}$ 指向左下，与水平线成 60°：$$ΣF_y=0：-F_{BC}sin60°-G=0$$$$F_{BC}=-#frac{10}{0.866}=-11.55 #t{kN}$$'],
+      ['再列 x 方向的方程', '$$ΣF_x=0：-F_{AB}-F_{BC}cos60°=0$$$$F_{AB}=-(-11.55)*0.5=5.77 #t{kN}$$'],
+      ['由正负判断拉压', '$F_{AB}$ 为正，AB 受拉，5.77 kN。$F_{BC}$ 为负，实际指向与假设相反，BC 受压，11.55 kN。']
+    ]
+  }],
+  write: [
+    ['解：AB、BC 为二力杆。取铰 B，受 G、$F_{AB}$、$F_{BC}$（均设为拉力）。取 x 轴水平向右，y 轴铅直向上。'],
+    '$ΣF_y=0：-F_{BC}sin60°-G=0，F_{BC}=-#frac{10}{0.866}=-11.55 #t{kN}$',
+    '$ΣF_x=0：-F_{AB}-F_{BC}cos60°=0，F_{AB}=5.77 #t{kN}$',
+    ['答：杆 AB 受拉力 5.77 kN，杆 BC 受压力 11.55 kN。']
+  ],
+  rd: [
+    '两杆均设为拉力，由解的正负判断拉压。',
+    '$F_{AB}$ 不出现在 y 方向方程中。$F_{BC}$ 指向左下，铅直分量为负。',
+    '代入 $F_{BC}$ = −11.55：$-F_{AB}$ + 11.55 × 0.5 = 0。',
+    'BC 解得负值，写“受压”，大小取绝对值。'
+  ],
+  ans: '杆 AB 受拉 5.77 kN，杆 BC 受压 11.55 kN。',
+  pit: ['60° 是 BC 与水平线的夹角，铅直分量用 sin60°。']
+});
+
+/* ---------- 已有的第 6、7、11～15 题：知识点、解题路线、提问、点读 ---------- */
+const META12 = {
+  'p27-6': { kp: ['t12-a', 't12-c', 't12-d', 't12-b'], ph: [0, 2, 3, 3, 4, 4],
+    qz: { 2: ['$F_2$ 与水平线成 40°，它在 x 轴上的投影是多少？', ['$-F_2cos40°$', '$-F_2sin40°$'], 0, '40° 是 $F_2$ 与 x 轴所夹的锐角，投影的绝对值为 $F_2cos40°$；$F_2$ 指向左，取负号。'] },
+    rd: ['写明研究对象、汇交点和坐标轴。', '$F_1$ 向左为负；$F_2$ 的 x 投影为 $-F_2cos40°$；$F_3$ 铅直，x 投影为零。', '$F_1$ 水平，y 投影为零；$F_2$ 的 y 投影为 $-F_2sin40°$；$F_3$ 向下为负。', '由两投影求合力大小。', '由投影的绝对值求夹角，由两投影的正负确定合力指向。', '答案应包括合力的大小和方向。'] },
+  'p27-7': { kp: ['t11-a', 't11-c', 't12-f'], ph: [0, 1, 2, 3, 3, 4],
+    qz: { 3: ['先列哪个方程，可直接解出一个未知量？', ['ΣFx = 0', 'ΣFy = 0'], 1, '$F_{AB}$ 水平，y 方向投影为零，y 方向方程只含 $F_{BC}$。'] },
+    rd: ['同一根绳绕过光滑滑轮，两侧拉力均为 W；两杆均设为拉力。', '$F_{BC}$ 指向左下，铅直投影 $-F_{BC}sin30°$；$F_{T2}$ 与铅直线成 30°，铅直投影 $-F_{T2}cos30°$。', '解得负值，BC 受压。', '$F_{AB}$ 指向 A，取负；$F_{BC}$ 的水平投影 $-F_{BC}cos30°$；$F_{T2}$ 的水平投影 $-F_{T2}sin30°$。', '代入 $F_{BC}$ = −74.64。', '注明拉、压。'] },
+  'p27-11': { kp: ['t11-d', 't12-f', 't12-c', 't12-e'], ph: [0, 1, 2, 3, 3, 4, 4],
+    qz: { 1: ['火箭做匀速直线运动，能否按平衡问题列方程？', ['能，匀速直线运动属于平衡', '不能，物体在运动'], 0, '平衡指物体相对地面静止或做匀速直线运动，此时合力为零。'] },
+    rd: ['写明“匀速直线运动，处于平衡”，坐标轴沿飞行方向。', '推力与 x 轴成 θ，投影 $F_1cosθ$；重力投影 $-Wsinβ$。', '负号表示 $F_2$ 的 x 分量与飞行方向相反。', 'y 轴垂直于飞行方向：推力投影 $F_1sinθ$，重力投影 $-Wcosβ$。', '代入数值。', '由两分量求 $F_2$ 的大小。', '$F_{2x}$ 为负、$F_{2y}$ 为正，$F_2$ 与飞行方向所成角为钝角，γ = 180° − φ。', '答案写大小和夹角。'] },
+  'p27-12': { kp: ['t11-c', 't12-f', 't12-g'], ph: [0, 1, 3, 3, 4],
+    qz: { 1: ['先取哪个结点？', ['结点 B', '结点 D'], 1, '已知力 F 作用于 D，D 处只有两个未知绳力；B 处有三个未知力。'] },
+    rd: ['先取作用有已知力的结点 D。', '铅直方向只有 F 和 $F_{DE}$ 的铅直分量。', 'θ 很小时 tanθ ≈ θ，800 / 0.1 = 8000 N。', '再取结点 B，$F_{BD}$ 已求出。', 'BC 与铅直线成 θ，水平分量为 $F_{BC}sinθ$。', '铅直方向 $F_{BC}cosθ=F_{BA}$，两式相除并用 tanθ ≈ θ。', '共放大 1/θ² = 100 倍。'] },
+  'p27-13': { kp: ['t11-a', 't12-f'], ph: [0, 1, 3, 3, 4],
+    qz: { 3: ['铰 C 受三个力，只求 $F_{CE}$，x′ 轴怎样选取？', ['水平', '沿 BC（垂直于 CD）', '铅直'], 1, 'x′ 轴垂直于 CD 时，$F_{CD}$ 的投影为零。'] },
+    rd: ['写明三根二力杆。', '先取铰 B。', '铅直方向只有 F 和 $F_{BC}$ 的铅直分量（$F_{NB}$ 水平）。', '再取铰 C。', 'x′ 轴沿 BC，$F_{CD}$ 投影为零；$F_{CE}$ 与 x′ 轴成 90° − 2θ。', '最后取压板 E。', '压紧力为 $F_{CE}$ 的铅直分量，用 sin2θ = 2sinθcosθ 化简。', '答案写成 F 的表达式。'] },
+  'p27-14': { kp: ['t11-a', 't12-f'], ph: [0, 1, 3, 3, 4],
+    qz: { 2: ['铰 A 处不求 $F_{AC}$，x 轴怎样选取？', ['水平（垂直于 AC）', '沿 AB'], 0, 'AC 铅直，x 轴水平时 $F_{AC}$ 的投影为零。'] },
+    rd: ['三根二力杆，杆力均设为拉力。', '先取铰 A。', '$F_{AC}$ 铅直，不出现在水平方向方程中。', '再取铰 B。', 'x′ 轴垂直于 BD，$F_{BD}$ 投影为零。', '同一杆两端的力大小相等：$F_{BA}=F_{AB}$。', '代入 $F_{AB}$ = −0.897$F_1$。', '答案写 $F_1$ 与 $F_2$ 的关系。'] },
+  'p27-15': { kp: ['t11-a', 't11-b', 't12-f'], ph: [0, 2, 2, 3, 4],
+    qz: { 1: ['右半刚架 BC 只在 B、C 两处受力，它是什么构件？', ['二力构件，力沿 BC 连线', '受三个力的构件'], 0, '只在两点受力且自重不计的构件是二力构件，与形状无关。'] } }
+};
+PROBS.forEach(p => {
+  const m = META12[p.id]; if (!m) return;
+  p.kp = m.kp; if (m.rd) p.rd = m.rd;
+  p.variants.forEach(v => { v.ph = m.ph.slice(0, v.steps.length); v.qz = m.qz; });
+});
+// 步骤里嵌入的知识点：题号 → 每个变体 { 步号: [知识点] }
+const KST = {
+  'e12-0': [{ 1: ['t11-a'], 2: ['t12-g'], 3: ['t11-c'], 4: ['t12-f'] }],
+  'e12-1': [{ 1: ['t11-c', 't12-a'], 3: ['t12-e'], 4: ['t12-b'] }, { 1: ['t12-e'] }, { 1: ['t12-e'] }],
+  'e12-2': [{ 1: ['t11-c'], 2: ['t11-b'], 4: ['t12-f'] }],
+  'p27-1': [{ 0: ['t12-b'] }], 'p27-2': [{ 1: ['t12-b'], 2: ['t12-e'] }], 'p27-3': [{ 1: ['t12-e'], 2: ['t12-d'] }], 'p27-4': [{ 1: ['t12-c'] }],
+  'p27-5': [{ 1: ['t12-b'] }, { 1: ['t12-e'] }, { 1: ['t12-b'] }, { 1: ['t12-b'] }, { 1: ['t12-b'] }],
+  'p27-6': [{ 1: ['t12-a'], 2: ['t12-c'], 3: ['t12-d'], 5: ['t12-b'] }],
+  'p27-7': [{ 1: ['t11-a'], 2: ['t11-c'], 3: ['t12-f'] }],
+  'p27-8': [{ 1: ['t11-a'], 2: ['t12-a'], 3: ['t12-f'] }],
+  'p27-9': [{ 1: ['t11-c'], 3: ['t11-b'], 4: ['t12-f'] }],
+  'p27-10': [{ 1: ['t11-a'], 3: ['t12-f'] }],
+  'p27-11': [{ 1: ['t11-d'], 3: ['t12-c'], 4: ['t12-f'], 6: ['t12-e'] }],
+  'p27-12': [{ 1: ['t12-g'], 2: ['t11-c', 't12-f'] }],
+  'p27-13': [{ 1: ['t11-a'], 3: ['t12-f'] }],
+  'p27-14': [{ 1: ['t11-a'], 2: ['t12-f'] }],
+  'p27-15': [{ 1: ['t11-a'], 2: ['t11-b'], 3: ['t12-f'] }, { 1: ['t11-a'], 2: ['t11-b'], 3: ['t12-f'] }]
+};
+PROBS.forEach(p => (KST[p.id] || []).forEach((m, i) => { if (p.variants[i]) p.variants[i].kst = m; }));
+// 题目顶部的知识点清单补上步骤里用到的
+PROBS.forEach(p => { const all = new Set(p.kp || []); p.variants.forEach(v => Object.values(v.kst || {}).flat().forEach(id => all.add(id))); p.kp = [...all]; });
+
+/* ---------- 受力平衡图数据 ---------- */
+const BAL12 = {
+  'e12-0': [[{ t: '滑轮 B', con: true, F: [['F_1', 20, 270, 'k', '20 kN'], ['F_2', 20, 180, 'k', '20 kN'], ['F_{BA}', 7.32, 330, 'r', '7.32 kN'], ['F_{BC}', 27.32, 60, 'r', '27.3 kN']], note: '画的是真实方向：两根杆都在推 B。' }]],
+  'e12-1': [
+    [{ t: '碾子', con: true, F: [['P', 20, 270, 'k', '20 kN'], ['F', 5, 180, 'k', '5 kN'], ['F_A', 10, 60, 'r', '10 kN'], ['F_B', 11.34, 90, 'r', '11.34 kN']] }],
+    [{ t: '碾子（刚离地）', con: true, F: [['P', 20, 270, 'k', '20 kN'], ['F', 11.55, 180, 'r', '11.5 kN'], ['F_A', 23.09, 60, 'r', '23.1 kN']] }],
+    [{ t: '碾子（最省力）', con: true, F: [['P', 20, 270, 'k', '20 kN'], ['F', 10, 150, 'r', '10 kN'], ['F_A', 17.32, 60, 'r', '17.3 kN']], note: 'F 与 $F_A$ 垂直，力三角形是直角三角形。' }]
+  ],
+  'e12-2': [[{ t: '刚架', con: true, F: [['F', 20, 0, 'k', '20 kN'], ['F_D', 10, 90, 'r', '10 kN'], ['F_A', 22.36, 206.57, 'r', '22.4 kN']] }]],
+  'p27-8': [[{ t: '铰 B', con: true, F: [['F', 1, 270, 'k', 'F'], ['F_{BA}', 1.932, 15, 'r', '1.93F'], ['F_{BC}', 1.932, 165, 'r', '1.93F']], note: '按 α = 15° 画，写成 F 的倍数。' }]],
+  'p27-9': [[{ t: '左半段电线 AC', con: true, F: [['P/2', 200, 270, 'k', '200 N'], ['F_C', 2000, 0, 'r', '2000 N'], ['F_A', 2010, 174.29, 'r', '2010 N']], note: '重力那一段很短，两个拉力很长：电线垂得越少，拉力越大。' }]],
+  'p27-10': [[{ t: '铰 B', con: true, F: [['G', 10, 270, 'k', '10 kN'], ['F_{AB}', 5.77, 180, 'r', '5.77 kN'], ['F_{BC}', 11.55, 60, 'r', '11.55 kN']], note: '画的是真实方向：AB 拉着 B，BC 顶着 B。' }]]
+};
+
+/* ---------- 其余任务的题先挂上文字版知识点 ---------- */
+Object.entries({
+  'p36-7': ['t13-1', 't13-2', 't13-3'], 'p36-8': ['t13-1', 't13-2', 't13-3'], 'p36-9': ['t13-1', 't13-2', 't13-3'], 'p36-10': ['t13-1', 't13-2', 't13-3'],
+  'p14-9': ['t14-6'], 'p14-10': ['t14-1', 't14-2', 't14-3', 't14-4'], 'p14-11': ['t14-5', 't14-2', 't14-3', 't14-4'], 'p14-12': ['t13-2', 't14-5'],
+  'p14-15': ['t14-6', 't14-1'], 'p14-16': ['t14-1', 't14-2', 't14-4'],
+  'p21-11': ['t21-1', 't21-2', 't21-5'], 'p21-12': ['t21-1', 't21-2', 't21-3'], 'p21-13': ['t21-4', 't21-3'], 'p21-14': ['t21-1', 't21-2', 't21-5', 't21-3']
+}).forEach(([id, ks]) => { const p = PROBS.find(x => x.id === id); if (p) p.kp = ks; });
+
 /* ========== 受力平衡图：把研究对象的力平移到一点，再首尾相接 ========== */
 // 每个力：[标签, 大小（同一组内可比）, 方向（数学角，度）, 'k' 已知 / 'r' 算出, 数值文字]
 const kN = v => v + ' kN';
@@ -2767,6 +3931,7 @@ const BAL = {
     [{ t: '刚架', F: [['F_{Ax}', 3, 0, 'r', kN(3)], ['F_{Ay}', 5, 90, 'r', kN(5)], ['5 kN', 5, 233.13, 'k', kN(5)], ['F_B', 1, 270, 'r', kN(1)]], note: '力偶 2.5 kN·m 不在这张图里，它在取矩方程里平衡。' }]
   ]
 };
+Object.assign(BAL, BAL12);
 PROBS.forEach(p => p.variants.forEach((v, i) => { v.bal = (BAL[p.id] || [])[i] || []; }));
 
 function allSteps(v) {
@@ -2845,153 +4010,323 @@ function drawBal(k) {
   requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('pre')));
 }
 
-/* ================= 章节 ================= */
-const CHAPTERS = [
-  { id: 'ch1', key: 'p27', no: '第一章', short: '第1章', name: '平面汇交力系', src: '任务 1-2 · P27',
-    desc: '所有力的作用线交于一点。只用两个投影方程，最多解两个未知量。',
-    cards: [['平衡方程', '$ΣF_x=0$，$ΣF_y=0$。坐标轴尽量和未知力垂直，一个方程只含一个未知数。'], ['解析法', '每个力往 x、y 轴上投影，分量相加得合力：$F_R=#sqrt{F_{Rx}^2+F_{Ry}^2}$。'], ['几何法', '各力首尾相接画力多边形，封闭就是平衡；不封闭时从起点到终点的边就是合力。'], ['三力平衡汇交', '物体只受三个力平衡，三力作用线交于一点，可以用来确定未知力的方向。']] },
-  { id: 'ch2', key: 'p36', no: '第二章', short: '第2章', name: '平面力偶系', src: '任务 1-3 · P36',
-    desc: '物体上只有力偶。力偶只能用力偶平衡，只有一个方程 $ΣM=0$。',
-    cards: [['力偶和力偶矩', '一对等大、反向、平行不共线的力，只转不移。$M=F·d$，逆时针为正。'], ['力偶只能由力偶平衡', '构件上有一个力偶和两个约束力时，两个约束力必定等大、反向、平行，组成反向力偶。'], ['力偶臂', '两条平行作用线之间的垂直距离，常常要作垂线才能看出来。']] },
-  { id: 'ch3', key: 'p14', no: '第三章', short: '第3章', name: '平面任意力系', src: '任务 1-4',
-    desc: '力的作用线不交于一点，也不全是力偶。三个平衡方程，最多解三个未知量。',
-    cards: [['力对点之矩', '$M_O(F)=±F·d$，d 是 O 到力作用线的垂直距离，逆时针为正。对未知力的交点取矩，方程最简单。'], ['三个平衡方程', '$ΣF_x=0$，$ΣF_y=0$，$ΣM_A=0$。'], ['均布载荷', '合力 = q × 长度，作用在这一段的中点。'], ['固定端', '既不能移也不能转：$F_{Ax}$、$F_{Ay}$、$M_A$ 三个约束。'], ['物体系统', '组合梁等多个物体连在一起时，先拆出未知量只有三个的那一部分。'], ['桁架', '零杆用两条规则判断；求个别杆的内力用截面法，切断不超过三根杆。']] },
-  { id: 'ch4', key: 'p21', no: '第四章', short: '第4章', name: '点的运动', src: '任务 2-1',
-    desc: '只研究点怎么动：位置、速度、加速度随时间怎么变，不管受什么力。',
-    cards: [['运动方程', '直角坐标法写 $x(t)$、$y(t)$；自然法沿轨迹写弧长 $s(t)$。'], ['速度、加速度就是求导', '$v_x=#frac{dx}{dt}$，$a_x=#frac{dv_x}{dt}$；自然法 $v=#frac{ds}{dt}$。'], ['切向和法向加速度', '$a_τ=#frac{dv}{dt}$ 管速度大小的变化，$a_n=#frac{v^2}{ρ}$ 管方向的变化，指向曲率中心。'], ['定轴转动的点', '离轴 r 的点：$v=rω$，$a_τ=rα$，$a_n=rω^2$。'], ['轨迹', '运动方程里消去 t，得到 x、y 的关系。']] }
-];
-PROBS.forEach(p => { p.ch = CHAPTERS.findIndex(c => p.id.startsWith(c.key)); });
-const probsOf = ci => PROBS.filter(p => p.ch === ci);
-function chapterHTML(ci) {
-  const c = CHAPTERS[ci], list = probsOf(ci), prev = CHAPTERS[ci - 1], first = list[0];
-  const rows = list.map(p => `<tr><td><a href="#${p.id}">${p.nav}</a></td><td>${p.short}</td><td>${T(p.sum[0])}</td></tr>`).join('');
-  return `<article>
-    <div class="tag">${c.no} · ${c.src}</div>
-    <div class="ph"><h2>${c.name}</h2></div>
-    <p class="lead">${T(c.desc)}这一章 ${list.length} 道题，先看下面几条要点，再按顺序做题。</p>
-    <div class="know">${c.cards.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>
-    <section class="blk"><h3>本章题目</h3>
-      <table class="sum"><tr><th>题号</th><th>内容</th><th>要求</th></tr>${rows}</table>
-    </section>
-    <nav class="pn">${prev ? `<a href="#${prev.id}"><small>上一章</small>${prev.no} ${prev.name}</a>` : `<a href="#intro"><small>上一页</small>先看这页</a>`}<a href="#${first.id}" style="text-align:right"><small>开始做题</small>${first.nav} ${first.short}</a></nav>
-  </article>`;
+/* ================= 分区、点读、知识点抽屉、问答框 ================= */
+const zoneOf = p => isEx(p) ? 'e' : 'h';
+const pNum = p => +p.id.split('-')[1];
+const taskIdx = t => TASKS.findIndex(x => x.id === t);
+function zoneSeq(p) { const z = zoneOf(p); return PROBS.filter(q => zoneOf(q) === z).sort((a, b) => taskIdx(taskOf(a.id)) - taskIdx(taskOf(b.id)) || pNum(a) - pNum(b)); }
+const probsIn = (t, z) => PROBS.filter(p => taskOf(p.id) === t && zoneOf(p) === z).sort((a, b) => pNum(a) - pNum(b));
+const kpsIn = t => KPS.filter(k => k.task === t);
+// 知识点被哪些题用到
+function kpUse(id) { return PROBS.filter(p => (p.kp || []).includes(id)); }
+const plain = h => plainLine(String(h || '').replace(/_\{([^}]*)\}/g, '‿$1').replace(/_([A-Za-z0-9])/g, '‿$1')).replace(/‿/g, '_').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- 点读：符号释义、作业本逐行解释 ---------- */
+const SYM = {
+  'Σ': '求和：同一方向上的各项加起来，正负号照算。',
+  'F_R': '合力：各力的矢量和。',
+  'F_{Rx}': '合力在 x 轴上的投影，等于各力 x 投影的代数和。',
+  'F_{Ry}': '合力在 y 轴上的投影，等于各力 y 投影的代数和。',
+  'F_x': '力在 x 轴上的投影，带正负号。',
+  'F_y': '力在 y 轴上的投影，带正负号。',
+  'W': '重物的重量（重力）。',
+  'G': '重物的重量（重力）。'
+};
+const symOf = k => (S.p && S.p.sym && (S.p.sym[k] || S.p.sym[k.replace(/_\{(.)\}$/, '_$1')])) || SYM[k];
+function markSy(root) { root.querySelectorAll('.sy').forEach(e => e.classList.toggle('k', !!symOf(e.dataset.k))); }
+const RD = { on: false };
+function setRd(on) {
+  RD.on = on; document.body.classList.toggle('rdm', on);
+  const b = $('#rdBtn'); if (b) { b.classList.toggle('on', on); b.textContent = on ? '点读：开' : '点读'; }
+  if (!on) { hidePop(); document.querySelectorAll('.rdx').forEach(x => x.remove()); }
+  try { localStorage.setItem('em-rd', on ? '1' : ''); } catch (e) {}
+}
+function hidePop() { const p = $('#pop'); if (p) p.hidden = true; }
+function showPop(el, html) {
+  let p = $('#pop');
+  if (!p) { p = document.createElement('div'); p.id = 'pop'; p.className = 'pop'; document.body.appendChild(p); }
+  p.innerHTML = html; p.hidden = false; markSy(p);
+  const r = el.getBoundingClientRect(), w = Math.min(300, innerWidth - 24);
+  p.style.width = w + 'px';
+  p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+  const h = p.offsetHeight, below = r.bottom + 8 + h < innerHeight;
+  p.style.top = (below ? r.bottom + 8 : r.top - h - 8) + scrollY + 'px';
+}
+document.addEventListener('click', e => {
+  if (!RD.on) return;
+  const sy = e.target.closest('.sy.k');
+  if (sy && !e.target.closest('.pop')) {
+    e.preventDefault(); e.stopPropagation();
+    showPop(sy, `<b>${sy.innerHTML}</b>　${T(symOf(sy.dataset.k))}`);
+    return;
+  }
+  const wl = e.target.closest('.wl.hasr');
+  if (wl) {
+    e.stopPropagation(); hidePop();
+    const nx = wl.nextElementSibling;
+    if (nx && nx.classList.contains('rdx')) { nx.remove(); wl.classList.remove('open'); return; }
+    const i = +wl.dataset.w, rd = pick('rd') || [];
+    const d = document.createElement('div'); d.className = 'rdx';
+    d.innerHTML = `<div>${T(rd[i])}</div><button class="btn rdask">问这一行</button>`;
+    d.querySelector('.rdask').onclick = ev => { ev.stopPropagation(); const w = (pick('write') || [])[i]; chatOpen({ label: '作业本第 ' + (i + 1) + ' 行', text: probCtx() + '\n学生问的是作业本写法的这一行：' + plain(typeof w === 'string' ? w : w[0]) }); };
+    wl.after(d); wl.classList.add('open'); markSy(d);
+    return;
+  }
+  if (!e.target.closest('.pop')) hidePop();
+}, true);
+
+/* ---------- 步骤里嵌入的知识点 ---------- */
+function krefs(v, i) {
+  return ((v.kst && v.kst[i]) || []).filter(id => KP[id]).map(id => { const k = KP[id]; return `<div class="kref"><button class="kchip" data-kp="${id}">知识点：${k.title}</button><p>${T(k.sum)}</p>${k.how ? `<p>${T(k.how)}</p>` : ''}</div>`; }).join('');
 }
 
-/* ================= 入门页、汇总页、导航 ================= */
+/* ---------- 知识点抽屉 ---------- */
+function kpBody(k, full) {
+  const use = kpUse(k.id), ex = use.filter(isEx), hw = use.filter(p => !isEx(p));
+  const li = arr => arr.map(p => `<a href="#${p.id}" class="ulink"><span>${p.no || p.nav}</span>${p.short}</a>`).join('');
+  return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
+    ${use.length ? `<div class="kuse">${ex.length ? `<h5>例题里用到</h5><div>${li(ex)}</div>` : ''}${hw.length ? `<h5>作业里用到</h5><div>${li(hw)}</div>` : ''}</div>` : ''}
+    ${full ? '' : `<a class="kfull" href="#kp-${k.id}">打开知识点页</a>`}`;
+}
+function openKD(id) {
+  const k = KP[id]; if (!k) return;
+  let d = $('#kd');
+  if (!d) {
+    d = document.createElement('aside'); d.id = 'kd'; d.className = 'kd';
+    d.innerHTML = '<div class="kdh"><b></b><button class="btn" data-x>关闭</button></div><div class="kdb"></div>';
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick = () => { d.hidden = true; };
+    d.addEventListener('click', e => { if (e.target.closest('a')) d.hidden = true; });
+  }
+  d.querySelector('.kdh b').textContent = k.title;
+  const b = d.querySelector('.kdb'); b.innerHTML = kpBody(k); b.scrollTop = 0;
+  if (k.w) k.w(b.querySelector('.kw'));
+  markSy(b); d.hidden = false;
+  track('打开知识点', id);
+}
+document.addEventListener('click', e => { const c = e.target.closest('.kchip'); if (c) { e.stopPropagation(); openKD(c.dataset.kp); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const d = $('#kd'); if (d) d.hidden = true; hidePop(); } });
+
+/* ---------- 问答框：调用 SiliconFlow，key 只存在本机浏览器 ---------- */
+const AI = { url: 'https://api.siliconflow.cn/v1/chat/completions', model: 'deepseek-ai/DeepSeek-V3.2', keyName: 'sf-key' };
+const chat = { msgs: [], ctx: null, busy: null };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function aiKey() { try { return localStorage.getItem(AI.keyName) || ''; } catch (e) { return ''; } }
+function mdLite(t) {
+  const lines = esc(t).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').split('\n'), out = [];
+  let list = null;
+  lines.forEach(l => {
+    const m = l.match(/^\s*(?:[-*]|\d+[.、)])\s+(.*)$/);
+    if (m) { (list = list || []).push('<li>' + m[1] + '</li>'); return; }
+    if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; }
+    if (l.trim()) out.push('<p>' + l + '</p>');
+  });
+  if (list) out.push('<ul>' + list.join('') + '</ul>');
+  return out.join('');
+}
+function probCtx() {
+  const p = S.p; if (!p) return '';
+  return `学生在看工程力学${p.no ? p.no : '作业第 ' + p.nav + ' 题'}「${p.title}」。原题：${plain(p.orig)}${p.given ? ' 已知：' + plain(p.given) : ''} 要求：${plain(p.ask)} 正确答案：${plain(pick('ans'))}`;
+}
+function stepCtx(i) {
+  const st = allSteps(V())[i];
+  return { label: `${S.p.no || S.p.nav} 第 ${i} 步`, text: probCtx() + `\n学生在第 ${i} 步「${plain(st[0])}」没看懂。这一步的讲解：${plain(st[1])}` };
+}
+function pageCtx() {
+  if (S.p) return stepCtx(S.cur);
+  const m = /^kp-(.+)$/.exec(location.hash.slice(1));
+  if (m && KP[m[1]]) { const k = KP[m[1]]; return { label: '知识点 ' + k.title, text: `学生在看知识点「${k.title}」：${plain(k.sum)} ${plain(k.body)}` }; }
+  return null;
+}
+function chatOpen(ctx) {
+  let box = $('#aibox');
+  if (!box) {
+    box = document.createElement('section'); box.id = 'aibox'; box.className = 'aibox';
+    box.innerHTML = '<div class="ai-h"><b>问答</b><button class="btn" data-ai="key">key</button><button class="btn" data-ai="new">新对话</button><button class="btn" data-ai="close">关闭</button></div>' +
+      '<div class="ai-keyrow" hidden><input type="password" class="ai-keyin" placeholder="SiliconFlow API key" autocomplete="off" spellcheck="false"><button class="btn pri" data-ai="savekey">保存</button></div>' +
+      '<div class="ai-log" aria-live="polite"></div><div class="ai-ctx" hidden></div>' +
+      '<form class="ai-form"><textarea class="ai-in" rows="2" placeholder="问点什么" spellcheck="false"></textarea><button class="btn pri ai-send" type="submit">发送</button></form>';
+    document.body.appendChild(box);
+    box.addEventListener('click', e => {
+      const a = e.target.dataset && e.target.dataset.ai; if (!a) return;
+      if (a === 'close') box.hidden = true;
+      if (a === 'new') { chat.msgs = []; $('.ai-log').innerHTML = ''; setCtx(pageCtx()); }
+      if (a === 'key') { const r = $('.ai-keyrow'); r.hidden = !r.hidden; if (!r.hidden) $('.ai-keyin').focus(); }
+      if (a === 'savekey') { const v = $('.ai-keyin').value.trim(); try { localStorage.setItem(AI.keyName, v); } catch (err) {} $('.ai-keyrow').hidden = !!v; $('.ai-keyin').value = ''; $('.ai-in').focus(); }
+      if (a === 'dropctx') setCtx(null);
+      if (a === 'stop' && chat.busy) chat.busy.abort();
+    });
+    $('.ai-form').addEventListener('submit', e => { e.preventDefault(); chatSend(); });
+    $('.ai-in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chatSend(); } });
+  }
+  box.hidden = false;
+  if (!aiKey()) $('.ai-keyrow').hidden = false;
+  setCtx(ctx || pageCtx());
+  $(aiKey() ? '.ai-in' : '.ai-keyin').focus();
+}
+function setCtx(c) {
+  chat.ctx = c; const el = $('#aibox .ai-ctx'); if (!el) return;
+  el.hidden = !c; el.innerHTML = c ? `<span>${esc(c.label)}</span><button class="btn" data-ai="dropctx">×</button>` : '';
+}
+function chatAdd(role, html) { const log = $('#aibox .ai-log'), d = document.createElement('div'); d.className = 'ai-m ' + role; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+async function chatSend() {
+  const inp = $('.ai-in'), q = inp.value.trim();
+  if (!q || chat.busy) return;
+  const key = aiKey();
+  if (!key) { $('.ai-keyrow').hidden = false; $('.ai-keyin').focus(); return; }
+  inp.value = '';
+  chatAdd('me', esc(q).replace(/\n/g, '<br>'));
+  chat.msgs.push({ role: 'user', content: (chat.ctx ? chat.ctx.text + '\n\n' : '') + q });
+  setCtx(null);
+  track('提问', S.p ? S.p.id : location.hash);
+  const sys = '你是工程力学课的助教，学生是零基础的职业本科学生，教材是《工程力学（理论力学与材料力学）》。回答先给结论，用短句，只写有用的；公式写成纯文本，如 F_Ax、ΣF_x = 0、sin30°；要计算就一步一步算出数；说清楚正负号和方向是怎么定的；页面给的题目、步骤和答案是对的，以它为准；不确定就说不确定。不写客套话，不用比喻，不用表情。';
+  const out = chatAdd('ai', '<p class="ai-wait">…</p>');
+  const send = $('.ai-send'); send.textContent = '停止'; send.type = 'button'; send.dataset.ai = 'stop';
+  const ctl = new AbortController(); chat.busy = ctl;
+  let txt = '';
+  try {
+    const r = await fetch(AI.url, {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: AI.model, stream: true, temperature: 0.3, max_tokens: 1500, messages: [{ role: 'system', content: sys }].concat(chat.msgs.slice(-12)) })
+    });
+    if (!r.ok) {
+      out.innerHTML = '<p class="ai-err">' + (r.status === 401 || r.status === 403 ? 'key 不对或已失效，点上面的 key 重新填。' : r.status === 429 ? '请求太频繁，等几秒再问。' : '出错了（' + r.status + '）。') + '</p>';
+      chat.msgs.pop(); return;
+    }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split('\n'); buf = parts.pop();
+      for (const line of parts) {
+        const m = line.match(/^data:\s*(.*)$/); if (!m || m[1] === '[DONE]') continue;
+        try { const d = JSON.parse(m[1]); txt += (d.choices && d.choices[0].delta && d.choices[0].delta.content) || ''; } catch (err) {}
+      }
+      out.innerHTML = mdLite(txt) || '<p class="ai-wait">…</p>';
+      const log = $('.ai-log'); log.scrollTop = log.scrollHeight;
+    }
+    chat.msgs.push({ role: 'assistant', content: txt });
+  } catch (err) {
+    if (err.name === 'AbortError') { out.innerHTML = mdLite(txt) + '<p class="ai-err">已停止</p>'; if (txt) chat.msgs.push({ role: 'assistant', content: txt }); else chat.msgs.pop(); }
+    else { out.innerHTML = '<p class="ai-err">连不上，检查网络后再发一次。</p>'; chat.msgs.pop(); }
+  } finally {
+    chat.busy = null; send.textContent = '发送'; send.type = 'submit'; delete send.dataset.ai;
+  }
+}
+
+/* ================= 页面：首页、任务页、知识点页、目录、答案汇总 ================= */
+// 旧链接（按章）跳到对应任务
+const ALIAS = { ch1: 't12', ch2: 't13', ch3: 't14', ch4: 't21' };
+const zoneCount = z => z === 'k' ? KPS.length : PROBS.filter(p => zoneOf(p) === z).length;
+const rowP = p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${p.short}</td><td>${T(p.sum[0])}</td></tr>`;
+const kcard = k => `<a class="kcard" href="#kp-${k.id}"><b>${k.title}</b><span>${T(k.sum)}</span>${k.w ? '<i>交互图</i>' : ''}</a>`;
+
 function introHTML() {
-  const fig = (svg, cap) => `<figure><svg viewBox="0 0 160 130">${svg}</svg><figcaption>${T(cap)}</figcaption></figure>`;
-  const c1 = D.hatch(40, 18, 120, 18, -1) + D.ln(80, 18, 80, 76, 'rope') + `<rect x="58" y="76" width="44" height="32" class="body"/>` + D.af(80, 76, 40, 90, { c: 'u', l: 'F_T', lp: [104, 52] });
-  const c2 = D.fixed(80, 78) + D.af(80, 78, 46, 0, { c: 'u', g: 6, l: 'F_x', lp: [140, 70] }) + D.af(80, 78, 46, 90, { c: 'u', g: 6, l: 'F_y', lp: [100, 26] });
-  const c3 = D.roller(80, 80) + D.af(80, 80, 50, 90, { c: 'u', g: 6, l: 'F_N', lp: [104, 30] });
-  const c4 = D.rod([[34, 98], [126, 44]]) + D.pin(34, 98) + D.pin(126, 44) + D.af(126, 44, 26, 30.4, { c: 'u', g: 6, l: 'F', lp: [146, 16] }) + D.af(34, 98, 26, 210.4, { c: 'u', g: 6, l: 'F′', lp: [16, 124] });
-  const cp = D.rod([[60, 85], [340, 85]]) + D.af(110, 85, 52, 270, { g: 6, l: 'F', lp: [94, 140] }) + D.af(290, 85, 52, 90, { g: 6, l: 'F′', lp: [310, 36] }) + D.dim(110, 155, 290, 155, 'd') + D.couple(200, 85, 26, false, 'M', { c: 'r' });
-  const items = CHAPTERS.map((c, ci) => `<tr><td><a href="#${c.id}">${c.no}</a></td><td>${c.name}<br><small style="color:var(--muted)">${c.src}</small></td><td>${probsOf(ci).map(p => `<a href="#${p.id}">${p.nav}</a>`).join('　')}</td></tr>`).join('');
+  const first = z => z === 'k' ? `kp-${KPS[0].id}` : zoneSeq(PROBS.find(p => zoneOf(p) === z))[0].id;
+  const ent = (z, sub) => `<a class="ent" href="#list-${z}"><b>${ZONES[z]}</b><span>${zoneCount(z)} ${z === 'k' ? '个' : '道'}</span><small>${sub}</small></a>`;
+  const rows = TASKS.map(t => { const e = probsIn(t.id, 'e'), h = probsIn(t.id, 'h'), k = kpsIn(t.id); return `<tr><td><a href="#${t.id}">${t.no}</a></td><td>${t.name}<br><small style="color:var(--muted)">${MODS[t.mod]} · ${t.page}</small></td><td>${k.length || '—'}</td><td>${e.length || '—'}</td><td>${h.length || '—'}</td></tr>`; }).join('');
   return `<article>
-    <div class="tag">开始之前</div>
-    <div class="ph"><h2>先花 5 分钟，把这几样东西认熟</h2></div>
-    <p class="lead">作业分四章，共 ${PROBS.length} 题：平面汇交力系、平面力偶系、平面任意力系、点的运动。前三章的基础都在这一页，每章开头还有一页本章要点。每道题的讲解页左边是图，右边是步骤；点"下一步"或按键盘 <span class="kbd">→</span>，图上的力会一步步画出来。颜色是固定的：<b style="color:var(--known)">红色</b>是已知的力，<b style="color:var(--unk)">蓝色</b>是要求的力，<b style="color:var(--res)">绿色</b>是算出来的结果。</p>
-    <div class="pr">
-      <div class="prc">
-        <h3>1　力是一支有方向的箭头</h3>
-        <p>力有三个要素：大小、方向、作用点。斜着的力可以拆成水平、竖直两部分，叫<b>投影</b>。拖动滑块看看：</p>
-        <svg id="projsvg" viewBox="0 0 400 220"></svg>
-        <div class="ctrl" style="border:none;padding:0"><label><span>力和水平线的夹角 α</span><span id="projv">30°</span></label><input type="range" id="proj" min="0" max="90" step="1" value="30"></div>
-        <div class="readout" id="projro"></div>
-      </div>
-      <div class="prc">
-        <h3>2　平衡就是"合起来等于零"</h3>
-        <p>物体静止、匀速直线运动、匀速转动，都叫<b>平衡</b>。平衡时：</p>
-        <div><b>汇交力系</b>（所有力交于一点）$$ΣF_x=0，ΣF_y=0$$两个方程，最多解出两个未知量。</div>
-        <div style="margin-top:8px"><b>力偶系</b>（只有力偶）$$ΣM=0$$一个方程。</div>
-        <div class="tip"><b>两个小技巧</b>　① 坐标轴尽量和某个未知力垂直，它在方程里就消失了，不用解方程组。② 算出来的力是负数，说明真实方向和假设相反，不用重算。</div>
-      </div>
-      <div class="prc wide">
-        <h3>3　四种常见的约束：把它们换成力</h3>
-        <p>画受力图时，要把绳子、支座、相连的杆拿掉，换成它们给物体的力。换成什么样的力，取决于约束的种类：</p>
-        <div class="cons">
-          ${fig(c1, '<b>绳索</b>只能拉，力沿绳子、背离物体。')}
-          ${fig(c2, '<b>固定铰支座、铰链</b>任何方向都能挡，方向事先不知道，一般拆成 $F_x$、$F_y$。')}
-          ${fig(c3, '<b>活动铰支座</b>（带滚轮）只挡垂直于支承面的方向，力垂直于支承面。')}
-          ${fig(c4, '<b>二力杆</b>两端铰接、中间不受力的杆，两个力等大反向，沿两铰连线。')}
-        </div>
-      </div>
-      <div class="prc">
-        <h3>4　力偶：只转不移</h3>
-        <svg viewBox="0 0 400 175">${cp}</svg>
-        <div style="font-size:14.5px;color:var(--ink2)">一对大小相等、方向相反、作用线平行但不重合的力叫<b>力偶</b>。它不让物体移动，只让物体转。转的效果用力偶矩表示：$$M=F·d$$逆时针取正，顺时针取负。</div>
-        <div class="tip"><b>关键结论</b>　力偶只能用力偶平衡。一个构件上如果只有一个力偶和两个约束力，这两个约束力一定等大、反向、平行，组成一个力偶。P36 的 4 道题全靠这一句。</div>
-      </div>
-      <div class="prc">
-        <h3>5　每道题都按这四步走</h3>
-        <ol class="four">
-          <li><b>选研究对象</b>：选哪个物体或哪个铰点来分析。优先选未知量不超过方程数的那个。</li>
-          <li><b>画受力图</b>：把它单独画出来，绳、杆、支座都换成力。先找二力杆。</li>
-          <li><b>建坐标、列方程</b>：汇交力系列 $ΣF_x=0$、$ΣF_y=0$；力偶系列 $ΣM=0$。</li>
-          <li><b>解方程、看正负</b>：负号表示实际方向和假设相反，最后写"答"。</li>
-        </ol>
-      </div>
-    </div>
-    <section class="blk"><h3>四章目录</h3>
-      <table class="sum"><tr><th>章</th><th>内容</th><th>题目</th></tr>${items}</table>
+    <div class="tag">首页</div>
+    <div class="ph"><h2>工程力学：知识点、例题、作业</h2></div>
+    <div class="ents">${ent('k', '每条带图，能拖能动')}${ent('e', '教材例题和任务实施')}${ent('h', '思考与练习')}</div>
+    <p class="lead">按教材《工程力学（理论力学与材料力学）》的任务编排。图里<b style="color:var(--known)">红色</b>是已知的力，<b style="color:var(--unk)">蓝色</b>是要求的力，<b style="color:var(--res)">绿色</b>是算出来的结果。</p>
+    <section class="blk"><h3>任务目录</h3>
+      <table class="sum"><tr><th>任务</th><th>内容</th><th>知识点</th><th>例题</th><th>作业</th></tr>${rows}</table>
     </section>
-    <nav class="pn"><span></span><a href="#ch1" style="text-align:right"><small>开始</small>第一章 平面汇交力系</a></nav>
+    <nav class="pn"><span></span><a href="#${first('k')}" style="text-align:right"><small>开始</small>第一个知识点</a></nav>
   </article>`;
 }
-function drawProj(a) {
-  const ox = 50, oy = 186, L = 170, c = Math.cos(a * RAD), sn = Math.sin(a * RAD);
-  const [tx, ty] = pol(ox, oy, L, a);
-  let s = D.arrow(ox - 14, oy, 380, oy, { c: 'ax', h: 10, w: 4, l: 'x', lp: [390, oy + 5] }) + D.arrow(ox, oy + 14, ox, 14, { c: 'ax', h: 10, w: 4, l: 'y', lp: [ox + 14, 20] });
-  s += D.ln(tx, ty, tx, oy, 'dsh') + D.ln(tx, ty, ox, ty, 'dsh');
-  if (L * c > 18) s += D.arrow(ox, oy, tx, oy, { c: 'g', dash: 1, l: 'F_x', lp: [(ox + tx) / 2, oy + 24] });
-  if (L * sn > 18) s += D.arrow(ox, oy, ox, ty, { c: 'g', dash: 1, l: 'F_y', lp: [ox - 22, (oy + ty) / 2 + 5] });
-  s += D.arrow(ox, oy, tx, ty, { l: 'F', lp: [tx + 14, ty - 4] });
-  if (a > 3) s += D.arc(ox, oy, 42, 0, a, 'α', { lo: 13 });
-  return s;
+function taskHTML(t) {
+  const T0 = TASKS.find(x => x.id === t), i = taskIdx(t), prev = TASKS[i - 1], next = TASKS[i + 1];
+  const ks = kpsIn(t), es = probsIn(t, 'e'), hs = probsIn(t, 'h');
+  const tbl = arr => `<table class="sum"><tr><th>题号</th><th>内容</th><th>要求</th></tr>${arr.map(rowP).join('')}</table>`;
+  return `<article>
+    <div class="tag">${MODS[T0.mod]} · ${T0.no} · 教材 ${T0.page}</div>
+    <div class="ph"><h2>${T0.name}</h2></div>
+    ${T0.desc ? `<p class="lead">${T(T0.desc)}</p>` : ''}
+    ${ks.length ? `<section class="blk"><h3>知识点</h3><div class="kcards">${ks.map(kcard).join('')}</div></section>` : ''}
+    ${es.length ? `<section class="blk"><h3>例题</h3>${tbl(es)}</section>` : ''}
+    ${hs.length ? `<section class="blk"><h3>作业（思考与练习）</h3>${tbl(hs)}</section>` : ''}
+    <nav class="pn">${prev ? `<a href="#${prev.id}"><small>上一个任务</small>${prev.no} ${prev.name}</a>` : '<a href="#intro"><small>回到</small>首页</a>'}${next ? `<a href="#${next.id}" style="text-align:right"><small>下一个任务</small>${MODS[next.mod].slice(0, 3)} ${next.no} ${next.name}</a>` : '<span></span>'}</nav>
+  </article>`;
 }
-function initIntro() {
-  const upd = () => {
-    const a = +$('#proj').value;
-    $('#projsvg').innerHTML = drawProj(a);
-    $('#projv').textContent = a + '°';
-    const c = Math.cos(a * RAD), sn = Math.sin(a * RAD);
-    $('#projro').innerHTML = T(`设 F = 100 N，α = ${a}°：$F_x=Fcosα$ = 100 × ${c.toFixed(3)} = <b>${(100 * c).toFixed(1)} N</b>，$F_y=Fsinα$ = 100 × ${sn.toFixed(3)} = <b>${(100 * sn).toFixed(1)} N</b>`);
-  };
-  $('#proj').addEventListener('input', upd);
-  upd();
+function kpHTML(id) {
+  const k = KP[id], i = KPS.indexOf(k), prev = KPS[i - 1], next = KPS[i + 1], t = TASKS.find(x => x.id === k.task);
+  return `<article class="kpage">
+    <div class="tag"><a href="#${t.id}">${MODS[t.mod]} · ${t.no} ${t.name}</a> · 知识点</div>
+    <div class="ph"><h2>${k.title}</h2></div>
+    ${kpBody(k, true)}
+    <nav class="pn">${prev ? `<a href="#kp-${prev.id}"><small>上一个知识点</small>${prev.title}</a>` : '<a href="#intro"><small>回到</small>首页</a>'}${next ? `<a href="#kp-${next.id}" style="text-align:right"><small>下一个知识点</small>${next.title}</a>` : '<span></span>'}</nav>
+  </article>`;
+}
+function listHTML(z) {
+  const blocks = TASKS.map(t => {
+    if (z === 'k') { const ks = kpsIn(t.id); return ks.length ? `<section class="blk"><h3><a href="#${t.id}">${MODS[t.mod].slice(0, 3)} ${t.no} ${t.name}</a></h3><div class="kcards">${ks.map(kcard).join('')}</div></section>` : ''; }
+    const ps = probsIn(t.id, z);
+    return ps.length ? `<section class="blk"><h3><a href="#${t.id}">${MODS[t.mod].slice(0, 3)} ${t.no} ${t.name}</a></h3><table class="sum"><tr><th>题号</th><th>内容</th><th>要求</th></tr>${ps.map(rowP).join('')}</table></section>` : '';
+  }).join('');
+  return `<article><div class="tag">目录</div><div class="ph"><h2>${ZONES[z]}</h2></div>${blocks}</article>`;
 }
 function sumHTML() {
-  const rows = CHAPTERS.map((c, ci) => `<tr><th colspan="3" style="background:var(--bg);color:var(--ink);font-size:14px">${c.no} ${c.name}<span style="color:var(--muted);font-weight:400">　${c.src}</span></th></tr>` +
-    probsOf(ci).map(p => `<tr><td><a href="#${p.id}">${p.nav}</a></td><td>${T(p.sum[0])}</td><td>${lockInfo(p.id) ? `<span class="locked">${lockInfo(p.id)}</span>` : T(p.sum[1])}</td></tr>`).join('')).join('');
-  const last = PROBS[PROBS.length - 1];
+  const rows = TASKS.map(t => {
+    const ps = probsIn(t.id, 'e').concat(probsIn(t.id, 'h'));
+    if (!ps.length) return '';
+    return `<tr><th colspan="3" style="background:var(--bg);color:var(--ink);font-size:14px">${MODS[t.mod].slice(0, 3)} ${t.no} ${t.name}<span style="color:var(--muted);font-weight:400">　${t.page}</span></th></tr>` +
+      ps.map(p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${T(p.sum[0])}</td><td>${lockInfo(p.id) ? `<span class="locked">${lockInfo(p.id)}</span>` : T(p.sum[1])}</td></tr>`).join('');
+  }).join('');
   return `<article>
     <div class="tag">最后</div>
     <div class="ph"><h2>答案汇总</h2></div>
-    <p class="lead">${T('做完可以对一下，点题号回到讲解页。第一章第 11 题按老师要求取 $F_1$ = 100 kN。')}</p>
+    <p class="lead">${T('点题号回到讲解页。任务二第 11 题按老师要求取 $F_1$ = 100 kN。')}</p>
     <table class="sum"><tr><th>题号</th><th>求什么</th><th>答案</th></tr>${rows}</table>
-    <nav class="pn"><a href="#${last.id}"><small>上一题</small>${last.nav} ${last.short}</a><a href="#intro" style="text-align:right"><small>回到</small>先看这页</a></nav>
   </article>`;
 }
+
+/* ---------- 左侧目录：知识点 / 例题 / 作业 三个区 ---------- */
+let ZONE = 'h';
+try { ZONE = localStorage.getItem('em-zone') || 'h'; } catch (e) {}
 function buildNav() {
-  const item = p => `<a href="#${p.id}" data-id="${p.id}"><span class="no">${p.nav}</span><span class="t">${p.short}</span></a>`;
-  $('#nav').innerHTML = `<a href="#intro" data-id="intro"><span class="no">0</span><span class="t">先看这页</span></a>` +
-    CHAPTERS.map((c, ci) => `<h4>${c.no} ${c.name}</h4><a href="#${c.id}" data-id="${c.id}" class="chl"><span class="no">${c.short}</span><span class="t">本章要点</span></a>${probsOf(ci).map(item).join('')}`).join('') +
-    `<h4>最后</h4><a href="#sum" data-id="sum"><span class="no">✓</span><span class="t">答案汇总</span></a>`;
+  const item = (href, no, t, id) => `<a href="#${href}" data-id="${id || href}"><span class="no">${no}</span><span class="t">${t}</span></a>`;
+  let h = `<div class="zsw">${Object.keys(ZONES).map(z => `<button data-z="${z}" class="${z === ZONE ? 'on' : ''}">${ZONES[z]}</button>`).join('')}</div>`;
+  h += item('intro', '◇', '首页');
+  TASKS.forEach(t => {
+    const its = ZONE === 'k' ? kpsIn(t.id).map((k, i) => item('kp-' + k.id, i + 1, k.title)) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, p.short));
+    if (!its.length) return;
+    h += `<h4>${MODS[t.mod].slice(0, 3)} · ${t.no} ${t.name}</h4>` + item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ') + its.join('');
+  });
+  h += `<h4>最后</h4>` + item('sum', '✓', '答案汇总');
+  $('#nav').innerHTML = h;
+  $('#nav .zsw').onclick = e => { const b = e.target.closest('button'); if (!b) return; setZone(b.dataset.z); };
+  markNav();
 }
-function route() {
-  stop();
-  stopAnim();
+function setZone(z) { if (z === ZONE) return; ZONE = z; try { localStorage.setItem('em-zone', z); } catch (e) {} buildNav(); }
+function markNav() {
   const id = (location.hash || '#intro').slice(1);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
-  const p = PROBS.find(x => x.id === id);
-  S.p = null;
-  trackPage();
-  if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.nav} ${p.short} · 工程力学作业讲解`; }
-  else if (id === 'sum') { $('#main').innerHTML = sumHTML(); document.title = '答案汇总 · 工程力学作业讲解'; }
-  else if (CHAPTERS.some(c => c.id === id)) { const ci = CHAPTERS.findIndex(c => c.id === id); $('#main').innerHTML = chapterHTML(ci); document.title = `${CHAPTERS[ci].no} ${CHAPTERS[ci].name} · 工程力学作业讲解`; }
-  else { $('#main').innerHTML = T(introHTML()); initIntro(); document.title = '工程力学作业讲解'; }
-  window.scrollTo(0, 0);
   const on = document.querySelector('#nav a.on');
   if (on && window.innerWidth <= 960) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function route() {
+  stop(); stopAnim(); stopTween(); hidePop();
+  const kd = $('#kd'); if (kd) kd.hidden = true;
+  let id = (location.hash || '#intro').slice(1);
+  if (ALIAS[id]) { location.replace('#' + ALIAS[id]); return; }
+  const p = PROBS.find(x => x.id === id), km = /^kp-(.+)$/.exec(id), lm = /^list-([keh])$/.exec(id);
+  const z = p ? zoneOf(p) : km ? 'k' : lm ? lm[1] : null;
+  if (z && z !== ZONE) setZone(z);
+  markNav();
+  S.p = null;
+  trackPage();
+  const site = '工程力学讲解';
+  if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.no || p.nav} ${p.short} · ${site}`; }
+  else if (km && KP[km[1]]) { const k = KP[km[1]]; $('#main').innerHTML = kpHTML(k.id); if (k.w) k.w($('#main .kw')); markSy($('#main')); track('打开知识点', k.id); document.title = `${k.title} · ${site}`; }
+  else if (lm) { $('#main').innerHTML = listHTML(lm[1]); document.title = `${ZONES[lm[1]]} · ${site}`; }
+  else if (id === 'sum') { $('#main').innerHTML = sumHTML(); document.title = `答案汇总 · ${site}`; }
+  else if (TASKS.some(t => t.id === id)) { const t = TASKS.find(x => x.id === id); $('#main').innerHTML = taskHTML(id); document.title = `${t.no} ${t.name} · ${site}`; }
+  else { $('#main').innerHTML = T(introHTML()); document.title = site; }
+  window.scrollTo(0, 0);
+  if ($('#aibox') && !chat.msgs.length) setCtx(pageCtx());
 }
 function initTheme() {
   const b = $('#theme'), modes = ['auto', 'dark', 'light'], names = { auto: '跟随系统', dark: '深色', light: '浅色' };
@@ -3003,6 +4338,9 @@ function initTheme() {
 }
 buildNav();
 initTheme();
+try { setRd(localStorage.getItem('em-rd') === '1'); } catch (e) {}
+$('#rdBtn').onclick = () => setRd(!RD.on);
+$('#aifab').onclick = () => { const b = $('#aibox'); if (b && !b.hidden) b.hidden = true; else chatOpen(); };
 window.addEventListener('hashchange', route);
 route();
 

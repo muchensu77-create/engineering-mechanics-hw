@@ -24,6 +24,7 @@ function lab(t) {
 }
 
 /* 简易公式：$...$ 行内，$$...$$ 独立行；#frac{}{}、#sqrt{}、#t{直立}、_ 下标、^ 上标 */
+const symKey = (b, a) => b + '_' + (a.length === 1 ? a : '{' + a + '}');
 function tex(s, up) {
   let out = '', i = 0;
   const group = () => {
@@ -52,10 +53,16 @@ function tex(s, up) {
       let j = i; while (j < s.length && /[A-Za-z]/.test(s[j])) j++;
       const w = s.slice(i, j); i = j;
       const fm = /^([A-Za-z])(sin|cos|tan)$/.exec(w);
-      if (fm && !up) { out += `<i>${fm[1]}</i>${fm[2]}`; continue; }
-      out += (w.length === 1 && !up) ? `<i>${w}</i>` : w; continue;
+      if (fm && !up) { out += `<span class="sy" data-k="${fm[1]}"><i>${fm[1]}</i></span>${fm[2]}`; continue; }
+      if (w.length === 1 && !up) {
+        let pr = ''; if (s[i] === '′') { pr = '′'; i++; }
+        if (s[i] === '_') { i++; const a = group(); out += `<span class="sy" data-k="${symKey(w + pr, a)}"><i>${w}</i>${pr}<sub>${tex(a, true)}</sub></span>`; continue; }
+        out += `<span class="sy" data-k="${w + pr}"><i>${w}</i>${pr}</span>`; continue;
+      }
+      out += w; continue;
     }
-    if ('θβγαφω'.includes(c) && !up) { out += `<i>${c}</i>`; i++; continue; }
+    if ('θβγαφω'.includes(c) && !up) { out += `<span class="sy" data-k="${c}"><i>${c}</i></span>`; i++; continue; }
+    if (c === 'Σ' && !up) { out += '<span class="sy" data-k="Σ">Σ</span>'; i++; continue; }
     if (c === '=' && !up) { out += '=<wbr>'; i++; continue; }
     if (c === ' ') { out += '&nbsp;'; i++; continue; }
     if (c === '⇒') { out += '<wbr>⇒'; i++; continue; }
@@ -195,7 +202,7 @@ const D = {
 /* ========== 题目注册与渲染 ========== */
 const PROBS = [];
 const reg = p => PROBS.push(p);
-const S = { p: null, vi: 0, cur: 0, params: {}, timer: null };
+const S = { p: null, vi: 0, cur: 0, fig: 0, params: {}, timer: null, qa: new Set() };
 const $ = sel => document.querySelector(sel);
 
 function legendHTML() {
@@ -203,21 +210,24 @@ function legendHTML() {
 }
 
 function renderProb(p) {
-  const idx = PROBS.indexOf(p), prev = PROBS[idx - 1], next = PROBS[idx + 1];
+  const seq = zoneSeq(p), idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1], z = zoneOf(p);
   const tabs = p.variants.length > 1 ? `<div class="vtabs">${p.variants.map((v, i) => `<button data-vi="${i}">${v.label}</button>`).join('')}</div>` : '';
+  const kps = (p.kp || []).filter(id => KP[id]);
+  const navA = (q, sm, right) => `<a href="#${q.id}"${right ? ' style="text-align:right"' : ''}><small>${sm}</small>${q.no || q.nav} ${q.short}</a>`;
   $('#main').innerHTML = `
   <article class="prob">
     <div class="ph">
       <div class="tag">${p.tag}</div>
       <h2>${p.title}</h2>
       <div class="orig" id="orig">${T(p.orig)}</div><button class="omore" id="omore">展开原题</button>
-      <div class="given"><b>已知</b><div>${T(p.given)}</div><b>要求</b><div>${T(p.ask)}</div></div>
+      ${p.given || p.ask ? `<div class="given">${p.given ? `<b>已知</b><div>${T(p.given)}</div>` : ''}<b>要求</b><div>${T(p.ask)}</div></div>` : ''}
+      ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${KP[id].title}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="khead">先搞懂这几个概念（左右滑动）</div>
-    <div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>
+    ${p.know ? `<div class="khead">先搞懂这几个概念（左右滑动）</div><div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>` : '<div class="gap"></div>'}
     <div class="stage">
       <div class="fig" id="fig">
         ${tabs}
+        <div class="route" id="route"></div>
         <div id="svgw"></div>
         <div class="figbar">
           <button class="btn" id="bPrev" title="上一步（←）">上一步</button>
@@ -232,12 +242,12 @@ function renderProb(p) {
       <div class="shead"><span id="shno"></span><button class="btn" id="bAll">展开全部步骤</button></div>
       <ol class="steps" id="steps"></ol>
     </div>
-    <section class="blk"><h3>作业本上这样写 <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
+    <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
     <div class="ans" id="ans"></div>
     <section class="blk" id="pitw"><h3>容易错的地方</h3><ul class="pit" id="pit"></ul></section>
     <nav class="pn">
-      ${prev ? `<a href="#${prev.id}"><small>上一题</small>${prev.nav} ${prev.short}</a>` : `<a href="#intro"><small>上一页</small>先看这页</a>`}
-      ${next && next.ch !== p.ch ? `<a href="#${CHAPTERS[next.ch].id}" style="text-align:right"><small>下一章</small>${CHAPTERS[next.ch].no} ${CHAPTERS[next.ch].name}</a>` : next ? `<a href="#${next.id}" style="text-align:right"><small>下一题</small>${next.nav} ${next.short}</a>` : `<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>`}
+      ${prev ? navA(prev, '上一' + (z === 'e' ? '例' : '题')) : `<a href="#list-${z}"><small>回到</small>${ZONES[z]}目录</a>`}
+      ${next ? navA(next, '下一' + (z === 'e' ? '例' : '题'), 1) : `<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>`}
     </nav>
     <div class="mbar"><button class="btn" id="mPrev">上一步</button><span class="mprog" id="mprog"></span><button class="btn pri" id="mNext">下一步</button></div>
   </article>`;
@@ -250,7 +260,7 @@ function renderProb(p) {
   $('#mNext').onclick = () => {
     stop();
     if (S.cur < allSteps(V()).length - 1) go(S.cur + 1);
-    else { const nx = PROBS[PROBS.indexOf(S.p) + 1]; location.hash = nx ? nx.id : 'sum'; }
+    else location.hash = next ? next.id : 'sum';
   };
   $('#bAll').onclick = () => { const el = $('#steps'); el.classList.toggle('all'); $('#bAll').textContent = el.classList.contains('all') ? '只看当前步' : '展开全部步骤'; };
   // 在图上左右滑动翻步
@@ -268,18 +278,32 @@ function renderProb(p) {
 function V() { return S.p.variants[S.vi]; }
 function pick(k) { const v = V(); return v[k] != null ? v[k] : S.p[k]; }
 
+const PH = ['读题', '选对象', '画受力图', '列方程', '解出、检查'];
 function renderVariant() {
   stopAnim();
   const v = V();
   document.querySelectorAll('.vtabs button').forEach(b => b.classList.toggle('on', +b.dataset.vi === S.vi));
   S.params = {};
   for (const k in (v.params || {})) S.params[k] = v.params[k].val;
-  S.balShown = -1;
+  S.balShown = -1; S.fig = 0;
   drawSVG(true);
+  $('#route').innerHTML = v.ph && v.ph.length ? PH.map((t, k) => `<span data-k="${k}">${t}</span>`).join('') : '';
   // 步骤
-  $('#steps').innerHTML = allSteps(v).map((st, i) => `<li data-i="${i}"><span class="n">${i}</span><button class="stuck${isStuck(i) ? ' on' : ''}" data-i="${i}">${isStuck(i) ? '已标记' : '没看懂'}</button><h4>${T(st[0])}</h4><div class="bd">${T(st[1])}</div></li>`).join('');
+  $('#steps').innerHTML = allSteps(v).map((st, i) => {
+    const q = v.qz && v.qz[i];
+    const qz = q ? `<div class="qz"><p class="qq"><b>先想一想</b>${T(q[0])}</p><div class="qo">${q[1].map((o, j) => `<button class="qb" data-j="${j}">${T(o)}</button>`).join('')}<button class="qskip">直接看</button></div><div class="qw"></div></div>` : '';
+    return `<li data-i="${i}"><span class="n">${i}</span><button class="stuck${isStuck(i) ? ' on' : ''}" data-i="${i}">${isStuck(i) ? '已标记' : '没看懂'}</button><h4>${T(st[0])}</h4>${qz}<div class="bd">${T(st[1])}${krefs(v, i)}</div></li>`;
+  }).join('');
   document.querySelectorAll('#steps li').forEach(li => li.onclick = () => { stop(); go(+li.dataset.i); });
-  document.querySelectorAll('#steps .stuck').forEach(b => b.onclick = e => { e.stopPropagation(); toggleStuck(+b.dataset.i, b); });
+  document.querySelectorAll('#steps .stuck').forEach(b => b.onclick = e => { e.stopPropagation(); toggleStuck(+b.dataset.i, b); if (b.classList.contains('on')) chatOpen(stepCtx(+b.dataset.i)); });
+  document.querySelectorAll('#steps .qz').forEach(qz => {
+    const i = +qz.closest('li').dataset.i;
+    qz.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('.qb, .qskip'); if (!b || qz.classList.contains('done')) return;
+      answerQ(i, b.classList.contains('qskip') ? -1 : +b.dataset.j);
+    });
+  });
   $('#dots').innerHTML = allSteps(v).map((_, i) => `<i data-i="${i}" title="第 ${i} 步"></i>`).join('');
   document.querySelectorAll('#dots i').forEach(d => d.onclick = () => { stop(); go(+d.dataset.i); });
   // 滑块与工具
@@ -293,7 +317,7 @@ function renderVariant() {
   $('#ctrl').innerHTML = c;
   for (const k in (v.params || {})) {
     $('#pr_' + k).addEventListener('input', e => {
-      stopAnim();
+      stopAnim(); stopTween();
       S.params[k] = +e.target.value;
       $('#pv_' + k).textContent = v.params[k].fmt(S.params[k]);
       drawSVG(true); updReadout();
@@ -301,13 +325,16 @@ function renderVariant() {
   }
   if (v.tools) document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => v.tools[+b.dataset.tool].on($('#svgw'), b));
   updReadout();
-  const lk = lockInfo(S.p.id);
-  $('#write').innerHTML = lk ? `<div class="wl zh locked">${lk}</div>` : (pick('write') || []).map(l => typeof l === 'string' ? `<div class="wl">${T(l)}</div>` : `<div class="wl zh">${T(l[0])}</div>`).join('');
+  const lk = lockInfo(S.p.id), rd = pick('rd') || [];
+  const wr = pick('write') || [];
+  $('#writew').style.display = wr.length ? '' : 'none';
+  $('#write').innerHTML = lk ? `<div class="wl zh locked">${lk}</div>` : wr.map((l, i) => `<div class="wl${typeof l === 'string' ? '' : ' zh'}${rd[i] ? ' hasr' : ''}" data-w="${i}">${T(typeof l === 'string' ? l : l[0])}</div>`).join('');
   $('#bCopy').style.display = lk ? 'none' : '';
   $('#ans').innerHTML = `<b>答案</b>${lk ? `<span class="locked">${lk}</span>` : T(pick('ans'))}`;
   const pit = pick('pit') || [];
   $('#pitw').style.display = pit.length ? '' : 'none';
   $('#pit').innerHTML = pit.map(x => `<li>${T(x)}</li>`).join('');
+  markSy($('#main'));
   go(S.cur, true);
   if (v.anim && v.anim.auto) startAnim();
 }
@@ -348,7 +375,7 @@ function applyStep(instant) {
   const svg = $('#svgw svg');
   if (!svg) return;
   if (instant) svg.classList.add('instant');
-  const cur = S.cur;
+  const cur = S.fig != null ? S.fig : S.cur;
   svg.querySelectorAll('[data-s]').forEach(e => { const s = +e.dataset.s, u = e.dataset.u != null ? +e.dataset.u : 1e9; e.classList.toggle('on', cur >= s && cur < u); });
   svg.querySelectorAll('[data-tk]').forEach(e => { e.style.transform = cur >= +e.dataset.tk ? e.dataset.tf : ''; });
   svg.querySelectorAll('[data-dk]').forEach(e => { const a = +e.dataset.dk, b = e.dataset.du != null ? +e.dataset.du : 1e9; e.classList.toggle('dim', cur >= a && cur < b); });
@@ -356,23 +383,43 @@ function applyStep(instant) {
   if (instant) { svg.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('instant'))); }
 }
 
+const qKey = i => `${S.p.id}/${S.vi}/${i}`;
+const gated = i => { const v = V(); return !!(v.qz && v.qz[i]) && !S.qa.has(qKey(i)); };
+function answerQ(i, j) {
+  const q = V().qz[i], li = document.querySelector(`#steps li[data-i="${i}"]`);
+  S.qa.add(qKey(i));
+  if (li && j >= 0) {
+    const qz = li.querySelector('.qz'), ok = j === q[2];
+    qz.classList.add('done', ok ? 'ok' : 'no');
+    qz.querySelectorAll('.qb').forEach(b => { const k = +b.dataset.j; b.classList.toggle('right', k === q[2]); b.classList.toggle('wrong', k === j && !ok); b.disabled = true; });
+    qz.querySelector('.qw').innerHTML = (ok ? '<b>对。</b>' : `<b>不对，</b>应该是“${T(q[1][q[2]])}”。`) + T(q[3]);
+    markSy(qz);
+    track('答题', `${qKey(i)}/${ok ? '对' : '错'}`);
+  }
+  if (S.cur === i) go(i);
+}
 function go(i, instant) {
-  const n = allSteps(V()).length, nf = V().steps.length;
+  const v = V(), n = allSteps(v).length, nf = v.steps.length;
   i = Math.max(0, Math.min(n - 1, i));
   if (!instant || S.cur !== i || !TR.stepKey.startsWith(`${S.p.id}/${S.vi}/`)) trackStep(i);
   S.cur = i;
+  const gate = gated(i);
+  S.fig = gate ? Math.max(0, i - 1) : i;
   const want = i >= nf ? i - nf : -1;
   if (want !== S.balShown) { S.balShown = want; if (want < 0) drawSVG(true); else drawBal(want); }
   else if (want < 0) applyStep(instant);
-  document.querySelectorAll('#steps li').forEach(li => { const k = +li.dataset.i; li.classList.toggle('on', k === i); li.classList.toggle('later', k > i); });
+  if (!gate && v.set && v.set[i]) for (const k in v.set[i]) tweenParam(k, v.set[i][k]);
+  document.querySelectorAll('#steps li').forEach(li => { const k = +li.dataset.i; li.classList.toggle('on', k === i); li.classList.toggle('later', k > i); li.classList.toggle('gate', k === i && gate); });
   document.querySelectorAll('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.i <= i));
+  if (v.ph && v.ph.length) { const ph = i >= nf ? 4 : v.ph[Math.min(i, v.ph.length - 1)]; document.querySelectorAll('#route span').forEach(sp => { const k = +sp.dataset.k; sp.classList.toggle('on', k === ph); sp.classList.toggle('past', k < ph); }); }
   $('#stepno').textContent = `${i} / ${n - 1}`;
   $('#bPrev').disabled = i === 0;
   $('#bNext').disabled = i === n - 1;
   $('#shno').textContent = `第 ${i} 步 / 共 ${n - 1} 步`;
   $('#mprog').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
   $('#mPrev').disabled = i === 0;
-  $('#mNext').textContent = i === n - 1 ? (PROBS[PROBS.indexOf(S.p) + 1] ? '下一题' : '答案汇总') : '下一步';
+  const seq = zoneSeq(S.p), nx = seq[seq.indexOf(S.p) + 1];
+  $('#mNext').textContent = i === n - 1 ? (nx ? (zoneOf(S.p) === 'e' ? '下一例' : '下一题') : '答案汇总') : '下一步';
   if (!instant) {
     const li = document.querySelector('#steps li.on');
     if (li) {
@@ -387,12 +434,29 @@ function go(i, instant) {
     }
   }
 }
+// 参数平滑变到目标值（步骤里自动调滑块用）
+let TW = 0;
+function stopTween() { if (TW) cancelAnimationFrame(TW); TW = 0; }
+function tweenParam(k, to) {
+  stopTween();
+  const from = S.params[k], t0 = performance.now(), dur = 650, v = V();
+  if (from === to) return;
+  const step = ts => {
+    if (V() !== v) return;
+    const u = Math.min(1, (ts - t0) / dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const st = v.params[k].step || 1; setParam(k, u < 1 ? Math.round((from + (to - from) * e) / st) * st : to);
+    if (u < 1) TW = requestAnimationFrame(step); else TW = 0;
+  };
+  TW = requestAnimationFrame(step);
+}
 
 function togglePlay() {
   if (S.timer) { stop(); return; }
   if (S.cur >= allSteps(V()).length - 1) go(0);
   $('#bPlay').textContent = '停止播放';
-  S.timer = setInterval(() => { if (S.cur >= allSteps(V()).length - 1) { stop(); return; } go(S.cur + 1); }, 4200);
+  const adv = () => { if (S.cur >= allSteps(V()).length - 1) { stop(); return; } if (gated(S.cur + 1)) S.qa.add(qKey(S.cur + 1)); go(S.cur + 1); };
+  if (gated(S.cur)) { S.qa.add(qKey(S.cur)); go(S.cur); }
+  S.timer = setInterval(adv, 4200);
 }
 function stop() { if (S.timer) { clearInterval(S.timer); S.timer = null; } const b = $('#bPlay'); if (b) b.textContent = '自动播放'; }
 

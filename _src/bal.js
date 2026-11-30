@@ -72,6 +72,7 @@ const BAL = {
     [{ t: '刚架', F: [['F_{Ax}', 3, 0, 'r', kN(3)], ['F_{Ay}', 5, 90, 'r', kN(5)], ['5 kN', 5, 233.13, 'k', kN(5)], ['F_B', 1, 270, 'r', kN(1)]], note: '力偶 2.5 kN·m 不在这张图里，它在取矩方程里平衡。' }]
   ]
 };
+Object.assign(BAL, BAL12);
 PROBS.forEach(p => p.variants.forEach((v, i) => { v.bal = (BAL[p.id] || [])[i] || []; }));
 
 function allSteps(v) {
