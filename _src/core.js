@@ -220,7 +220,7 @@ function renderProb(p) {
     <div class="ph">
       <div class="tag">${p.tag}</div>
       <h2>${p.title}</h2>
-      <div class="orig" id="orig">${T(p.orig)}</div><button class="omore" id="omore">展开原题</button>
+      ${plain(p.orig) === plain(p.title) ? '' : `<div class="orig" id="orig">${T(p.orig)}</div><button class="omore" id="omore">展开原题</button>`}
       ${p.given || p.ask ? `<div class="given">${p.given ? `<b>已知</b><div>${T(p.given)}</div>` : ''}<b>要求</b><div>${T(p.ask)}</div></div>` : ''}
       ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${KP[id].title}</button>`).join('')}</div>` : ''}
     </div>
@@ -256,7 +256,7 @@ function renderProb(p) {
   $('#bNext').onclick = () => go(S.cur + 1);
   $('#bPlay').onclick = togglePlay;
   $('#bCopy').onclick = copyWrite;
-  $('#omore').onclick = () => { const o = $('#orig'); o.classList.toggle('open'); $('#omore').textContent = o.classList.contains('open') ? '收起原题' : '展开原题'; };
+  if ($('#omore')) $('#omore').onclick = () => { const o = $('#orig'); o.classList.toggle('open'); $('#omore').textContent = o.classList.contains('open') ? '收起原题' : '展开原题'; };
   $('#mPrev').onclick = () => { stop(); go(S.cur - 1); };
   $('#mNext').onclick = () => {
     stop();
@@ -307,6 +307,7 @@ function renderVariant() {
   });
   $('#dots').innerHTML = allSteps(v).map((_, i) => `<i data-i="${i}" title="第 ${i} 步"></i>`).join('');
   document.querySelectorAll('#dots i').forEach(d => d.onclick = () => { stop(); go(+d.dataset.i); });
+  document.querySelector('.shead').style.display = allSteps(v).length > 1 ? '' : 'none';
   // 滑块与工具
   let c = '';
   for (const k in (v.params || {})) {
@@ -408,6 +409,7 @@ function go(i, instant) {
   S.cur = i;
   const gate = gated(i);
   S.fig = gate ? Math.max(0, i - 1) : i;
+  const art = document.querySelector('article.prob'); if (art) art.classList.toggle('pending', !!S.p.think && Object.keys(v.qz || {}).some(k => gated(+k)));
   const want = i >= nf ? i - nf : -1;
   if (want !== S.balShown) { S.balShown = want; if (want < 0) drawSVG(true); else drawBal(want); }
   else if (want < 0) applyStep(instant);
