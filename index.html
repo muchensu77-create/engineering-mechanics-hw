@@ -385,6 +385,10 @@ svg.drag{touch-action:pan-y}
   .qb{font-size:15px;padding:8px 12px}
 }
 
+.stage.nofig{grid-template-columns:minmax(0,820px)}
+.nofig .fig{display:none}
+.nofig ~ .mbar,.prob:has(.nofig) .mbar{display:none}
+
 /* 分步显隐 */
 [data-s]{opacity:0;transition:opacity .5s ease}
 [data-s].on{opacity:1}
@@ -554,6 +558,7 @@ function at(o) {
   if (o.tk != null) s += ` data-tk="${o.tk}" data-tf="${o.tf}"`;
   if (o.dk != null) s += ` data-dk="${o.dk}"` + (o.du != null ? ` data-du="${o.du}"` : '');
   if (o.hk != null) s += ` data-hk="${o.hk}"`;
+  if (o.dl != null) s += ` data-dl="${o.dl}"`;
   if (o.style) s += ` style="${o.style}"`;
   return s;
 }
@@ -764,7 +769,7 @@ function renderProb(p) {
       ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${KP[id].title}</button>`).join('')}</div>` : ''}
     </div>
     ${p.know ? `<div class="khead">先搞懂这几个概念（左右滑动）</div><div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>` : '<div class="gap"></div>'}
-    <div class="stage">
+    <div class="stage${p.variants.every(v => !v.svg) ? ' nofig' : ''}">
       <div class="fig" id="fig">
         ${tabs}
         <div class="route" id="route"></div>
@@ -782,7 +787,7 @@ function renderProb(p) {
       <div class="shead"><span id="shno"></span><button class="btn" id="bAll">展开全部步骤</button></div>
       <ol class="steps" id="steps"></ol>
     </div>
-    <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
+    <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : p.fbd ? '受力图清单' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
     <div class="ans" id="ans"></div>
     <section class="blk" id="pitw"><h3>容易错的地方</h3><ul class="pit" id="pit"></ul></section>
     <nav class="pn">
@@ -906,6 +911,7 @@ function fitBox(v) {
 function drawSVG(instant) {
   if (S.balShown >= 0) return; // 正在显示受力平衡图
   const v = V();
+  if (!v.svg) { $('#svgw').innerHTML = ''; return; }
   const vb = v.vb || fitBox(v);
   $('#svgw').innerHTML = `<svg class="dg instant" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${v.svg(S.params)}</svg>`;
   applyStep(true);
@@ -919,6 +925,7 @@ function applyStep(instant) {
   svg.querySelectorAll('[data-s]').forEach(e => { const s = +e.dataset.s, u = e.dataset.u != null ? +e.dataset.u : 1e9; e.classList.toggle('on', cur >= s && cur < u); });
   svg.querySelectorAll('[data-tk]').forEach(e => { e.style.transform = cur >= +e.dataset.tk ? e.dataset.tf : ''; });
   svg.querySelectorAll('[data-dk]').forEach(e => { const a = +e.dataset.dk, b = e.dataset.du != null ? +e.dataset.du : 1e9; e.classList.toggle('dim', cur >= a && cur < b); });
+  svg.querySelectorAll('[data-dl]').forEach(e => e.classList.toggle('dim', String(e.dataset.dl).split(',').map(Number).includes(cur)));
   svg.querySelectorAll('[data-hk]').forEach(e => { const L = String(e.dataset.hk).split(',').map(Number); e.classList.toggle('hot', L.includes(cur)); });
   if (instant) { svg.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('instant'))); }
 }
@@ -1125,7 +1132,8 @@ const jumpTool = (label, k, val) => ({ label, on: () => { stopAnim(); setParam(k
 /* ================= 模块、任务、知识点登记 ================= */
 const MODS = { 1: '模块一 静力学', 2: '模块二 运动学', 3: '模块三 动力学', 4: '模块四 材料力学' };
 const TASKS = [
-  { id: 't11', mod: 1, no: '任务一', name: '静力学基础', page: 'P5–20' },
+  { id: 't11', mod: 1, no: '任务一', name: '静力学基础', page: 'P5–20',
+    desc: '静力学的基本概念、五个公理和常见约束，以及物体的受力分析与受力图。' },
   { id: 't12', mod: 1, no: '任务二', name: '平面汇交力系', page: 'P21–28',
     desc: '各力作用线位于同一平面内且汇交于一点。几何法作力多边形，解析法列两个投影方程，可解两个未知量。' },
   { id: 't13', mod: 1, no: '任务三', name: '平面力偶系', page: 'P29–37',
@@ -1136,7 +1144,7 @@ const TASKS = [
     desc: '研究点的位置、速度、加速度随时间的变化，不涉及受力。' }
 ];
 // 题号前缀 → 任务
-const TASK_OF = { p27: 't12', e12: 't12', p36: 't13', p14: 't14', p21: 't21' };
+const TASK_OF = { p18: 't11', e11: 't11', p27: 't12', e12: 't12', p36: 't13', p14: 't14', p21: 't21' };
 const taskOf = id => TASK_OF[id.split('-')[0]];
 const isEx = p => p.id.startsWith('e');
 const ZONES = { k: '知识点', e: '例题', h: '作业' };
@@ -1167,27 +1175,52 @@ function kp(o) { KPS.push(o); KP[o.id] = o; }
   kp({ id: `${t}-${n}`, task: t, title, sum });
 });
 
-/* ================= 任务一、任务二的知识点（带交互图） ================= */
-// 交互图共用：屏幕坐标 → SVG 坐标；拖动 data-h 的把手
-function svgPt(svg, e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; }
-function dragH(svg, onMove, onEnd) {
-  svg.addEventListener('pointerdown', e => {
-    const h = e.target.closest('[data-h]'); if (!h) return;
-    e.preventDefault();
-    const i = +h.dataset.h;
-    svg.classList.add('dragging');
-    const mv = ev => onMove(i, svgPt(svg, ev));
-    const up = () => { svg.classList.remove('dragging'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); onEnd && onEnd(); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-  });
-}
-const hdl = (x, y, i) => `<g data-h="${i}" class="hdl"><circle cx="${f(x)}" cy="${f(y)}" r="16" class="hdlz"/><circle cx="${f(x)}" cy="${f(y)}" r="5" class="hdld"/></g>`;
-const len = v => Math.hypot(v[0], v[1]);
-const angOf = v => { let a = Math.atan2(-v[1], v[0]) / RAD; return a < 0 ? a + 360 : a; };
-const wbox = (svg, bar, ro) => `<div class="wg">${svg}${bar ? `<div class="wbar">${bar}</div>` : ''}${ro ? '<div class="readout wro"></div>' : ''}</div>`;
-const SUBS = ['₁', '₂', '₃', '₄'];
-
-/* ---------- 任务一 ---------- */
+/* ================= 任务一 静力学基础：知识点 ================= */
+kp({
+  id: 't11-d', task: 't11', title: '平衡',
+  sum: '物体相对地面静止或做匀速直线运动。',
+  how: '平衡时合力为零；匀速直线运动也按平衡列方程。'
+});
+kp({
+  id: 't11-e', task: 't11', title: '刚体、力和力系',
+  sum: '刚体：受力后任意两点距离不变的物体。力的三要素：大小、方向、作用点。',
+  how: '力系：作用于物体上的一群力。作用效果相同的两个力系互为等效力系；与一个力系等效的单个力称为该力系的合力。'
+});
+kp({
+  id: 't11-f', task: 't11', title: '力的平行四边形公理',
+  sum: '作用于同一点的两个力的合力，作用点仍在该点，大小和方向由以两力为邻边的平行四边形的对角线确定。',
+  how: '也可用力三角形：两力首尾相接，由起点指向终点的边即合力。',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg drag" viewBox="0 0 440 280"></svg>', '', 1);
+    const svg = el.querySelector('svg'), ro = el.querySelector('.wro'), O = [90, 210], V = [[200, 0], [70, -120]];
+    const draw = () => {
+      const R = [V[0][0] + V[1][0], V[0][1] + V[1][1]];
+      let s = D.ln(O[0] + V[0][0], O[1] + V[0][1], O[0] + R[0], O[1] + R[1], 'dsh') + D.ln(O[0] + V[1][0], O[1] + V[1][1], O[0] + R[0], O[1] + R[1], 'dsh');
+      if (len(R) > 6) s += D.arrow(...O, O[0] + R[0], O[1] + R[1], { c: 'r', l: 'F_R' });
+      V.forEach((v, i) => { s += D.arrow(...O, O[0] + v[0], O[1] + v[1], { l: 'F_' + (i + 1) }); });
+      V.forEach((v, i) => { s += hdl(O[0] + v[0], O[1] + v[1], i); });
+      svg.innerHTML = s + `<circle cx="${O[0]}" cy="${O[1]}" r="4" class="kdot"/>`;
+      const ang = Math.abs(angOf(V[0]) - angOf(V[1])) % 360;
+      ro.innerHTML = T(`$F_1$ = ${(len(V[0]) / 10).toFixed(1)}，$F_2$ = ${(len(V[1]) / 10).toFixed(1)}，夹角 ${Math.round(ang > 180 ? 360 - ang : ang)}°，$F_R$ = <b>${(len(R) / 10).toFixed(1)}</b>（1 格 = 10 N）`);
+    };
+    dragH(svg, (i, p) => { V[i] = [Math.max(12, Math.min(428, p[0])) - O[0], Math.max(12, Math.min(268, p[1])) - O[1]]; draw(); });
+    draw();
+  }
+});
+kp({
+  id: 't11-g', task: 't11', title: '力的可传性',
+  sum: '作用于刚体上的力，可沿其作用线移到刚体内任意一点，作用效果不变。',
+  how: '只适用于同一刚体；不能把力沿作用线移到另一个物体上。',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg" viewBox="0 0 420 200"></svg>', '<button class="btn pri">沿作用线移到 B</button>');
+    const svg = el.querySelector('svg'), btn = el.querySelector('button'), A = [120, 120], B = [280, 74], d = angOf([B[0] - A[0], B[1] - A[1]]);
+    let s = '<path d="M60,70 L330,40 L370,150 L80,175 Z" class="body"/>' + D.ln(...pol(...A, 60, d + 180), ...pol(...B, 110, d), 'dsh');
+    s += D.txt(A[0] - 6, A[1] + 22, 'A') + D.txt(B[0] + 4, B[1] + 24, 'B') + D.pin(...A, { r: 3 }) + D.pin(...B, { r: 3 });
+    s += `<g class="slide" style="--tx:${f(B[0] - A[0])}px;--ty:${f(B[1] - A[1])}px">${D.af(...A, 70, d, { g: 0, l: 'F' })}</g>`;
+    svg.innerHTML = s;
+    btn.onclick = () => { const on = svg.classList.toggle('slid'); btn.textContent = on ? '移回 A' : '沿作用线移到 B'; };
+  }
+});
 kp({
   id: 't11-a', task: 't11', title: '二力构件（二力杆）',
   sum: '只在两点受力、自重不计的构件；两力等值、反向，沿两受力点连线。',
@@ -1236,11 +1269,24 @@ kp({
     inp.oninput = draw; draw();
   }
 });
-
+kp({
+  id: 't11-h', task: 't11', title: '作用与反作用定律',
+  sum: '两物体间的作用力与反作用力同时存在，等值、反向、共线，分别作用在两个物体上。',
+  how: '两力作用在不同物体上，不能相互平衡。拆开物体系时，同一处的一对力记为 F 与 F′，指向相反。',
+  w(el) {
+    el.innerHTML = wbox('<svg class="dg" viewBox="0 0 440 190"></svg>', '<button class="btn pri">在 C 处拆开</button>');
+    const svg = el.querySelector('svg'), btn = el.querySelector('button'), C = [220, 100];
+    let s = `<g class="slide" style="--tx:-40px;--ty:0px">${D.rod([[60, 100], C])}${D.ai(...C, 46, 0, { c: 'u', g: 7, s: 1, l: 'F_C', lp: [C[0] - 40, C[1] - 14] })}</g>`;
+    s += `<g class="slide" style="--tx:40px;--ty:0px">${D.rod([C, [380, 100]])}${D.ai(...C, 46, 180, { c: 'u', g: 7, s: 1, l: 'F′_C', lp: [C[0] + 40, C[1] - 14] })}</g>`;
+    s += D.pin(...C);
+    svg.innerHTML = s;
+    btn.onclick = () => { const on = svg.classList.toggle('slid'); svg.querySelectorAll('[data-s]').forEach(e => e.classList.toggle('on', on)); btn.textContent = on ? '合上' : '在 C 处拆开'; };
+  }
+});
 kp({
   id: 't11-c', task: 't11', title: '约束和约束力',
-  sum: '约束力的方向与约束所能阻止的运动方向相反。',
-  how: '柔索沿绳背离物体；光滑面沿公法线指向物体；固定铰用两个正交分力表示；活动铰垂直于支承面。',
+  sum: '约束力的方向与约束所能阻止的位移方向相反；大小未知，由平衡条件求出。',
+  how: '柔索：沿绳背离物体。光滑面：沿公法线指向物体。圆柱铰链、固定铰支座：方向未知，用两个正交分力表示。滚动支座：垂直于支承面。',
   w(el) {
     const fig = (svg, cap) => `<figure><svg viewBox="0 0 160 130">${svg}</svg><figcaption>${cap}</figcaption></figure>`;
     const c1 = D.hatch(40, 18, 120, 18, -1) + D.ln(80, 18, 80, 76, 'rope') + `<rect x="58" y="76" width="44" height="32" class="body"/>` + D.af(80, 76, 40, 90, { c: 'u', l: 'F_T', lp: [104, 52] });
@@ -1251,10 +1297,36 @@ kp({
   }
 });
 kp({
-  id: 't11-d', task: 't11', title: '平衡',
-  sum: '物体相对地面静止或做匀速直线运动。',
-  how: '平衡时合力为零；匀速直线运动也按平衡列方程。'
+  id: 't11-i', task: 't11', title: '内力与外力',
+  sum: '系统内各物体之间的相互作用力是内力；系统外物体对系统的作用力是外力。',
+  how: '画物体系整体的受力图只画外力；内力成对出现、等值反向共线，不画。拆开后，原来的内力成为各部分的外力。'
 });
+kp({
+  id: 't11-j', task: 't11', title: '受力图的画法',
+  sum: '取分离体 → 画主动力 → 在每个解除约束处按约束类型画约束力。',
+  how: '先找二力构件；先局部后整体；作用力与反作用力用 F、F′ 对应标注，指向相反。',
+  body: '<ol class="four"><li><b>取分离体</b>：把研究对象从周围物体中分离出来，单独画出简图。</li><li><b>画主动力</b>：重力、载荷等已知力。</li><li><b>画约束力</b>：分离体在哪几处与其他物体相连，就在这几处按约束类型画约束力，每个力都要能指出施力物体。</li><li><b>检查</b>：整体图不画内力；各分图之间的作用力与反作用力等值、反向。</li></ol>'
+});
+
+/* ================= 任务一、任务二的知识点（带交互图） ================= */
+// 交互图共用：屏幕坐标 → SVG 坐标；拖动 data-h 的把手
+function svgPt(svg, e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; }
+function dragH(svg, onMove, onEnd) {
+  svg.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-h]'); if (!h) return;
+    e.preventDefault();
+    const i = +h.dataset.h;
+    svg.classList.add('dragging');
+    const mv = ev => onMove(i, svgPt(svg, ev));
+    const up = () => { svg.classList.remove('dragging'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); onEnd && onEnd(); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+}
+const hdl = (x, y, i) => `<g data-h="${i}" class="hdl"><circle cx="${f(x)}" cy="${f(y)}" r="16" class="hdlz"/><circle cx="${f(x)}" cy="${f(y)}" r="5" class="hdld"/></g>`;
+const len = v => Math.hypot(v[0], v[1]);
+const angOf = v => { let a = Math.atan2(-v[1], v[0]) / RAD; return a < 0 ? a + 360 : a; };
+const wbox = (svg, bar, ro) => `<div class="wg">${svg}${bar ? `<div class="wbar">${bar}</div>` : ''}${ro ? '<div class="readout wro"></div>' : ''}</div>`;
+const SUBS = ['₁', '₂', '₃', '₄'];
 
 /* ---------- 任务二 平面汇交力系 ---------- */
 kp({
@@ -3856,6 +3928,303 @@ Object.entries({
   'p14-15': ['t14-6', 't14-1'], 'p14-16': ['t14-1', 't14-2', 't14-4'],
   'p21-11': ['t21-1', 't21-2', 't21-5'], 'p21-12': ['t21-1', 't21-2', 't21-3'], 'p21-13': ['t21-4', 't21-3'], 'p21-14': ['t21-1', 't21-2', 't21-5', 't21-3']
 }).forEach(([id, ks]) => { const p = PROBS.find(x => x.id === id); if (p) p.kp = ks; });
+
+/* ================= 任务一 静力学基础：例题、思考与练习 ================= */
+// 受力图题：同一张图里，当前研究对象以外的部分变暗，支座在画受力图时去掉，换成约束力
+const U = 'u';
+
+/* ---------- 任务实施：多跨梁 ---------- */
+reg({
+  id: 'e11-0', nav: '实施', short: '多跨梁受力图', no: '任务实施', fbd: 1,
+  tag: '任务一 · 任务描述与实施 · 图 1-1-1、图 1-1-25',
+  title: '多跨梁：画整体及梁 ABC、CD 的受力图',
+  orig: '如图 1-1-1 所示，多跨梁 ACD 由 ABC 和 CD 两个简单的梁组合而成，受集中力 F 及均布载荷 q 的作用，试画出整体及梁 ABC 和 CD 段的受力图。',
+  given: 'A 固定铰支座，B、D 滚动支座，C 中间铰链；F 作用于 AB 段，q 作用于 B 到 D',
+  ask: '梁 ABC、梁 CD 和整体的受力图',
+  kp: ['t11-j', 't11-c', 't11-h', 't11-i'],
+  sym: { 'F_{Ax}': '固定铰支座 A 的约束力的水平分力', 'F_{Ay}': '固定铰支座 A 的约束力的铅直分力', 'F_{By}': '滚动支座 B 的约束力，垂直于支承面', 'F_{Cx}': '梁 CD 通过铰 C 对梁 ABC 的力的水平分力', 'F_{Cy}': '梁 CD 通过铰 C 对梁 ABC 的力的铅直分力', 'F′_{Cx}': '梁 ABC 通过铰 C 对梁 CD 的力，与 $F_{Cx}$ 等值反向', 'F′_{Cy}': '与 $F_{Cy}$ 等值反向', 'F_{Dy}': '滚动支座 D 的约束力' },
+  sum: ['三个受力图', 'ABC：F、q、$F_{Ax}$、$F_{Ay}$、$F_{By}$、$F_{Cx}$、$F_{Cy}$；CD：q、$F′_{Cx}$、$F′_{Cy}$、$F_{Dy}$；整体：F、q、$F_{Ax}$、$F_{Ay}$、$F_{By}$、$F_{Dy}$'],
+  variants: [{
+    kst: { 2: ['t11-c'], 3: ['t11-h'], 4: ['t11-i'] },
+    qz: { 4: ['画整体受力图时，铰 C 处的力要不要画？', ['要画', '不画'], 1, '对整体而言，C 处的一对力是内力，等值反向，互相抵消。'] },
+    svg() {
+      const y = 150, A = [70, y], B = [260, y], C = [380, y], Dd = [560, y];
+      let s = D.g(D.fixed(...A) + D.roller(...B) + D.roller(...Dd), { dk: 1 });
+      s += D.rod([A, C], { dl: '3' }) + D.rod([C, Dd], { dl: '1,2' }) + D.pin(...C);
+      s += D.q(B[0], C[0], y - 5, { dl: '3' }) + D.q(C[0], Dd[0], y - 5, { dl: '1,2' });
+      s += D.ai(160, y - 5, 52, 270, { g: 0, l: 'F', lp: [176, y - 40], dl: '3' });
+      s += D.txt(A[0] - 4, y - 16, 'A') + D.txt(B[0] - 14, y - 12, 'B') + D.txt(C[0] + 2, y + 26, 'C') + D.txt(Dd[0] + 16, y - 12, 'D');
+      const r = (t, o) => Object.assign({ c: U, g: 6 }, o);
+      // 梁 ABC
+      s += D.ai(...A, 46, 0, r(0, { s: 2, u: 3, l: 'F_{Ax}', lp: [A[0] - 40, y - 12] })) + D.ai(...A, 46, 90, r(0, { s: 2, u: 3, l: 'F_{Ay}', lp: [A[0] + 26, y + 50] }));
+      s += D.ai(...B, 46, 90, r(0, { s: 2, u: 3, l: 'F_{By}', lp: [B[0] + 26, y + 50] }));
+      s += D.af(...C, 46, 0, r(0, { s: 2, u: 3, l: 'F_{Cx}', lp: [C[0] + 50, y + 22] })) + D.af(...C, 46, 270, r(0, { s: 2, u: 3, l: 'F_{Cy}', lp: [C[0] + 26, y + 52] }));
+      // 梁 CD
+      s += D.af(...C, 46, 180, r(0, { s: 3, u: 4, l: 'F′_{Cx}', lp: [C[0] - 54, y + 22] })) + D.ai(...C, 46, 90, r(0, { s: 3, u: 4, l: 'F′_{Cy}', lp: [C[0] + 30, y + 50] }));
+      s += D.ai(...Dd, 46, 90, r(0, { s: 3, u: 4, l: 'F_{Dy}', lp: [Dd[0] + 26, y + 50] }));
+      // 整体
+      s += D.ai(...A, 46, 0, r(0, { s: 4, l: 'F_{Ax}', lp: [A[0] - 40, y - 12] })) + D.ai(...A, 46, 90, r(0, { s: 4, l: 'F_{Ay}', lp: [A[0] + 26, y + 50] }));
+      s += D.ai(...B, 46, 90, r(0, { s: 4, l: 'F_{By}', lp: [B[0] + 26, y + 50] })) + D.ai(...Dd, 46, 90, r(0, { s: 4, l: 'F_{Dy}', lp: [Dd[0] + 26, y + 50] }));
+      return s;
+    },
+    steps: [
+      ['读图', '多跨梁由梁 ABC 和梁 CD 在 C 处铰接而成。A 为固定铰支座，B、D 为滚动支座。集中力 F 作用于 AB 段，均布载荷 q 作用于 B 到 D。'],
+      ['梁 ABC：分离体和主动力', '取梁 ABC 为研究对象。主动力：集中力 F，BC 段上的均布载荷 q。梁中无二力构件。'],
+      ['梁 ABC：约束力', 'A 为固定铰支座，约束力方向未知，用正交分力 $F_{Ax}$、$F_{Ay}$ 表示；B 为滚动支座，约束力 $F_{By}$ 垂直于支承面；C 为中间铰链，用 $F_{Cx}$、$F_{Cy}$ 表示。'],
+      ['梁 CD', '主动力：CD 段上的均布载荷 q。C 处的力 $F′_{Cx}$、$F′_{Cy}$ 与梁 ABC 在 C 处所受的力互为作用力与反作用力，指向相反；D 为滚动支座，约束力 $F_{Dy}$ 铅直。'],
+      ['整体', '取整体为研究对象。外力：F、q 及 A、B、D 处的约束力，与分图中对应的约束力一致。C 处的力为内力，不画。']
+    ]
+  }],
+  write: [['梁 ABC：F，BC 段 q；$F_{Ax}$、$F_{Ay}$，$F_{By}$，$F_{Cx}$、$F_{Cy}$。'], ['梁 CD：CD 段 q；$F′_{Cx}$、$F′_{Cy}$，$F_{Dy}$。'], ['整体：F，q；$F_{Ax}$、$F_{Ay}$，$F_{By}$，$F_{Dy}$（C 处内力不画）。']],
+  ans: '见受力图。三个图中 A、B、D 处的约束力一致；C 处在两个分图中等值反向，整体图中不画。',
+  pit: ['整体受力图中不画中间铰 C 的力。', '$F_{Cx}$、$F_{Cy}$ 与 $F′_{Cx}$、$F′_{Cy}$ 指向必须相反，符号对应。']
+});
+
+/* ---------- 例 1-1-1 支架 ---------- */
+reg({
+  id: 'e11-1', nav: '例1', short: '支架受力图', no: '例 1-1-1', fbd: 1,
+  tag: '任务一 · 例 1-1-1 · 图 1-1-20',
+  title: '水平梁和斜杆：画 CD、AB 的受力图',
+  orig: '如图 1-1-20a 所示，水平梁 AB 用斜杆 CD 支撑，A、C、D 三处均为光滑铰链连接。均质梁重 W，其上放置一重为 P 的电动机。如不计杆 CD 的自重，试分别画出斜杆 CD、梁 AB（包括电动机）的受力图。',
+  given: '梁重 W（作用在中点），电动机重 P；CD 自重不计；A、C、D 为光滑铰链',
+  ask: '斜杆 CD、梁 AB（含电动机）的受力图',
+  kp: ['t11-a', 't11-c', 't11-h'],
+  sym: { 'F_C': '铰 C 对杆 CD 的力，沿 CD', 'F_D': '梁 AB 通过铰 D 对杆 CD 的力，沿 CD', 'F′_D': '杆 CD 对梁 AB 的力，与 $F_D$ 等值反向' },
+  sum: ['两个受力图', 'CD：$F_C$、$F_D$ 沿 CD（压）；AB：W、P、$F_{Ax}$、$F_{Ay}$、$F′_D$'],
+  variants: [{
+    kst: { 1: ['t11-a'], 3: ['t11-c', 't11-h'] },
+    qz: { 1: ['斜杆 CD 两端的力沿什么方向？', ['沿 C、D 连线', '方向未知，用两个分力表示'], 0, 'CD 自重不计，只在 C、D 两处受铰链约束，是二力杆。'] },
+    svg() {
+      const A = [70, 80], B = [400, 80], Dp = [290, 80], C = [70, 300];
+      let s = D.g(D.fixed(...A, 90) + D.fixed(...C, 90), { dk: 1 });
+      s += D.rod([A, B], { dl: '1' }) + `<g${at({ dl: '1' })}><circle cx="370" cy="59" r="16" class="body"/>${D.pin(370, 59, { r: 3 })}</g>`;
+      s += D.rod([C, Dp], { dl: '2,3' }) + D.pin(...A) + D.pin(...C) + D.pin(...Dp);
+      s += D.af(235, 80, 46, 270, { g: 6, l: 'W', lp: [252, 134], dl: '1' }) + D.af(370, 80, 46, 270, { g: 6, l: 'P', lp: [386, 134], dl: '1' });
+      s += D.txt(A[0] + 2, A[1] - 14, 'A') + D.txt(B[0] + 14, B[1] + 6, 'B') + D.txt(Dp[0] + 4, Dp[1] - 14, 'D') + D.txt(C[0] + 18, C[1] + 6, 'C');
+      s += D.ai(...Dp, 50, 225, { c: U, s: 1, u: 2, l: 'F_D', lp: [Dp[0] + 50, Dp[1] - 36] }) + D.ai(...C, 50, 45, { c: U, s: 1, u: 2, l: 'F_C', lp: [C[0] - 10, C[1] + 54] });
+      s += D.ai(...A, 46, 0, { c: U, g: 6, s: 3, l: 'F_{Ax}', lp: [A[0] - 36, A[1] - 12] }) + D.ai(...A, 46, 90, { c: U, g: 6, s: 3, l: 'F_{Ay}', lp: [A[0] + 28, A[1] + 50] });
+      s += D.ai(...Dp, 56, 45, { c: U, g: 6, s: 3, l: 'F′_D', lp: [Dp[0] - 56, Dp[1] + 56] });
+      return s;
+    },
+    steps: [
+      ['读图', '水平梁 AB 的 A 端铰接于墙，斜杆 CD 的 C 端铰接于墙，D 端与梁铰接。梁重 W 作用于中点，电动机重 P 作用于梁上。'],
+      ['斜杆 CD：二力杆', 'CD 自重不计，只在 C、D 两处受铰链约束，为二力杆。$F_C$、$F_D$ 沿 C、D 连线，等值、反向。梁上的载荷使 CD 受压，两力指向杆。'],
+      ['梁 AB：主动力', '取梁 AB（含电动机）为研究对象。主动力：W、P。'],
+      ['梁 AB：约束力', 'A 为固定铰支座，用 $F_{Ax}$、$F_{Ay}$ 表示；D 处受杆 CD 的作用力 $F′_D$，与 $F_D$ 互为作用力与反作用力，沿 CD 指向梁。']
+    ]
+  }],
+  write: [['斜杆 CD：$F_C$、$F_D$，沿 CD 连线，等值反向（压力）。'], ['梁 AB：W，P；$F_{Ax}$、$F_{Ay}$，$F′_D=-F_D$。']],
+  ans: '见受力图。CD 为二力杆，$F_C$、$F_D$ 沿 CD；梁 AB 在 D 处受 $F′_D$。',
+  pit: ['先画二力杆 CD，确定 D 处力的方位，再画梁。', '$F′_D$ 与 $F_D$ 作用在不同物体上，方向相反。']
+});
+
+/* ---------- 例 1-1-2 三铰拱 ---------- */
+reg({
+  id: 'e11-2', nav: '例2', short: '三铰拱受力图', no: '例 1-1-2', fbd: 1,
+  tag: '任务一 · 例 1-1-2 · 图 1-1-21',
+  title: '三铰拱：画拱 AC、CB 及整体的受力图',
+  orig: '如图 1-1-21a 所示的三铰拱桥，由左、右两拱铰接而成。设各拱自重不计，在拱 AC 上作用有载荷 F。试分别画出拱 AC、CB 及三铰拱桥整体的受力图。',
+  given: 'A、B 固定铰支座，C 中间铰链；自重不计；F 作用于拱 AC',
+  ask: '拱 AC、拱 CB 和整体的受力图',
+  kp: ['t11-a', 't11-b', 't11-h', 't11-i'],
+  sym: { 'F_B': '固定铰 B 对拱 BC 的力，沿 BC 连线', 'F_C': '拱 AC 通过铰 C 对拱 BC 的力，沿 BC 连线', 'F′_C': '拱 BC 对拱 AC 的力，与 $F_C$ 等值反向', 'F_A': '固定铰 A 对拱 AC 的力，由三力平衡汇交定理确定其方位' },
+  sum: ['三个受力图', 'BC：$F_B$、$F_C$ 沿 BC；AC：F、$F′_C$、$F_A$（过 F 与 BC 连线的交点）；整体：F、$F_A$、$F_B$'],
+  variants: [{
+    kst: { 1: ['t11-a'], 3: ['t11-b'], 4: ['t11-i'] },
+    qz: { 3: ['拱 AC 受三个力平衡，A 处的力能否确定方位？', ['能，三力作用线汇交于一点', '不能，只能用两个分力表示'], 0, 'F 的作用线与 $F′_C$ 的作用线（BC 连线）交于 D，$F_A$ 必过 D。用两个分力表示也正确，只是没有利用这一条件。'] },
+    svg() {
+      const A = [70, 300], B = [410, 300], C = [240, 110], Kd = [130, -12.9];
+      let s = D.g(D.fixed(...A) + D.fixed(...B), { dk: 1 });
+      s += D.rod([A, [70, 110], C], { dl: '1' }) + D.rod([C, [410, 110], B], { dl: '2,3' });
+      s += `<path d="M78,292 Q 92,140 232,118" class="ln"${at({ dl: '1' })}/><path d="M402,292 Q 388,140 248,118" class="ln"${at({ dl: '2,3' })}/>`;
+      s += D.pin(...A) + D.pin(...B) + D.pin(...C);
+      s += D.ai(130, 105, 55, 270, { g: 0, l: 'F', lp: [146, 60], dl: '1' });
+      s += D.txt(A[0] - 16, A[1] - 4, 'A') + D.txt(B[0] + 16, B[1] - 4, 'B') + D.txt(C[0], C[1] - 14, 'C');
+      s += D.ln(...B, ...C, 'dsh h', { s: 1, u: 2 });
+      s += D.ai(...C, 50, 311.8, { c: U, s: 1, u: 2, l: 'F_C', lp: [C[0] - 40, C[1] - 30] }) + D.ai(...B, 50, 131.8, { c: U, s: 1, u: 2, l: 'F_B', lp: [B[0] + 40, B[1] + 44] });
+      s += D.ai(...C, 50, 131.8, { c: U, s: 2, l: 'F′_C', lp: [C[0] + 44, C[1] + 44] });
+      s += D.ai(...A, 46, 0, { c: U, g: 6, s: 2, u: 3, l: 'F_{Ax}', lp: [A[0] - 40, A[1] - 12] }) + D.ai(...A, 46, 90, { c: U, g: 6, s: 2, u: 3, l: 'F_{Ay}', lp: [A[0] + 28, A[1] + 50] });
+      s += D.g(D.ln(130, 105, ...Kd, 'dsh') + D.ln(...C, ...Kd, 'dsh') + D.ln(...A, ...Kd, 'dsh h') + `<circle cx="${Kd[0]}" cy="${Kd[1]}" r="5" class="kdot"/>` + D.txt(Kd[0] - 14, Kd[1] + 4, 'D'), { s: 3, u: 4 });
+      s += D.ai(...A, 56, 79.1, { c: U, g: 6, s: 3, u: 4, l: 'F_A', lp: [A[0] + 30, A[1] + 50] });
+      s += D.ai(...A, 46, 0, { c: U, g: 6, s: 4, l: 'F_{Ax}', lp: [A[0] - 40, A[1] - 12] }) + D.ai(...A, 46, 90, { c: U, g: 6, s: 4, l: 'F_{Ay}', lp: [A[0] + 28, A[1] + 50] });
+      s += D.ai(...B, 50, 131.8, { c: U, s: 4, l: 'F_B', lp: [B[0] + 40, B[1] + 44] });
+      return s;
+    },
+    steps: [
+      ['读图', '三铰拱由左拱 AC、右拱 BC 在 C 处铰接，A、B 为固定铰支座。拱自重不计，载荷 F 作用于左拱。'],
+      ['拱 BC：二力构件', '拱 BC 自重不计，只在 B、C 两处受铰链约束，为二力构件。$F_B$、$F_C$ 沿 B、C 连线（虚线），等值、反向。'],
+      ['拱 AC', '主动力 F。C 处受拱 BC 的作用力 $F′_C$，与 $F_C$ 等值反向；A 为固定铰支座，用 $F_{Ax}$、$F_{Ay}$ 表示。'],
+      ['用三力平衡汇交确定 $F_A$ 的方位', '拱 AC 只受 F、$F′_C$、$F_A$ 三力而平衡。F 的作用线与 BC 连线交于 D，故 $F_A$ 的作用线过 D，沿 AD。指向暂设如图。'],
+      ['整体', '外力：F、$F_{Ax}$、$F_{Ay}$、$F_B$。C 处的 $F_C$、$F′_C$ 为内力，不画。']
+    ]
+  }],
+  write: [['拱 BC：$F_B$、$F_C$ 沿 BC 连线，等值反向。'], ['拱 AC：F，$F′_C=-F_C$，$F_{Ax}$、$F_{Ay}$（或由三力汇交，$F_A$ 沿 AD）。'], ['整体：F，$F_{Ax}$、$F_{Ay}$，$F_B$。']],
+  ans: '见受力图。BC 为二力构件；AC 上 $F_A$ 可用两个分力表示，也可由三力平衡汇交定理确定为沿 AD。',
+  pit: ['BC 是曲杆，力沿 B、C 连线，不沿拱身。', '整体受力图中不画铰 C 的内力。']
+});
+
+/* ---------- 例 1-1-3 梯子 ---------- */
+reg({
+  id: 'e11-3', nav: '例3', short: '人字梯受力图', no: '例 1-1-3', fbd: 1,
+  tag: '任务一 · 例 1-1-3 · 图 1-1-22',
+  title: '人字梯：画绳 DE、梯 AB、AC 及整体的受力图',
+  orig: '如图 1-1-22a 所示，梯子的两部分 AB 和 AC 在点 A 铰接，又在 D、E 两点用水平绳连接。梯子放在光滑水平面上，若其自重不计，但在 AB 的中点 H 处作用一铅直载荷 F。试分别画出绳子 DE 和梯子的 AB、AC 部分以及梯子的整体受力图。',
+  given: 'A 铰接，DE 为水平绳；地面光滑；自重不计；F 作用于 AB 中点 H',
+  ask: '绳 DE、梯 AB、梯 AC 和整体的受力图',
+  kp: ['t11-c', 't11-h', 't11-i'],
+  sym: { 'F_D': '梯 AB 对绳的拉力', 'F_E': '梯 AC 对绳的拉力', 'F′_D': '绳对梯 AB 的拉力，指向 E', 'F′_E': '绳对梯 AC 的拉力，指向 D', 'F_B': '光滑地面对 AB 的法向约束力', 'F_C': '光滑地面对 AC 的法向约束力' },
+  sum: ['四个受力图', 'DE：$F_D$、$F_E$；AB：F、$F_{Ax}$、$F_{Ay}$、$F′_D$、$F_B$；AC：$F′_{Ax}$、$F′_{Ay}$、$F′_E$、$F_C$；整体：F、$F_B$、$F_C$'],
+  variants: [{
+    kst: { 1: ['t11-c'], 3: ['t11-h'], 4: ['t11-i'] },
+    qz: { 4: ['整体受力图中，绳的拉力和铰 A 的力要不要画？', ['都要画', '都不画'], 1, '它们是梯子系统内部的相互作用力，属于内力。'] },
+    svg() {
+      const A = [250, 50], B = [130, 310], C = [370, 310], Dp = [160, 245], E = [340, 245], H = [190, 180];
+      let s = D.hatch(80, 318, 420, 318, 1, { dk: 1 });
+      s += D.rod([A, B], { dl: '1,3' }) + D.rod([A, C], { dl: '1,2' }) + D.ln(...Dp, ...E, 'rope', { dl: '2,3' });
+      s += D.pin(...A) + D.pin(...Dp, { r: 3 }) + D.pin(...E, { r: 3 });
+      s += D.ai(...H, 52, 270, { g: 6, l: 'F', lp: [H[0] - 16, H[1] - 30], dl: '1,3' });
+      s += D.txt(A[0], A[1] - 14, 'A') + D.txt(B[0] - 14, B[1] + 6, 'B') + D.txt(C[0] + 14, C[1] + 6, 'C') + D.txt(Dp[0] + 6, Dp[1] - 10, 'D') + D.txt(E[0] - 6, E[1] - 10, 'E') + D.txt(H[0] + 16, H[1] + 6, 'H');
+      s += D.af(...Dp, 46, 180, { c: U, g: 4, s: 1, u: 2, l: 'F_D', lp: [Dp[0] - 52, Dp[1] - 8] }) + D.af(...E, 46, 0, { c: U, g: 4, s: 1, u: 2, l: 'F_E', lp: [E[0] + 52, E[1] - 8] });
+      s += D.af(...A, 46, 0, { c: U, g: 6, s: 2, u: 3, l: 'F_{Ax}', lp: [A[0] + 52, A[1] + 20] }) + D.af(...A, 46, 90, { c: U, g: 6, s: 2, u: 3, l: 'F_{Ay}', lp: [A[0] + 26, A[1] - 34] });
+      s += D.af(...Dp, 46, 0, { c: U, g: 4, s: 2, u: 3, l: 'F′_D', lp: [Dp[0] + 52, Dp[1] - 8] }) + D.ai(...B, 46, 90, { c: U, g: 6, s: 2, u: 3, l: 'F_B', lp: [B[0] - 22, B[1] + 44] });
+      s += D.af(...A, 46, 180, { c: U, g: 6, s: 3, u: 4, l: 'F′_{Ax}', lp: [A[0] - 56, A[1] + 20] }) + D.af(...A, 46, 270, { c: U, g: 6, s: 3, u: 4, l: 'F′_{Ay}', lp: [A[0] + 30, A[1] + 50] });
+      s += D.af(...E, 46, 180, { c: U, g: 4, s: 3, u: 4, l: 'F′_E', lp: [E[0] - 52, E[1] - 8] }) + D.ai(...C, 46, 90, { c: U, g: 6, s: 3, u: 4, l: 'F_C', lp: [C[0] + 22, C[1] + 44] });
+      s += D.ai(...B, 46, 90, { c: U, g: 6, s: 4, l: 'F_B', lp: [B[0] - 22, B[1] + 44] }) + D.ai(...C, 46, 90, { c: U, g: 6, s: 4, l: 'F_C', lp: [C[0] + 22, C[1] + 44] });
+      return s;
+    },
+    steps: [
+      ['读图', '梯 AB、AC 在 A 处铰接，D、E 两点用水平绳连接，放在光滑地面上。自重不计，AB 中点 H 受铅直载荷 F。'],
+      ['绳 DE', '绳只能受拉。D、E 两端受梯子的拉力 $F_D$、$F_E$，沿绳背离绳。'],
+      ['梯 AB', '主动力 F。A 处受梯 AC 的作用力，用 $F_{Ax}$、$F_{Ay}$ 表示；D 处受绳的拉力 $F′_D$，指向 E；B 处光滑地面的约束力 $F_B$ 铅直向上。'],
+      ['梯 AC', 'A 处的 $F′_{Ax}$、$F′_{Ay}$ 与 AB 在 A 处所受的力等值反向；E 处绳的拉力 $F′_E$ 指向 D；C 处光滑地面的约束力 $F_C$ 铅直向上。'],
+      ['整体', '外力：F、$F_B$、$F_C$。铰 A 的力和绳的拉力都是内力，不画。']
+    ]
+  }],
+  write: [['绳 DE：$F_D$、$F_E$（拉力）。'], ['梯 AB：F；$F_{Ax}$、$F_{Ay}$；$F′_D$；$F_B$。'], ['梯 AC：$F′_{Ax}$、$F′_{Ay}$；$F′_E$；$F_C$。'], ['整体：F，$F_B$，$F_C$。']],
+  ans: '见受力图。地面光滑，$F_B$、$F_C$ 铅直向上；A 处在两个分图中等值反向；整体图只有 F、$F_B$、$F_C$。',
+  pit: ['同一铰链在两个分图中的力，符号对应（$F_{Ax}$ 与 $F′_{Ax}$），指向相反。', '光滑地面只有法向约束力，没有水平力。']
+});
+
+/* ---------- 例 1-1-4 组合机构 ---------- */
+reg({
+  id: 'e11-4', nav: '例4', short: '组合机构受力图', no: '例 1-1-4', fbd: 1,
+  tag: '任务一 · 例 1-1-4 · 图 1-1-23',
+  title: '组合机构：画各杆、销钉 B 及整体的受力图',
+  orig: '如图 1-1-23a 所示机构中，固结在点 I 的绳子绕过定滑轮 O，将重为 W 的物块吊起，各杆之间用铰链连接，不计杆重，试画出杆 BC、杆 CDE、杆 BDO 连同滑轮及物块作为一个部件、销钉 B 以及整体受力图。',
+  given: '杆重不计；绳一端固结于 I，绕过滑轮 O 吊起物块 W；A、E 为固定铰支座',
+  ask: '杆 BC、杆 CDE、部件 BDO（含滑轮、物块）、销钉 B、整体的受力图',
+  kp: ['t11-a', 't11-c', 't11-h', 't11-i', 't11-j'],
+  sym: { 'F_T': '绳对杆 CDE 在 I 点的拉力，沿绳指向滑轮', 'F′_T': '截断的绳对部件 BDO 的拉力，指向 I', 'F_{BA}': '二力杆 AB 对销钉 B 的力，沿 AB' },
+  sum: ['五个受力图', 'BC：$F_B$、$F_C$；CDE：$F′_C$、$F_T$、$F_{Dx}$、$F_{Dy}$、$F_{Ex}$、$F_{Ey}$；BDO：W、$F′_T$、$F′_{Dx}$、$F′_{Dy}$、$F_{Bx}$、$F_{By}$；销钉 B：$F′_B$、$F_{BA}$、$F′_{Bx}$、$F′_{By}$；整体：W、$F_A$、$F_{Ex}$、$F_{Ey}$'],
+  variants: [{
+    kst: { 1: ['t11-a'], 2: ['t11-c'], 4: ['t11-h'], 5: ['t11-i'] },
+    qz: { 1: ['杆 BC、杆 AB 是什么构件？', ['二力杆', '受三个力的构件'], 0, '杆重不计，两端铰接，中间无载荷。'] },
+    svg() {
+      const Bp = [110, 200], C = [250, 60], Dp = [250, 200], E = [250, 330], I = [250, 165], O = [380, 200], G = [380, 165], H = [415, 200], A = [110, 330];
+      let s = D.g(D.fixed(...A) + D.fixed(...E), { dk: 1 });
+      s += D.rod([Bp, C], { dl: '2,3,4' }) + D.rod([Bp, A], { dl: '2,3,4' }) + D.rod([C, E], { dl: '1,3,4' });
+      s += D.g(D.rod([Bp, O]) + `<circle cx="${O[0]}" cy="${O[1]}" r="35" class="body"/>` + D.ln(...H, H[0], 262, 'rope') + `<rect x="${H[0] - 16}" y="262" width="32" height="30" class="body"/>` + D.af(H[0], 292, 40, 270, { g: 0, l: 'W', lp: [H[0] + 20, 326] }), { dl: '1,2,4' });
+      s += D.ln(...I, ...G, 'rope', { dl: '1,2,3,4' });
+      s += [Bp, C, Dp, I, O].map(p => D.pin(...p, { r: p === I ? 3 : 5 })).join('') + `<circle cx="${Bp[0]}" cy="${Bp[1]}" r="9" class="focus"${at({ s: 4, u: 5 })}/>`;
+      s += D.txt(Bp[0] - 16, Bp[1] + 4, 'B') + D.txt(C[0] + 14, C[1] - 6, 'C') + D.txt(Dp[0] + 14, Dp[1] + 20, 'D') + D.txt(E[0] + 18, E[1] - 6, 'E') + D.txt(I[0] + 12, I[1] - 8, 'I') + D.txt(O[0] + 2, O[1] + 22, 'O') + D.txt(G[0] + 4, G[1] - 10, 'G') + D.txt(H[0] + 14, H[1] - 6, 'H') + D.txt(A[0] - 16, A[1] - 4, 'A');
+      const r = o => Object.assign({ c: U, g: 6 }, o);
+      // 1 二力杆 BC、AB（设受拉）
+      s += D.af(...C, 44, 45, r({ s: 1, u: 2, l: 'F_C', lp: [C[0] + 44, C[1] - 34] })) + D.af(...Bp, 44, 225, r({ s: 1, u: 2, l: 'F_B', lp: [Bp[0] - 44, Bp[1] + 38] }));
+      s += D.af(...A, 40, 270, r({ s: 1, u: 2, l: 'F_A', lp: [A[0] + 24, A[1] + 44] }));
+      // 2 杆 CDE
+      s += D.af(...C, 44, 225, r({ s: 2, u: 3, l: 'F′_C', lp: [C[0] - 50, C[1] + 36] })) + D.af(...I, 44, 0, r({ s: 2, u: 3, g: 4, l: 'F_T', lp: [I[0] + 52, I[1] - 8] }));
+      s += D.af(...Dp, 40, 0, r({ s: 2, u: 3, l: 'F_{Dx}', lp: [Dp[0] + 50, Dp[1] + 22] })) + D.af(...Dp, 40, 270, r({ s: 2, u: 3, l: 'F_{Dy}', lp: [Dp[0] + 26, Dp[1] + 50] }));
+      s += D.ai(...E, 40, 0, r({ s: 2, u: 3, l: 'F_{Ex}', lp: [E[0] - 46, E[1] - 10] })) + D.ai(...E, 40, 90, r({ s: 2, u: 3, l: 'F_{Ey}', lp: [E[0] + 26, E[1] + 46] }));
+      // 3 部件 BDO
+      s += D.af(...G, 50, 180, r({ s: 3, u: 4, g: 0, l: 'F′_T', lp: [G[0] - 40, G[1] - 12] }));
+      s += D.af(...Dp, 40, 180, r({ s: 3, u: 4, l: 'F′_{Dx}', lp: [Dp[0] - 50, Dp[1] + 22] })) + D.af(...Dp, 40, 90, r({ s: 3, u: 4, l: 'F′_{Dy}', lp: [Dp[0] + 34, Dp[1] - 20] }));
+      s += D.af(...Bp, 40, 180, r({ s: 3, u: 4, l: 'F_{Bx}', lp: [Bp[0] - 50, Bp[1] - 10] })) + D.af(...Bp, 40, 270, r({ s: 3, u: 4, l: 'F_{By}', lp: [Bp[0] + 26, Bp[1] + 50] }));
+      // 4 销钉 B
+      s += D.af(...Bp, 44, 45, r({ s: 4, u: 5, g: 10, l: 'F′_B', lp: [Bp[0] + 46, Bp[1] - 40] })) + D.af(...Bp, 40, 270, r({ s: 4, u: 5, g: 10, l: 'F_{BA}', lp: [Bp[0] + 30, Bp[1] + 56] }));
+      s += D.af(...Bp, 40, 0, r({ s: 4, u: 5, g: 10, l: 'F′_{Bx}', lp: [Bp[0] + 56, Bp[1] + 22] })) + D.af(...Bp, 40, 90, r({ s: 4, u: 5, g: 10, l: 'F′_{By}', lp: [Bp[0] - 30, Bp[1] - 44] }));
+      // 5 整体
+      s += D.af(...A, 40, 270, r({ s: 5, l: 'F_A', lp: [A[0] + 24, A[1] + 44] })) + D.ai(...E, 40, 0, r({ s: 5, l: 'F_{Ex}', lp: [E[0] - 46, E[1] - 10] })) + D.ai(...E, 40, 90, r({ s: 5, l: 'F_{Ey}', lp: [E[0] + 26, E[1] + 46] }));
+      return s;
+    },
+    steps: [
+      ['读图', '杆 CDE 铅直，E 端为固定铰支座；杆 BDO 水平，在 D 处与 CDE 铰接，O 端装定滑轮；杆 BC、杆 AB 在 B 处与 BDO 用销钉 B 连接，A 为固定铰支座。绳一端固结于 I，水平绕过滑轮 O 吊起物块 W。'],
+      ['二力杆 BC、AB', '杆重不计，两端铰接，中间无载荷，BC、AB 均为二力杆。设两杆受拉：$F_B$、$F_C$ 沿 BC，A 处的力 $F_A$ 沿 AB。'],
+      ['杆 CDE', 'C 处受杆 BC 的力 $F′_C$，与 $F_C$ 等值反向；I 处受绳的拉力 $F_T$，沿绳指向 G；D 处中间铰用 $F_{Dx}$、$F_{Dy}$ 表示；E 处固定铰支座用 $F_{Ex}$、$F_{Ey}$ 表示。'],
+      ['部件 BDO（含滑轮、物块）', '主动力 W。绳在 G 处截断，拉力 $F′_T$ 指向 I；D 处的 $F′_{Dx}$、$F′_{Dy}$ 与杆 CDE 在 D 处所受的力等值反向；B 处受销钉的力 $F_{Bx}$、$F_{By}$。'],
+      ['销钉 B', '销钉 B 连接三个构件，单独取出。受杆 BC 的力 $F′_B$（沿 BC），杆 AB 的力 $F_{BA}$（沿 AB），杆 BDO 的力 $F′_{Bx}$、$F′_{By}$（与 $F_{Bx}$、$F_{By}$ 等值反向）。'],
+      ['整体', '外力：W、A 处的 $F_A$（沿 AB）、E 处的 $F_{Ex}$、$F_{Ey}$。B、C、D 处的力和绳的拉力都是内力，不画。']
+    ]
+  }],
+  write: [['杆 BC：$F_B$、$F_C$ 沿 BC。'], ['杆 CDE：$F′_C$，$F_T$，$F_{Dx}$、$F_{Dy}$，$F_{Ex}$、$F_{Ey}$。'], ['部件 BDO：W，$F′_T$，$F′_{Dx}$、$F′_{Dy}$，$F_{Bx}$、$F_{By}$。'], ['销钉 B：$F′_B$，$F_{BA}$，$F′_{Bx}$、$F′_{By}$。'], ['整体：W，$F_A$，$F_{Ex}$、$F_{Ey}$。']],
+  ans: '见受力图。先画二力杆 BC、AB；销钉 B 连接三个构件，要单独取出；整体图只画 W、$F_A$、$F_{Ex}$、$F_{Ey}$。',
+  pit: ['销钉连接三个及以上构件时，研究对象含不含销钉，受力图不同。', '取部件 BDO 时，绳在 G 处截断，要画出绳的拉力 $F′_T$。']
+});
+
+/* ---------- 思考与练习 1～12 ---------- */
+const SHORT11 = {1: '静力学研究对象', 2: '等大的两力效果相同？', 3: '三力作用一定平衡？', 4: '约束力的方向', 5: '铰链约束力是几个力', 6: '柔绳与光滑面约束', 7: '作用与反作用的适用范围', 8: '合力一定比分力大？', 9: '三力平衡必共面？', 10: '由合力能否定分力'};
+const THINK11 = [
+  [1, '静力学的研究对象是什么？', '研究刚体在力系作用下的平衡规律', null, null,
+    '静力学研究的物体是刚体，研究内容是：物体的受力分析、力系的简化，以及刚体在力系作用下的平衡条件。', ['t11-e']],
+  [2, '两个大小相等的力，对同一物体的作用效果是否相同？', '不一定相同', ['相同', '不一定相同'], 1,
+    '力的作用效果由大小、方向、作用点三要素决定。大小相等而方向或作用点（作用线）不同，作用效果不同。', ['t11-e']],
+  [3, '物体在三个力的作用下一定平衡吗？', '不一定', ['一定', '不一定'], 1,
+    '三力平衡的条件是：三力作用线汇交于一点（或互相平行），且力三角形自行封闭。三力汇交只是必要条件，不满足封闭条件就有合力，物体不平衡。', ['t11-b', 't12-e']],
+  [4, '约束力的方向一定在限制物体运动的方向上，对吗？', '约束力沿被限制的位移方向，指向与被阻止的位移方向相反', ['对', '不完整'], 1,
+    '约束力作用在约束所限制的位移方向上，指向与该位移方向相反。对于圆柱铰链等约束，约束力的具体方向还与主动力有关，不能预先确定。', ['t11-c']],
+  [5, '圆柱铰链约束是一个力还是两个力？为什么常用两个相互垂直的力表示？', '是一个力；方向未知，用两个正交分力表示', ['一个力', '两个力'], 0,
+    '圆柱铰链的约束力是一个过铰链中心的力，大小和方向都未知。用两个大小未知的正交分力表示，可把“一个大小、方向均未知的力”化为两个只含大小的未知量，便于列方程。', ['t11-c']],
+  [6, '柔绳约束和光滑面约束的主要区别是什么？', '柔绳只能受拉，光滑面只能受压', null, null,
+    '柔绳：只能承受拉力，约束力沿绳背离物体。光滑面：只能承受压力，约束力沿接触点公法线指向物体。', ['t11-c']],
+  [7, '作用与反作用定律是否只适合于刚体系统？为什么？', '不是，对任何物体都成立', ['只适合刚体', '对任何物体都成立'], 1,
+    '作用与反作用定律反映物体间相互作用的普遍规律，与物体是刚体还是变形体、静止还是运动无关。', ['t11-h']],
+  [8, '$F_R=F_1+F_2$，$F_R$ 一定比 $F_1$ 与 $F_2$ 大吗？为什么？', '不一定', ['一定', '不一定'], 1,
+    '该式是矢量和。合力大小在 $|F_1-F_2|$ 与 $F_1+F_2$ 之间，取决于两力夹角；两力反向时合力小于分力。', ['t11-f']],
+  [9, '物体受汇交于一点的三力作用而处于平衡，此三力一定共面吗？为什么？', '一定共面', ['一定共面', '不一定'], 0,
+    '任意两力的合力位于这两力所在的平面内。平衡时第三力与该合力等值、反向、共线，所以也在这个平面内。', ['t11-b']],
+  [10, '已知一力 $F_R$ 的大小与方向，能否确定其分力的大小与方向？为什么？', '不能唯一确定', ['能', '不能唯一确定'], 1,
+    '以 $F_R$ 为对角线可作无数个平行四边形，对应无数组分力。只有给定附加条件（如两分力的方向，或一个分力的大小和方向）时，分力才能唯一确定。', ['t11-f']]
+];
+THINK11.forEach(([n, q, sum, opts, a, ans, kps]) => reg({
+  id: 'p18-' + n, nav: '18·' + n, short: SHORT11[n], think: 1,
+  tag: `P18 · 第 ${n} 题 · 思考题`, title: q, orig: q, given: '', ask: '回答并说明理由', kp: kps,
+  sum: [q.replace(/？.*$/, '？'), sum],
+  variants: [{ qz: opts ? { 0: [q, opts, a, ''] } : undefined, steps: [['解答', ans]], kst: { 0: kps } }],
+  write: [['答：' + ans]], ans: ans, pit: []
+}));
+
+/* ---------- 第 11、12 题：带图的思考题 ---------- */
+function aFrame(o) {
+  const A = [100, 300], B = [360, 300], C = [230, 60];
+  let s = D.fixed(...A) + D.fixed(...B) + D.rod([A, C]) + D.rod([C, B]) + D.pin(...A) + D.pin(...B) + D.pin(...C);
+  s += D.txt(A[0] - 16, A[1] - 4, 'A') + D.txt(B[0] + 16, B[1] - 4, 'B') + D.txt(C[0], C[1] - 14, 'C');
+  return s + o(A, B, C);
+}
+reg({
+  id: 'p18-11', nav: '18·11', short: '力能否移到另一杆上', think: 1,
+  tag: 'P18 · 第 11 题 · 思考题 · 图 1-1-26', title: '能否把杆 AC 上的力 F 沿作用线移到杆 BC 上？',
+  orig: '当求图 1-1-26 中的铰链 C 的约束力时，可否将作用在杆 AC 上点 D 的力 F 沿其作用线移动至点 E，变成力 F′？', given: '', ask: '判断并说明理由',
+  kp: ['t11-g', 't11-a'], sum: ['能否移到 E 点', '不能'],
+  variants: [{
+    qz: { 0: ['能否把 F 沿作用线从 D 移到 E？', ['能，力的可传性', '不能'], 1, ''] }, kst: { 0: ['t11-g'] },
+    svg: () => aFrame((A, B, C) => D.ai(165, 180, 50, 0, { g: 0, l: 'F', lp: [126, 170] }) + D.txt(158, 204, 'D') + D.txt(302, 204, 'E') + D.af(295, 180, 50, 0, { g: 0, c: 'g', dash: 1, l: 'F′', lp: [360, 170] }) + D.ln(165, 180, 295, 180, 'dsh')),
+    steps: [['解答', '不能。力的可传性只适用于同一刚体。D 在杆 AC 上，E 在杆 BC 上，把力移到 E 点就改变了两杆各自的受力：移动前 BC 是二力杆，移动后 AC 成为二力杆，铰链 C 的约束力也随之改变。']]
+  }],
+  write: [['答：不能。力的可传性只适用于同一刚体，D、E 分属杆 AC、BC 两个物体，移动后两杆的受力和铰链 C 的约束力都改变。']],
+  ans: '不能。力的可传性只适用于同一刚体。', pit: []
+});
+reg({
+  id: 'p18-12', nav: '18·12', short: '力作用在销钉上', think: 1,
+  tag: 'P18 · 第 12 题 · 思考题 · 图 1-1-27', title: '力 F 作用在销钉 C 上，销钉对两杆的力是否等值、反向、共线？',
+  orig: '图 1-1-27 中的力 F 作用在销钉 C 上，试问销钉 C 对杆 AC 的力与销钉 C 对杆 BC 的力是否等值、反向、共线？为什么？', given: '', ask: '判断并说明理由',
+  kp: ['t11-a', 't11-h', 't11-b'], sum: ['是否等值、反向、共线', '否'],
+  variants: [{
+    qz: { 0: ['销钉 C 对杆 AC 的力与对杆 BC 的力是否等值、反向、共线？', ['是', '否'], 1, ''] }, kst: { 0: ['t11-a', 't11-h'] },
+    svg: () => aFrame((A, B, C) => D.af(...C, 56, 270, { g: 8, l: 'F', lp: [C[0] + 18, C[1] + 60] })),
+    steps: [['解答', '否。AC、BC 均为二力杆，销钉对 AC 的力沿 AC，对 BC 的力沿 BC，两者不共线。这两个力也不是作用力与反作用力。销钉 C 受 F 和两杆对它的力三力平衡，两杆对销钉的力的合力与 F 等值反向。']]
+  }],
+  write: [['答：否。两杆都是二力杆，销钉对两杆的力分别沿 AC、BC，不共线；销钉受 F 及两杆的反作用力三力平衡。']],
+  ans: '否。两力分别沿 AC、BC，不共线。', pit: []
+});
 
 /* ========== 受力平衡图：把研究对象的力平移到一点，再首尾相接 ========== */
 // 每个力：[标签, 大小（同一组内可比）, 方向（数学角，度）, 'k' 已知 / 'r' 算出, 数值文字]

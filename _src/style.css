@@ -374,6 +374,10 @@ svg.drag{touch-action:pan-y}
   .qb{font-size:15px;padding:8px 12px}
 }
 
+.stage.nofig{grid-template-columns:minmax(0,820px)}
+.nofig .fig{display:none}
+.nofig ~ .mbar,.prob:has(.nofig) .mbar{display:none}
+
 /* 分步显隐 */
 [data-s]{opacity:0;transition:opacity .5s ease}
 [data-s].on{opacity:1}

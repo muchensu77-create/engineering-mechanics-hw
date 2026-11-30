@@ -14,6 +14,7 @@ function at(o) {
   if (o.tk != null) s += ` data-tk="${o.tk}" data-tf="${o.tf}"`;
   if (o.dk != null) s += ` data-dk="${o.dk}"` + (o.du != null ? ` data-du="${o.du}"` : '');
   if (o.hk != null) s += ` data-hk="${o.hk}"`;
+  if (o.dl != null) s += ` data-dl="${o.dl}"`;
   if (o.style) s += ` style="${o.style}"`;
   return s;
 }
@@ -224,7 +225,7 @@ function renderProb(p) {
       ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${KP[id].title}</button>`).join('')}</div>` : ''}
     </div>
     ${p.know ? `<div class="khead">先搞懂这几个概念（左右滑动）</div><div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>` : '<div class="gap"></div>'}
-    <div class="stage">
+    <div class="stage${p.variants.every(v => !v.svg) ? ' nofig' : ''}">
       <div class="fig" id="fig">
         ${tabs}
         <div class="route" id="route"></div>
@@ -242,7 +243,7 @@ function renderProb(p) {
       <div class="shead"><span id="shno"></span><button class="btn" id="bAll">展开全部步骤</button></div>
       <ol class="steps" id="steps"></ol>
     </div>
-    <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
+    <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : p.fbd ? '受力图清单' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
     <div class="ans" id="ans"></div>
     <section class="blk" id="pitw"><h3>容易错的地方</h3><ul class="pit" id="pit"></ul></section>
     <nav class="pn">
@@ -366,6 +367,7 @@ function fitBox(v) {
 function drawSVG(instant) {
   if (S.balShown >= 0) return; // 正在显示受力平衡图
   const v = V();
+  if (!v.svg) { $('#svgw').innerHTML = ''; return; }
   const vb = v.vb || fitBox(v);
   $('#svgw').innerHTML = `<svg class="dg instant" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${v.svg(S.params)}</svg>`;
   applyStep(true);
@@ -379,6 +381,7 @@ function applyStep(instant) {
   svg.querySelectorAll('[data-s]').forEach(e => { const s = +e.dataset.s, u = e.dataset.u != null ? +e.dataset.u : 1e9; e.classList.toggle('on', cur >= s && cur < u); });
   svg.querySelectorAll('[data-tk]').forEach(e => { e.style.transform = cur >= +e.dataset.tk ? e.dataset.tf : ''; });
   svg.querySelectorAll('[data-dk]').forEach(e => { const a = +e.dataset.dk, b = e.dataset.du != null ? +e.dataset.du : 1e9; e.classList.toggle('dim', cur >= a && cur < b); });
+  svg.querySelectorAll('[data-dl]').forEach(e => e.classList.toggle('dim', String(e.dataset.dl).split(',').map(Number).includes(cur)));
   svg.querySelectorAll('[data-hk]').forEach(e => { const L = String(e.dataset.hk).split(',').map(Number); e.classList.toggle('hot', L.includes(cur)); });
   if (instant) { svg.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('instant'))); }
 }
