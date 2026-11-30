@@ -44,6 +44,13 @@ button{font:inherit;color:inherit}
 .shell{display:grid;grid-template-columns:232px minmax(0,1fr)}
 .side{border-right:1px solid var(--rule);padding:10px 0 40px;position:sticky;top:0;height:100vh;overflow:auto}
 .side h4{font:600 12px var(--sans);color:var(--muted);letter-spacing:.1em;margin:18px 22px 4px}
+.side .nh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.side .nh::before{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;transition:transform .2s}
+.side .shut>.nh::before{transform:rotate(-90deg)}
+.side .nh i{margin-left:auto;font:12px var(--math);color:var(--muted);font-style:normal}
+.side h3.nh{font:700 13.5px var(--serif);color:var(--ink);margin:16px 18px 2px}
+.side h4.nh{margin:10px 18px 2px 24px}
+.side .shut>.nits,.side .nmod.shut>.ntask{display:none}
 .side a{display:flex;gap:8px;align-items:baseline;padding:6px 18px 6px 19px;color:var(--ink2);text-decoration:none;font-size:14px;border-left:3px solid transparent;line-height:1.5}
 .side a .no{font:600 13.5px var(--math);color:var(--muted);min-width:22px}
 .side a.chl .t{color:var(--muted);font-size:13px}
@@ -286,9 +293,10 @@ li.gate .bd{display:none}
 .kbody{font-size:14.5px;color:var(--ink2)}
 .kbody p{margin:6px 0}
 .kw{margin:12px 0}
-.kuse{margin-top:16px;border-top:1px solid var(--rule);padding-top:8px}
-.kuse h5{margin:8px 0 4px;font:600 13px var(--sans);color:var(--muted);letter-spacing:.06em}
-.kuse div{display:flex;flex-wrap:wrap;gap:6px}
+.kuse{margin:4px 0 12px;display:grid;gap:6px}
+.kuse div{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.kuse b{font:600 12.5px var(--sans);color:var(--muted);letter-spacing:.06em;margin-right:4px;min-width:30px}
+.kpage .kuse{max-width:820px}
 .ulink{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--rule);padding:3px 10px;font-size:13.5px;text-decoration:none;background:var(--card)}
 .ulink span{font:600 13px var(--math);color:var(--known)}
 .ulink:hover{border-color:var(--ink2)}
@@ -334,6 +342,7 @@ svg.drag{touch-action:pan-y}
 .kcard b{font-size:15px}
 .kcard span{font-size:13.5px;color:var(--ink2);line-height:1.7}
 .kcard i{position:absolute;right:10px;top:10px;font:12px var(--sans);color:var(--hl)}
+.kcard em{font:12.5px var(--sans);color:var(--hl);font-style:normal;margin-top:2px}
 .kcard:hover{border-color:var(--hl)}
 .blk>h3 a{text-decoration:none}
 .blk>h3 a:hover{color:var(--known)}
@@ -440,7 +449,8 @@ table.sum a:hover{color:var(--known)}
   .shell{grid-template-columns:1fr}
   .side{position:sticky;top:0;height:auto;display:flex;overflow-x:auto;padding:0;border-right:none;border-bottom:1px solid var(--rule);background:var(--bg);z-index:6;scrollbar-width:none}
   .side::-webkit-scrollbar{display:none}
-  .side h4{display:none}
+  .side h4,.side h3{display:none}
+  .nmod,.ntask,.nits,.side .shut>.nits,.side .nmod.shut>.ntask{display:contents}
   .side a{border-left:none;border-bottom:3px solid transparent;white-space:nowrap;padding:9px 11px 7px}
   .side a .t{display:none}
   .side a.on{border-bottom-color:var(--known)}
@@ -4865,6 +4875,41 @@ const P16 = {
       const FA = (k, u) => D.ai(...A, 40, 0, xy({ s: k, u, lp: [A[0] - 34, A[1] + 26] }, 'F_{Ax}')) + D.ai(...A, 40, 90, xy({ s: k, u, lp: [A[0] + 28, A[1] + 50] }, 'F_{Ay}'));
       s += FA(3, 4) + FA(4) + D.ai(...B, 40, dCB, xy({ s: 4, lp: [B[0] + 40, B[1] + 30] }, 'F_B'));
       return s; } },
+  f: { bodies: '杆 AB、杆 BC、滑轮 B（含销钉）、物块', steps: [
+      ['二力杆 AB、BC', 'AB、BC 两端铰接，中间无载荷，为二力杆，杆力沿杆轴线。设两杆受拉。'],
+      ['滑轮 B（含销钉）', '两杆对销钉的力 $F′_{AB}$、$F′_{CB}$ 沿杆，与杆所受的力等值反向；绳在两侧对滑轮的拉力：通向墙的一段 $F_{T1}$ 指向墙，下垂的一段 $F_{T2}=P$ 铅直向下。'],
+      ['物块', '重力 P；绳的拉力 $F′_{T2}$ 铅直向上。'],
+      ['整体', 'P；A 处 $F_A$ 沿 AB；C 处 $F_C$ 沿 CB；绳系墙处的拉力 $F_E$ 指向墙。杆、滑轮、绳之间的力为内力，不画。']],
+    svg() { const C = [70, 60], A = [70, 320], B = [250, 170], R = 50, E = [62, 120], T = [250, 120], H = [300, 170];
+      const dAB = angOf([B[0] - A[0], B[1] - A[1]]), dCB = angOf([B[0] - C[0], B[1] - C[1]]);
+      let s = D.g(D.wall(60, 30, 340, 1) + D.fixed(...A, 90) + D.fixed(...C, 90), { dk: 1 });
+      s += D.rod([A, B], { dl: '2,3' }) + D.rod([C, B], { dl: '2,3' }) + `<circle cx="${B[0]}" cy="${B[1]}" r="${R}" class="body"${at({ dl: '1,3' })}/>`;
+      s += D.ln(...E, ...T, 'rope', { dl: '1,2,3' }) + D.ln(...H, H[0], 240, 'rope', { dl: '1,2' });
+      s += D.g(`<rect x="${H[0] - 16}" y="240" width="32" height="30" class="body"/>` + D.af(H[0], 270, 40, 270, { g: 0, l: 'P', lp: [H[0] + 18, 306] }), { dl: '1,2' });
+      s += [A, B, C].map(p => D.pin(...p)).join('') + lb(A, 'A', 16, 6) + lb(B, 'B', 6, 22) + lb(C, 'C', 16, -4);
+      s += D.af(...A, 40, dAB + 180, xy({ s: 1, u: 2, lp: [A[0] + 10, A[1] + 44] }, 'F_A')) + D.af(...B, 40, dAB, xy({ s: 1, u: 2, g: 8, lp: [B[0] + 40, B[1] - 40] }, 'F_{AB}'));
+      s += D.af(...C, 40, dCB + 180, xy({ s: 1, u: 2, lp: [C[0] + 4, C[1] - 30] }, 'F_C')) + D.af(...B, 40, dCB, xy({ s: 1, u: 2, g: 8, lp: [B[0] + 54, B[1] + 34] }, 'F_{CB}'));
+      s += D.af(...B, 50, dAB + 180, xy({ s: 2, u: 3, g: 8, lp: [B[0] - 50, B[1] + 52] }, 'F′_{AB}')) + D.af(...B, 50, dCB + 180, xy({ s: 2, u: 3, g: 8, lp: [B[0] - 64, B[1] - 34] }, 'F′_{CB}'));
+      s += D.af(...T, 46, 180, xy({ s: 2, u: 3, g: 0, lp: [T[0] - 40, T[1] - 12] }, 'F_{T1}')) + D.af(...H, 46, 270, xy({ s: 2, u: 3, g: 0, lp: [H[0] + 30, H[1] + 40] }, 'F_{T2}'));
+      s += D.af(H[0], 240, 40, 90, xy({ s: 3, u: 4, g: 0, lp: [H[0] + 30, 214] }, 'F′_{T2}'));
+      s += D.af(...A, 40, dAB + 180, xy({ s: 4, lp: [A[0] + 10, A[1] + 44] }, 'F_A')) + D.af(...C, 40, dCB + 180, xy({ s: 4, lp: [C[0] + 4, C[1] - 30] }, 'F_C')) + D.af(...E, 40, 180, xy({ s: 4, g: 0, lp: [E[0] + 10, E[1] - 12] }, 'F_E'));
+      return s; } },
+  g: { bodies: '弯杆 AB、轮 O、物块', steps: [
+      ['二力杆 AB', '弯杆 AB 两端铰接（A 为固定铰支座，B 铰接在轮缘上），中间无载荷，为二力构件，力沿 A、B 连线。轮在重物作用下有顺时针转动的趋势，AB 受压。'],
+      ['轮 O', 'O 为固定铰支座，用 $F_{Ox}$、$F_{Oy}$ 表示；B 处受弯杆的力 $F′_B$，沿 A、B 连线；绳对轮的拉力 $F_T=P$，沿绳铅直向下。'],
+      ['物块', '重力 P；绳的拉力 $F′_T$ 铅直向上。'],
+      ['整体', 'P；$F_{Ox}$、$F_{Oy}$；A 处 $F_A$ 沿 A、B 连线。B 处和绳的力为内力，不画。']],
+    svg() { const O = [160, 180], R = 60, B = pol(...O, R, 60), A = [330, 150], H = [220, 180];
+      const dBA = angOf([A[0] - B[0], A[1] - B[1]]);
+      let s = D.g(D.fixed(...O) + D.fixed(...A), { dk: 1 });
+      s += `<circle cx="${O[0]}" cy="${O[1]}" r="${R}" class="body"${at({ dl: '1,3' })}/>` + D.g(`<g class="rod"><path d="M${f(B[0])},${f(B[1])} Q 270,190 ${A}" class="rodO"/><path d="M${f(B[0])},${f(B[1])} Q 270,190 ${A}" class="rodI"/></g>`, { dl: '2,3' });
+      s += D.ln(...H, H[0], 260, 'rope', { dl: '1,2' }) + D.g(`<rect x="${H[0] - 16}" y="260" width="32" height="30" class="body"/>` + D.af(H[0], 290, 40, 270, { g: 0, l: 'P', lp: [H[0] + 18, 326] }), { dl: '1,2' });
+      s += [O, B, A].map(p => D.pin(...p)).join('') + lb(O, 'O', -16, 4) + lb(B, 'B', -8, -12) + lb(A, 'A', 16, -6) + D.ln(...B, ...A, 'dsh h', { s: 1, u: 2 });
+      s += D.ai(...B, 40, dBA + 180, xy({ s: 1, u: 2, lp: [B[0] + 30, B[1] - 36] }, 'F_B')) + D.ai(...A, 40, dBA, xy({ s: 1, u: 2, lp: [A[0] - 10, A[1] + 34] }, 'F_A'));
+      s += D.ai(...B, 40, dBA, xy({ s: 2, u: 3, lp: [B[0] - 44, B[1] - 20] }, 'F′_B')) + D.ai(...O, 40, 0, xy({ s: 2, u: 3, lp: [O[0] - 34, O[1] - 12] }, 'F_{Ox}')) + D.ai(...O, 40, 90, xy({ s: 2, u: 3, lp: [O[0] - 34, O[1] + 46] }, 'F_{Oy}'));
+      s += D.af(...H, 46, 270, xy({ s: 2, u: 3, g: 0, lp: [H[0] + 26, H[1] + 40] }, 'F_T')) + D.af(H[0], 260, 40, 90, xy({ s: 3, u: 4, g: 0, lp: [H[0] + 26, 234] }, 'F′_T'));
+      s += D.ai(...O, 40, 0, xy({ s: 4, lp: [O[0] - 34, O[1] - 12] }, 'F_{Ox}')) + D.ai(...O, 40, 90, xy({ s: 4, lp: [O[0] - 34, O[1] + 46] }, 'F_{Oy}')) + D.ai(...A, 40, dBA, xy({ s: 4, lp: [A[0] - 10, A[1] + 34] }, 'F_A'));
+      return s; } },
   h: { bodies: '圆柱 O、杆 AB、杆 BC', steps: [
       ['圆柱 O', 'G；斜面的约束力 $F_{N1}$ 垂直于斜面，指向圆心；杆 AB 的约束力 $F_{N2}$ 垂直于杆，指向圆心。'],
       ['二力杆 BC', 'BC 两端铰接，中间无载荷，为二力杆，$F_B$、$F_C$ 沿 BC。'],
@@ -5146,8 +5191,8 @@ function krefs(v, i) {
 function kpBody(k, full) {
   const use = kpUse(k.id), ex = use.filter(isEx), hw = use.filter(p => !isEx(p));
   const li = arr => arr.map(p => `<a href="#${p.id}" class="ulink"><span>${p.no || p.nav}</span>${p.short}</a>`).join('');
-  return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
-    ${use.length ? `<div class="kuse">${ex.length ? `<h5>例题里用到</h5><div>${li(ex)}</div>` : ''}${hw.length ? `<h5>作业里用到</h5><div>${li(hw)}</div>` : ''}</div>` : ''}
+  const uses = use.length ? `<div class="kuse">${ex.length ? `<div><b>例题</b>${li(ex)}</div>` : ''}${hw.length ? `<div><b>作业</b>${li(hw)}</div>` : ''}</div>` : '';
+  return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${uses}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
     ${full ? '' : `<a class="kfull" href="#kp-${k.id}">打开知识点页</a>`}`;
 }
 function openKD(id) {
@@ -5282,7 +5327,7 @@ async function chatSend() {
 const ALIAS = { ch1: 't12', ch2: 't13', ch3: 't14', ch4: 't21' };
 const zoneCount = z => z === 'k' ? KPS.length : PROBS.filter(p => zoneOf(p) === z).length;
 const rowP = p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${p.short}</td><td>${T(p.sum[0])}</td></tr>`;
-const kcard = k => `<a class="kcard" href="#kp-${k.id}"><b>${k.title}</b><span>${T(k.sum)}</span>${k.w ? '<i>交互图</i>' : ''}</a>`;
+const kcard = k => { const u = kpUse(k.id), e = u.filter(isEx).length, h = u.length - e; return `<a class="kcard" href="#kp-${k.id}"><b>${k.title}</b><span>${T(k.sum)}</span>${u.length ? `<em>${[e ? '例题 ' + e : '', h ? '作业 ' + h : ''].filter(Boolean).join(' · ')}</em>` : ''}</a>`; };
 
 function introHTML() {
   const first = z => z === 'k' ? `kp-${KPS[0].id}` : zoneSeq(PROBS.find(p => zoneOf(p) === z))[0].id;
@@ -5348,18 +5393,28 @@ function sumHTML() {
 /* ---------- 左侧目录：知识点 / 例题 / 作业 三个区 ---------- */
 let ZONE = 'h';
 try { ZONE = localStorage.getItem('em-zone') || 'h'; } catch (e) {}
+let NAVC = new Set();
+try { NAVC = new Set(JSON.parse(localStorage.getItem('em-navc') || '[]')); } catch (e) {}
 function buildNav() {
   const item = (href, no, t, id) => `<a href="#${href}" data-id="${id || href}"><span class="no">${no}</span><span class="t">${t}</span></a>`;
   let h = `<div class="zsw">${Object.keys(ZONES).map(z => `<button data-z="${z}" class="${z === ZONE ? 'on' : ''}">${ZONES[z]}</button>`).join('')}</div>`;
   h += item('intro', '◇', '首页');
+  let mod = 0;
   TASKS.forEach(t => {
     const its = ZONE === 'k' ? kpsIn(t.id).map((k, i) => item('kp-' + k.id, i + 1, k.title)) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, p.short));
     if (!its.length) return;
-    h += `<h4>${MODS[t.mod].slice(0, 3)} · ${t.no} ${t.name}</h4>` + item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ') + its.join('');
+    if (t.mod !== mod) { if (mod) h += '</div>'; mod = t.mod; h += `<div class="nmod${NAVC.has('m' + mod) ? ' shut' : ''}" data-c="m${mod}"><h3 class="nh">${MODS[mod]}</h3>`; }
+    h += `<div class="ntask${NAVC.has(t.id) ? ' shut' : ''}" data-c="${t.id}"><h4 class="nh">${t.no} ${t.name}<i>${its.length}</i></h4><div class="nits">${item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ')}${its.join('')}</div></div>`;
   });
+  if (mod) h += '</div>';
   h += `<h4>最后</h4>` + item('sum', '✓', '答案汇总');
   $('#nav').innerHTML = h;
   $('#nav .zsw').onclick = e => { const b = e.target.closest('button'); if (!b) return; setZone(b.dataset.z); };
+  $('#nav').querySelectorAll('.nh').forEach(n => n.onclick = () => {
+    const box = n.parentNode, c = box.dataset.c, shut = box.classList.toggle('shut');
+    if (shut) NAVC.add(c); else NAVC.delete(c);
+    try { localStorage.setItem('em-navc', JSON.stringify([...NAVC])); } catch (e) {}
+  });
   markNav();
 }
 function setZone(z) { if (z === ZONE) return; ZONE = z; try { localStorage.setItem('em-zone', z); } catch (e) {} buildNav(); }
@@ -5367,6 +5422,7 @@ function markNav() {
   const id = (location.hash || '#intro').slice(1);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
   const on = document.querySelector('#nav a.on');
+  if (on) { let e = on.parentNode; while (e && e.id !== 'nav') { if (e.classList.contains('shut')) e.classList.remove('shut'); e = e.parentNode; } }
   if (on && window.innerWidth <= 960) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function route() {

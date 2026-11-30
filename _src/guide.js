@@ -72,8 +72,8 @@ function krefs(v, i) {
 function kpBody(k, full) {
   const use = kpUse(k.id), ex = use.filter(isEx), hw = use.filter(p => !isEx(p));
   const li = arr => arr.map(p => `<a href="#${p.id}" class="ulink"><span>${p.no || p.nav}</span>${p.short}</a>`).join('');
-  return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
-    ${use.length ? `<div class="kuse">${ex.length ? `<h5>例题里用到</h5><div>${li(ex)}</div>` : ''}${hw.length ? `<h5>作业里用到</h5><div>${li(hw)}</div>` : ''}</div>` : ''}
+  const uses = use.length ? `<div class="kuse">${ex.length ? `<div><b>例题</b>${li(ex)}</div>` : ''}${hw.length ? `<div><b>作业</b>${li(hw)}</div>` : ''}</div>` : '';
+  return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${uses}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
     ${full ? '' : `<a class="kfull" href="#kp-${k.id}">打开知识点页</a>`}`;
 }
 function openKD(id) {

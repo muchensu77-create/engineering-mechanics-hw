@@ -3,7 +3,7 @@
 const ALIAS = { ch1: 't12', ch2: 't13', ch3: 't14', ch4: 't21' };
 const zoneCount = z => z === 'k' ? KPS.length : PROBS.filter(p => zoneOf(p) === z).length;
 const rowP = p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${p.short}</td><td>${T(p.sum[0])}</td></tr>`;
-const kcard = k => `<a class="kcard" href="#kp-${k.id}"><b>${k.title}</b><span>${T(k.sum)}</span>${k.w ? '<i>交互图</i>' : ''}</a>`;
+const kcard = k => { const u = kpUse(k.id), e = u.filter(isEx).length, h = u.length - e; return `<a class="kcard" href="#kp-${k.id}"><b>${k.title}</b><span>${T(k.sum)}</span>${u.length ? `<em>${[e ? '例题 ' + e : '', h ? '作业 ' + h : ''].filter(Boolean).join(' · ')}</em>` : ''}</a>`; };
 
 function introHTML() {
   const first = z => z === 'k' ? `kp-${KPS[0].id}` : zoneSeq(PROBS.find(p => zoneOf(p) === z))[0].id;
@@ -69,18 +69,28 @@ function sumHTML() {
 /* ---------- 左侧目录：知识点 / 例题 / 作业 三个区 ---------- */
 let ZONE = 'h';
 try { ZONE = localStorage.getItem('em-zone') || 'h'; } catch (e) {}
+let NAVC = new Set();
+try { NAVC = new Set(JSON.parse(localStorage.getItem('em-navc') || '[]')); } catch (e) {}
 function buildNav() {
   const item = (href, no, t, id) => `<a href="#${href}" data-id="${id || href}"><span class="no">${no}</span><span class="t">${t}</span></a>`;
   let h = `<div class="zsw">${Object.keys(ZONES).map(z => `<button data-z="${z}" class="${z === ZONE ? 'on' : ''}">${ZONES[z]}</button>`).join('')}</div>`;
   h += item('intro', '◇', '首页');
+  let mod = 0;
   TASKS.forEach(t => {
     const its = ZONE === 'k' ? kpsIn(t.id).map((k, i) => item('kp-' + k.id, i + 1, k.title)) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, p.short));
     if (!its.length) return;
-    h += `<h4>${MODS[t.mod].slice(0, 3)} · ${t.no} ${t.name}</h4>` + item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ') + its.join('');
+    if (t.mod !== mod) { if (mod) h += '</div>'; mod = t.mod; h += `<div class="nmod${NAVC.has('m' + mod) ? ' shut' : ''}" data-c="m${mod}"><h3 class="nh">${MODS[mod]}</h3>`; }
+    h += `<div class="ntask${NAVC.has(t.id) ? ' shut' : ''}" data-c="${t.id}"><h4 class="nh">${t.no} ${t.name}<i>${its.length}</i></h4><div class="nits">${item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ')}${its.join('')}</div></div>`;
   });
+  if (mod) h += '</div>';
   h += `<h4>最后</h4>` + item('sum', '✓', '答案汇总');
   $('#nav').innerHTML = h;
   $('#nav .zsw').onclick = e => { const b = e.target.closest('button'); if (!b) return; setZone(b.dataset.z); };
+  $('#nav').querySelectorAll('.nh').forEach(n => n.onclick = () => {
+    const box = n.parentNode, c = box.dataset.c, shut = box.classList.toggle('shut');
+    if (shut) NAVC.add(c); else NAVC.delete(c);
+    try { localStorage.setItem('em-navc', JSON.stringify([...NAVC])); } catch (e) {}
+  });
   markNav();
 }
 function setZone(z) { if (z === ZONE) return; ZONE = z; try { localStorage.setItem('em-zone', z); } catch (e) {} buildNav(); }
@@ -88,6 +98,7 @@ function markNav() {
   const id = (location.hash || '#intro').slice(1);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
   const on = document.querySelector('#nav a.on');
+  if (on) { let e = on.parentNode; while (e && e.id !== 'nav') { if (e.classList.contains('shut')) e.classList.remove('shut'); e = e.parentNode; } }
   if (on && window.innerWidth <= 960) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function route() {
