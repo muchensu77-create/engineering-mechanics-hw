@@ -65,13 +65,13 @@ document.addEventListener('click', e => {
 
 /* ---------- 步骤里嵌入的知识点 ---------- */
 function krefs(v, i) {
-  return ((v.kst && v.kst[i]) || []).filter(id => KP[id]).map(id => { const k = KP[id]; return `<div class="kref"><button class="kchip" data-kp="${id}">知识点：${k.title}</button><p>${T(k.sum)}</p>${k.how ? `<p>${T(k.how)}</p>` : ''}</div>`; }).join('');
+  return ((v.kst && v.kst[i]) || []).filter(id => KP[id]).map(id => { const k = KP[id]; return `<div class="kref"><button class="kchip" data-kp="${id}">知识点：${TX(k.title)}</button><p>${T(k.sum)}</p>${k.how ? `<p>${T(k.how)}</p>` : ''}</div>`; }).join('');
 }
 
 /* ---------- 知识点抽屉 ---------- */
 function kpBody(k, full) {
   const use = kpUse(k.id), ex = use.filter(isEx), hw = use.filter(p => !isEx(p));
-  const li = arr => arr.map(p => `<a href="#${p.id}" class="ulink"><span>${p.no || p.nav}</span>${p.short}</a>`).join('');
+  const li = arr => arr.map(p => `<a href="#${p.id}" class="ulink"><span>${p.no || p.nav}</span>${TX(p.short)}</a>`).join('');
   const uses = use.length ? `<div class="kuse">${ex.length ? `<div><b>例题</b>${li(ex)}</div>` : ''}${hw.length ? `<div><b>作业</b>${li(hw)}</div>` : ''}</div>` : '';
   return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${uses}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
     ${full ? '' : `<a class="kfull" href="#kp-${k.id}">打开知识点页</a>`}`;

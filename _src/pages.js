@@ -2,8 +2,8 @@
 // 旧链接（按章）跳到对应任务
 const ALIAS = { ch1: 't12', ch2: 't13', ch3: 't14', ch4: 't21' };
 const zoneCount = z => z === 'k' ? KPS.length : PROBS.filter(p => zoneOf(p) === z).length;
-const rowP = p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${p.short}</td><td>${T(p.sum[0])}</td></tr>`;
-const kcard = k => { const u = kpUse(k.id), e = u.filter(isEx).length, h = u.length - e; return `<a class="kcard" href="#kp-${k.id}"><b>${k.title}</b><span>${T(k.sum)}</span>${u.length ? `<em>${[e ? '例题 ' + e : '', h ? '作业 ' + h : ''].filter(Boolean).join(' · ')}</em>` : ''}</a>`; };
+const rowP = p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${TX(p.short)}</td><td>${T(p.sum[0])}</td></tr>`;
+const kcard = k => { const u = kpUse(k.id), e = u.filter(isEx).length, h = u.length - e; return `<a class="kcard" href="#kp-${k.id}"><b>${TX(k.title)}</b><span>${T(k.sum)}</span>${u.length ? `<em>${[e ? '例题 ' + e : '', h ? '作业 ' + h : ''].filter(Boolean).join(' · ')}</em>` : ''}</a>`; };
 
 function introHTML() {
   const first = z => z === 'k' ? `kp-${KPS[0].id}` : zoneSeq(PROBS.find(p => zoneOf(p) === z))[0].id;
@@ -38,9 +38,9 @@ function kpHTML(id) {
   const k = KP[id], i = KPS.indexOf(k), prev = KPS[i - 1], next = KPS[i + 1], t = TASKS.find(x => x.id === k.task);
   return `<article class="kpage">
     <div class="tag"><a href="#${t.id}">${MODS[t.mod]} · ${t.no} ${t.name}</a> · 知识点</div>
-    <div class="ph"><h2>${k.title}</h2></div>
+    <div class="ph"><h2>${TX(k.title)}</h2></div>
     ${kpBody(k, true)}
-    <nav class="pn">${prev ? `<a href="#kp-${prev.id}"><small>上一个知识点</small>${prev.title}</a>` : '<a href="#intro"><small>回到</small>首页</a>'}${next ? `<a href="#kp-${next.id}" style="text-align:right"><small>下一个知识点</small>${next.title}</a>` : '<span></span>'}</nav>
+    <nav class="pn">${prev ? `<a href="#kp-${prev.id}"><small>上一个知识点</small>${TX(prev.title)}</a>` : '<a href="#intro"><small>回到</small>首页</a>'}${next ? `<a href="#kp-${next.id}" style="text-align:right"><small>下一个知识点</small>${TX(next.title)}</a>` : '<span></span>'}</nav>
   </article>`;
 }
 function listHTML(z) {
@@ -77,7 +77,7 @@ function buildNav() {
   h += item('intro', '◇', '首页');
   let mod = 0;
   TASKS.forEach(t => {
-    const its = ZONE === 'k' ? kpsIn(t.id).map((k, i) => item('kp-' + k.id, i + 1, k.title)) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, p.short));
+    const its = ZONE === 'k' ? kpsIn(t.id).map((k, i) => item('kp-' + k.id, i + 1, TX(k.title))) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, TX(p.short)));
     if (!its.length) return;
     if (t.mod !== mod) { if (mod) h += '</div>'; mod = t.mod; h += `<div class="nmod${NAVC.has('m' + mod) ? ' shut' : ''}" data-c="m${mod}"><h3 class="nh">${MODS[mod]}</h3>`; }
     h += `<div class="ntask${NAVC.has(t.id) ? ' shut' : ''}" data-c="${t.id}"><h4 class="nh">${t.no} ${t.name}<i>${its.length}</i></h4><div class="nits">${item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ')}${its.join('')}</div></div>`;
@@ -101,10 +101,10 @@ function markNav() {
   if (on) { let e = on.parentNode; while (e && e.id !== 'nav') { if (e.classList.contains('shut')) e.classList.remove('shut'); e = e.parentNode; } }
   if (on && window.innerWidth <= 960) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
-function route() {
+function route(h) {
   stop(); stopAnim(); stopTween(); hidePop();
   const kd = $('#kd'); if (kd) kd.hidden = true;
-  let id = (location.hash || '#intro').slice(1);
+  let id = (typeof h === 'string' ? h : location.hash || '#intro').replace(/^#/, '');
   if (ALIAS[id]) { location.replace('#' + ALIAS[id]); return; }
   const p = PROBS.find(x => x.id === id), km = /^kp-(.+)$/.exec(id), lm = /^list-([keh])$/.exec(id);
   const z = p ? zoneOf(p) : km ? 'k' : lm ? lm[1] : null;
@@ -113,8 +113,8 @@ function route() {
   S.p = null;
   trackPage();
   const site = '工程力学讲解';
-  if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.no || p.nav} ${p.short} · ${site}`; }
-  else if (km && KP[km[1]]) { const k = KP[km[1]]; $('#main').innerHTML = kpHTML(k.id); if (k.w) k.w($('#main .kw')); markSy($('#main')); track('打开知识点', k.id); document.title = `${k.title} · ${site}`; }
+  if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.no || p.nav} ${plain(p.short)} · ${site}`; }
+  else if (km && KP[km[1]]) { const k = KP[km[1]]; $('#main').innerHTML = kpHTML(k.id); if (k.w) k.w($('#main .kw')); markSy($('#main')); track('打开知识点', k.id); document.title = `${plain(k.title)} · ${site}`; }
   else if (lm) { $('#main').innerHTML = listHTML(lm[1]); document.title = `${ZONES[lm[1]]} · ${site}`; }
   else if (id === 'sum') { $('#main').innerHTML = sumHTML(); document.title = `答案汇总 · ${site}`; }
   else if (TASKS.some(t => t.id === id)) { const t = TASKS.find(x => x.id === id); $('#main').innerHTML = taskHTML(id); document.title = `${t.no} ${t.name} · ${site}`; }

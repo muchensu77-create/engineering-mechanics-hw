@@ -20,7 +20,7 @@ function at(o) {
 }
 // 标签：F_AB → F 加下标
 function lab(t) {
-  return String(t).replace(/([A-Za-zθβγαφω][′']?)_\{([^}]*)\}|([A-Za-zθβγαφω][′']?)_([A-Za-z0-9′']+)/g,
+  return String(t).replace(/([A-Za-zθβγαφωδεσλμρτΔ][′']?)_\{([^}]*)\}|([A-Za-zθβγαφωδεσλμρτΔ][′']?)_([A-Za-z0-9′']+)/g,
     (m, a, b, c, d) => `${a || c}<tspan class="sb" dy="5">${b || d}</tspan><tspan dy="-5">​</tspan>`);
 }
 
@@ -101,6 +101,8 @@ function texPlain(s) {
   return out;
 }
 function plainLine(h) { return String(h).replace(/\$\$?([^$]+?)\$\$?/g, (m, a) => texPlain(a)).replace(/<[^>]+>/g, ''); }
+// 标题、短名：有 $ 按公式排，没有 $ 时把 F_Q 这类写法当公式
+const TX = s => T(/\$/.test(String(s)) ? s : String(s || '').replace(/([A-Za-zτσωαφθεδ][′']?_(\{[^}]*\}|[A-Za-z0-9]+))/g, '$$$1$$'));
 function T(h) {
   if (!h) return '';
   return String(h)
@@ -214,15 +216,15 @@ function renderProb(p) {
   const seq = zoneSeq(p), idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1], z = zoneOf(p);
   const tabs = p.variants.length > 1 ? `<div class="vtabs">${p.variants.map((v, i) => `<button data-vi="${i}">${v.label}</button>`).join('')}</div>` : '';
   const kps = (p.kp || []).filter(id => KP[id]);
-  const navA = (q, sm, right) => `<a href="#${q.id}"${right ? ' style="text-align:right"' : ''}><small>${sm}</small>${q.no || q.nav} ${q.short}</a>`;
+  const navA = (q, sm, right) => `<a href="#${q.id}"${right ? ' style="text-align:right"' : ''}><small>${sm}</small>${q.no || q.nav} ${TX(q.short)}</a>`;
   $('#main').innerHTML = `
   <article class="prob">
     <div class="ph">
       <div class="tag">${p.tag}</div>
-      <h2>${p.title}</h2>
+      <h2>${TX(p.title)}</h2>
       ${plain(p.orig) === plain(p.title) ? '' : `<div class="orig" id="orig">${T(p.orig)}</div><button class="omore" id="omore">展开原题</button>`}
       ${p.given || p.ask ? `<div class="given">${p.given ? `<b>已知</b><div>${T(p.given)}</div>` : ''}<b>要求</b><div>${T(p.ask)}</div></div>` : ''}
-      ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${KP[id].title}</button>`).join('')}</div>` : ''}
+      ${kps.length ? `<div class="kps"><span>本题知识点</span>${kps.map(id => `<button class="kchip" data-kp="${id}">${TX(KP[id].title)}</button>`).join('')}</div>` : ''}
     </div>
     ${p.know ? `<div class="khead">先搞懂这几个概念（左右滑动）</div><div class="know">${p.know.map(k => `<div class="kc"><h5>${k[0]}</h5><p>${T(k[1])}</p></div>`).join('')}</div>` : '<div class="gap"></div>'}
     <div class="stage${p.variants.every(v => !v.svg) ? ' nofig' : ''}">
@@ -288,7 +290,7 @@ function renderVariant() {
   for (const k in (v.params || {})) S.params[k] = v.params[k].val;
   S.balShown = -1; S.fig = 0;
   drawSVG(true);
-  $('#route').innerHTML = v.ph && v.ph.length ? PH.map((t, k) => `<span data-k="${k}">${t}</span>`).join('') : '';
+  $('#route').innerHTML = v.ph && v.ph.length ? (v.phn || PH).map((t, k) => `<span data-k="${k}">${t}</span>`).join('') : '';
   // 步骤
   $('#steps').innerHTML = allSteps(v).map((st, i) => {
     const q = v.qz && v.qz[i];
@@ -416,7 +418,7 @@ function go(i, instant) {
   if (!gate && v.set && v.set[i]) for (const k in v.set[i]) tweenParam(k, v.set[i][k]);
   document.querySelectorAll('#steps li').forEach(li => { const k = +li.dataset.i; li.classList.toggle('on', k === i); li.classList.toggle('later', k > i); li.classList.toggle('gate', k === i && gate); });
   document.querySelectorAll('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.i <= i));
-  if (v.ph && v.ph.length) { const ph = i >= nf ? 4 : v.ph[Math.min(i, v.ph.length - 1)]; document.querySelectorAll('#route span').forEach(sp => { const k = +sp.dataset.k; sp.classList.toggle('on', k === ph); sp.classList.toggle('past', k < ph); }); }
+  if (v.ph && v.ph.length) { const ph = i >= nf ? (v.phn || PH).length - 1 : v.ph[Math.min(i, v.ph.length - 1)]; document.querySelectorAll('#route span').forEach(sp => { const k = +sp.dataset.k; sp.classList.toggle('on', k === ph); sp.classList.toggle('past', k < ph); }); }
   $('#stepno').textContent = `${i} / ${n - 1}`;
   $('#bPrev').disabled = i === 0;
   $('#bNext').disabled = i === n - 1;

@@ -299,7 +299,7 @@ li.gate .bd{display:none}
 
 /* ===== 交互图 ===== */
 .wg{background:var(--card);border:1px solid var(--rule)}
-.wg svg.dg{display:block;width:100%;height:auto}
+.wg svg.dg{display:block;width:calc(100% - 24px);height:auto;margin:10px 12px;overflow:visible}
 .wbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-top:1px solid var(--rule);font-size:13.5px}
 .wbar label{display:flex;justify-content:space-between;width:100%;color:var(--ink2)}
 .wbar label .v{font-family:var(--math);color:var(--ink)}
@@ -438,7 +438,7 @@ table.sum a:hover{color:var(--known)}
   .shell{grid-template-columns:1fr}
   .side{position:sticky;top:0;height:auto;display:flex;overflow-x:auto;padding:0;border-right:none;border-bottom:1px solid var(--rule);background:var(--bg);z-index:6;scrollbar-width:none}
   .side::-webkit-scrollbar{display:none}
-  .side h4,.side h3{display:none}
+  .side h4,.side h3,.side .nh{display:none}
   .nmod,.ntask,.nits,.side .shut>.nits,.side .nmod.shut>.ntask{display:contents}
   .side a{border-left:none;border-bottom:3px solid transparent;white-space:nowrap;padding:9px 11px 7px}
   .side a .t{display:none}

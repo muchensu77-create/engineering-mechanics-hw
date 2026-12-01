@@ -225,7 +225,7 @@ reg({
   ask: '绳 AB 拉桩的力',
   sum: ['绳 AB 拉桩的力', '$F_{AB}=F/θ^2$ = 80 kN'],
   variants: [{
-    params: { th: { min: 0.05, max: 0.3, step: 0.01, val: 0.1, label: '角度 θ（拖动试试）', fmt: v => `${v.toFixed(2)} rad（${(v / RAD).toFixed(1)}°）` } },
+    params: { th: { min: 0.05, max: 0.3, step: 0.01, val: 0.1, label: '角度 θ', fmt: v => `${v.toFixed(2)} rad（${(v / RAD).toFixed(1)}°）` } },
     readout: p => { const t = Math.tan(p.th), a = 800 / t, b = 800 / t / t; return `$F_{DB}=F/tanθ$ = <b>${(a / 1000).toFixed(2)} kN</b>，$F_{AB}=F/tan^2θ$ = <b>${(b / 1000).toFixed(1)} kN</b>，放大约 <b>${Math.round(b / 800)}</b> 倍。`; },
     svg(p) {
       const t = p.th, deg = t / RAD, tn = Math.tan(t);
@@ -290,7 +290,7 @@ reg({
   ask: '工件 H 受到的压紧力 $F_H$（用 F 和 θ 表示）',
   sum: ['工件 H 的压紧力', '$F_H=#frac{F}{2sin^2θ}$'],
   variants: [{
-    params: { th: { min: 12, max: 40, step: 1, val: 25, label: '角度 θ（拖动试试）', fmt: v => v + '°' } },
+    params: { th: { min: 12, max: 40, step: 1, val: 25, label: '角度 θ', fmt: v => v + '°' } },
     readout: p => { const k = 1 / (2 * Math.sin(p.th * RAD) ** 2); return `θ = ${p.th}° 时，$F_H=#frac{F}{2sin^2θ}$ = <b>${k.toFixed(2)} F</b>，即压紧力是推力的 ${k.toFixed(1)} 倍。`; },
     svg(p) {
       const t = p.th, st = Math.sin(t * RAD), ct = Math.cos(t * RAD);
