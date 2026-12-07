@@ -212,12 +212,12 @@ function legendHTML() {
   return `<div class="legend"><span><i style="background:var(--known)"></i>已知的力</span><span><i style="background:var(--unk)"></i>待求的力</span><span><i style="background:var(--res)"></i>算出来的结果</span><span><i style="background:var(--geo)"></i>辅助线</span></div>`;
 }
 
-function renderProb(p) {
+function renderProb(p, host, inUnit) {
   const seq = zoneSeq(p), idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1], z = zoneOf(p);
   const tabs = p.variants.length > 1 ? `<div class="vtabs">${p.variants.map((v, i) => `<button data-vi="${i}">${v.label}</button>`).join('')}</div>` : '';
   const kps = (p.kp || []).filter(id => KP[id]);
   const navA = (q, sm, right) => `<a href="#${q.id}"${right ? ' style="text-align:right"' : ''}><small>${sm}</small>${q.no || q.nav} ${TX(q.short)}</a>`;
-  $('#main').innerHTML = `
+  (host || $('#main')).innerHTML = `
   <article class="prob">
     <div class="ph">
       <div class="tag">${p.tag}</div>
@@ -248,10 +248,10 @@ function renderProb(p) {
     <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : p.fbd ? '受力图清单' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
     <div class="ans" id="ans"></div>
     <section class="blk" id="pitw"><h3>容易错的地方</h3><ul class="pit" id="pit"></ul></section>
-    <nav class="pn">
+    ${inUnit ? '' : `<nav class="pn">
       ${prev ? navA(prev, '上一' + (z === 'e' ? '例' : '题')) : `<a href="#list-${z}"><small>回到</small>${ZONES[z]}目录</a>`}
       ${next ? navA(next, '下一' + (z === 'e' ? '例' : '题'), 1) : `<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>`}
-    </nav>
+    </nav>`}
     <div class="mbar"><button class="btn" id="mPrev">上一步</button><span class="mprog" id="mprog"></span><button class="btn pri" id="mNext">下一步</button></div>
   </article>`;
   $('#bPrev').onclick = () => go(S.cur - 1);
@@ -431,7 +431,8 @@ function go(i, instant) {
     const li = document.querySelector('#steps li.on');
     if (li) {
       const r = li.getBoundingClientRect(), mobile = window.innerWidth <= 960;
-      const figB = mobile && getComputedStyle($('#fig')).position === 'sticky' ? $('#fig').getBoundingClientRect().bottom : 0;
+      const fr = $('#fig').getBoundingClientRect(), stacked = fr.right > $('#steps').getBoundingClientRect().left + 1;
+      const figB = stacked && getComputedStyle($('#fig')).position === 'sticky' ? fr.bottom : 0;
       if (mobile && !$('#steps').classList.contains('all')) {
         // 手机上只显示当前步：新的一步从图下方开始读
         const figT = $('#fig').getBoundingClientRect().top, stickTop = parseFloat(getComputedStyle($('#fig')).top) || 0;

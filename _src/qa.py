@@ -83,7 +83,7 @@ for (const p of myP) {
 }
 for (const k of myK) {
   try { goto('kp-' + k.id); R.kps++;
-    const wg = document.querySelector('#main .kw');
+    const wg = document.querySelector(`#kc-${CSS.escape(k.id)} .kw`);
     if (k.w && !(wg && wg.querySelector('svg, canvas'))) F(k.id, '演示没有画出图');
     const svg = wg && wg.querySelector('svg'); ovl(svg, k.id, 10);
     for (const inp of (wg ? wg.querySelectorAll('input[type=range]') : [])) for (const x of [inp.min, (+inp.min + +inp.max) / 2, inp.max]) { inp.value = x; inp.dispatchEvent(new Event('input')); ovl(wg.querySelector('svg'), k.id + ' 滑块=' + x, 10); }
@@ -91,7 +91,8 @@ for (const k of myK) {
     const pb = wg && wg.querySelector('.wplay'); if (pb) { pb.click(); await sleep(400); pb.click(); }
   } catch (e) { F(k.id, '演示出错 ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
 }
-for (const z of ['k', 'e', 'h']) { try { goto('list-' + z); } catch (e) { F('list-' + z, e.message); } }
+for (const z of ['k', 'h']) { try { goto('list-' + z); } catch (e) { F('list-' + z, e.message); } }
+for (const u of UNITS.filter(u => tasks.includes(u.task))) { try { goto(u.key); if (!document.querySelector('#main .unit')) F(u.key, '合并页没有打开'); if (u.exs.length && !document.querySelector('#ex .prob')) F(u.key, '右栏没有例题'); u.kps.forEach(id => { if (!document.getElementById('kc-' + id)) F(u.key, '缺知识点 ' + id); }); } catch (e) { F(u.key, '合并页出错 ' + e.message); } }
 for (const t of tasks) { try { goto(t); } catch (e) { F(t, '任务页出错 ' + e.message); } }
 try { goto('sum'); goto('intro'); } catch (e) { F('sum/intro', e.message); }
 const o = document.createElement('pre'); o.id = 'qaout'; o.textContent = JSON.stringify(R); document.body.appendChild(o);

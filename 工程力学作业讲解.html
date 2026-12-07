@@ -526,6 +526,47 @@ table.sum a:hover{color:var(--known)}
   .fig svg.dg{max-height:80vh}
 }
 
+/* 知识点与例题合并页 */
+main:has(.unit){max-width:none}
+.duo{display:grid;grid-template-columns:minmax(0,var(--kw,40%)) 15px minmax(0,1fr);align-items:start;margin-top:6px}
+.duo.col,.duo.solo{grid-template-columns:minmax(0,860px)}
+.duo.col .split,.duo.col .epane{display:none}
+.kpane{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:10px;scrollbar-width:thin;overscroll-behavior:contain}
+.duo.col .kpane,.duo.solo .kpane{position:static;max-height:none;overflow:visible;padding-right:0}
+.phd{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:3;background:var(--bg);padding:2px 0 8px;border-bottom:2px solid var(--ink);font:700 15px var(--serif)}
+.phd .btn{font:500 13px var(--sans);padding:3px 12px}
+.kpc{padding:16px 0 18px;border-bottom:1px solid var(--rule)}
+.kpc:last-child{border-bottom:none}
+.kpc h3{font:700 17px/1.45 var(--serif);margin:0 0 6px;color:var(--ink)}
+.kpc h3 small{font:400 12px var(--sans);color:var(--muted);margin-left:8px}
+.kpc .kw{margin-top:10px}
+.kpc.hit h3{animation:kphit 1.6s ease-out}
+@keyframes kphit{0%,30%{color:var(--known)}100%{color:var(--ink)}}
+.split{align-self:stretch;position:relative;cursor:col-resize;touch-action:none;min-height:100%}
+.split::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:1px;background:var(--rule);transition:background .15s,width .15s,left .15s}
+.split::after{content:"";position:sticky;top:45vh;display:block;margin:45vh auto 0;width:5px;height:38px;border-left:1px solid var(--muted);border-right:1px solid var(--muted)}
+.split:hover::before,.split.drag::before{left:6px;width:3px;background:var(--unk)}
+body.dragging{user-select:none;cursor:col-resize}
+body.dragging iframe,body.dragging svg{pointer-events:none}
+.epane{min-width:0;padding-left:6px}
+.epane .prob>.ph{padding-top:0}
+.etabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:0 0 12px}
+.etabs a{padding:6px 14px 5px;font:600 13.5px var(--math);color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.etabs a:hover{color:var(--ink)}
+.etabs a.on{color:var(--ink);border-bottom-color:var(--known)}
+.epane.narrow .stage{grid-template-columns:minmax(0,1fr);gap:14px}
+.epane.narrow .fig{z-index:4;box-shadow:0 1px 0 var(--rule)}
+.epane.narrow .fig svg.dg{max-height:46vh;margin:0 auto}
+.epane.narrow .fig .legend{display:none}
+@media (max-width: 960px){
+  .duo,.duo.col,.duo.solo{display:block}
+  .kpane{position:static;max-height:none;overflow:visible;padding-right:0}
+  .phd{position:sticky;top:41px}
+  .split{display:none}
+  .epane{padding-left:0;margin-top:26px;border-top:2px solid var(--ink);padding-top:12px}
+  .epane.narrow .fig svg.dg{max-height:44vh}
+}
+
 </style>
 </head>
 <body>
@@ -767,12 +808,12 @@ function legendHTML() {
   return `<div class="legend"><span><i style="background:var(--known)"></i>已知的力</span><span><i style="background:var(--unk)"></i>待求的力</span><span><i style="background:var(--res)"></i>算出来的结果</span><span><i style="background:var(--geo)"></i>辅助线</span></div>`;
 }
 
-function renderProb(p) {
+function renderProb(p, host, inUnit) {
   const seq = zoneSeq(p), idx = seq.indexOf(p), prev = seq[idx - 1], next = seq[idx + 1], z = zoneOf(p);
   const tabs = p.variants.length > 1 ? `<div class="vtabs">${p.variants.map((v, i) => `<button data-vi="${i}">${v.label}</button>`).join('')}</div>` : '';
   const kps = (p.kp || []).filter(id => KP[id]);
   const navA = (q, sm, right) => `<a href="#${q.id}"${right ? ' style="text-align:right"' : ''}><small>${sm}</small>${q.no || q.nav} ${TX(q.short)}</a>`;
-  $('#main').innerHTML = `
+  (host || $('#main')).innerHTML = `
   <article class="prob">
     <div class="ph">
       <div class="tag">${p.tag}</div>
@@ -803,10 +844,10 @@ function renderProb(p) {
     <section class="blk" id="writew"><h3>${p.think ? '作业本上这样答' : p.fbd ? '受力图清单' : '作业本上这样写'} <button class="btn" id="bCopy">复制文字</button></h3><div class="write" id="write"></div></section>
     <div class="ans" id="ans"></div>
     <section class="blk" id="pitw"><h3>容易错的地方</h3><ul class="pit" id="pit"></ul></section>
-    <nav class="pn">
+    ${inUnit ? '' : `<nav class="pn">
       ${prev ? navA(prev, '上一' + (z === 'e' ? '例' : '题')) : `<a href="#list-${z}"><small>回到</small>${ZONES[z]}目录</a>`}
       ${next ? navA(next, '下一' + (z === 'e' ? '例' : '题'), 1) : `<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>`}
-    </nav>
+    </nav>`}
     <div class="mbar"><button class="btn" id="mPrev">上一步</button><span class="mprog" id="mprog"></span><button class="btn pri" id="mNext">下一步</button></div>
   </article>`;
   $('#bPrev').onclick = () => go(S.cur - 1);
@@ -986,7 +1027,8 @@ function go(i, instant) {
     const li = document.querySelector('#steps li.on');
     if (li) {
       const r = li.getBoundingClientRect(), mobile = window.innerWidth <= 960;
-      const figB = mobile && getComputedStyle($('#fig')).position === 'sticky' ? $('#fig').getBoundingClientRect().bottom : 0;
+      const fr = $('#fig').getBoundingClientRect(), stacked = fr.right > $('#steps').getBoundingClientRect().left + 1;
+      const figB = stacked && getComputedStyle($('#fig')).position === 'sticky' ? fr.bottom : 0;
       if (mobile && !$('#steps').classList.contains('all')) {
         // 手机上只显示当前步：新的一步从图下方开始读
         const figT = $('#fig').getBoundingClientRect().top, stickTop = parseFloat(getComputedStyle($('#fig')).top) || 0;
@@ -1184,7 +1226,7 @@ const taskDesc = (id, d) => { TASKS.find(t => t.id === id).desc = d; };
 const BALX = {};
 const kN = v => v + ' kN';
 const isEx = p => p.id.startsWith('e');
-const ZONES = { k: '知识点', e: '例题', h: '作业' };
+const ZONES = { k: "知识点与例题", h: "作业" };
 
 /* 知识点：{ id, task, title, sum, body, w(el) 可选的交互图 } */
 const KPS = [];
@@ -6307,7 +6349,7 @@ reg({
       s += L3(P, [0.8, 0, 0], C, 'dsh') + L3(P, [0.6, 0, 0], E, 'dsh') + L3(P, E, Dd, 'dsh');
       s += F3(P, C, [0, 0, 0.55], { in: true, l: 'P', lt: [-12, 4] }) + F3(P, E, [0, 0, 0.55], { in: true, l: 'W', lt: [-14, 4] });
       s += T3(P, A, 'A', -16, -6) + T3(P, B, 'B', -20, 0) + T3(P, Dd, 'D', 18, 18) + T3(P, C, 'C', 14, 18) + T3(P, E, 'E', 14, 18);
-      const rf = (p, l, v, s1, ld) => F3(P, p, [0, 0, 0.5], { c: 'u', l, ld, s: 1, u: s1 }) + F3(P, p, [0, 0, 0.5], { c: 'r', l, ld, s: s1, v, vd: [ld[0] > 0 ? 36 : -36, -40] });
+      const rf = (p, l, v, s1, ld) => F3(P, p, [0, 0, 0.5], { c: 'u', l, ld, s: 1, u: s1 }) + F3(P, p, [0, 0, 0.5], { c: 'r', l, ld, s: s1, v, vd: [ld[0] > 0 ? 50 : -50, -40] });
       s += rf(Dd, 'F_D', '5.8 kN', 2, [16, 6]) + rf(B, 'F_B', '7.77 kN', 3, [16, 6]) + rf(A, 'F_A', '4.43 kN', 4, [16, 6]);
       return s;
     },
@@ -17486,10 +17528,10 @@ reg({
 reg({
   id: 'h42-8', nav: '8', short: '木拉杆接头尺寸',
   tag: 'P250 · 第 8 题 · 图 4-2-16', title: '矩形截面木拉杆接头，求尺寸 l 和 a',
-  orig: '如图 4-2-16 所示为矩形截面木拉杆的接头。已知轴向拉力 F = 50 kN，截面的宽度 b = 250 mm，木材顺纹的许用挤压应力 $[σ_j]$ = 100 MPa，顺纹的许用切应力 [τ] = 1 MPa。试求接头处所需的尺寸 l 和 a。',
-  given: 'F = 50 kN，b = 250 mm，$[σ_j]$ = 100 MPa，[τ] = 1 MPa', ask: '尺寸 l、a',
+  orig: '如图 4-2-16 所示为矩形截面木拉杆的接头。已知轴向拉力 F = 50 kN，截面的宽度 b = 250 mm，木材顺纹的许用挤压应力 $[σ_j]$ = 10 MPa，顺纹的许用切应力 [τ] = 1 MPa。试求接头处所需的尺寸 l 和 a。',
+  given: 'F = 50 kN，b = 250 mm，$[σ_j]$ = 10 MPa，[τ] = 1 MPa', ask: '尺寸 l、a',
   kp: ['t42-3', 't42-5', 't42-6'],
-  sum: ['木拉杆接头尺寸', 'l = 200 mm，a = 2 mm'],
+  sum: ['木拉杆接头尺寸', 'l = 200 mm，a = 20 mm'],
   variants: [{
     phn: ['读题', '剪切', '挤压', '结论'], ph: [0, 1, 2, 3],
     kst: { 1: ['t42-3'], 2: ['t42-5'] },
@@ -17501,15 +17543,15 @@ reg({
       return s;
     },
     steps: [
-      ['读题', '两段木料在接头处互相钩住，F = 50 kN，b = 250 mm，顺纹 $[σ_j]$ = 100 MPa，[τ] = 1 MPa。'],
+      ['读题', '两段木料在接头处互相钩住，F = 50 kN，b = 250 mm，顺纹 $[σ_j]$ = 10 MPa，[τ] = 1 MPa。'],
       ['按剪切定 l', '每段木料的凸出部分可能沿长 l 的水平面被剪掉，A = lb，$F_Q=F$：$$#frac{F}{lb}≤[τ] ⇒ l≥#frac{F}{b[τ]}=#frac{50*10^3}{250*1}=200 #t{mm}$$'],
-      ['按挤压定 a', '两段木料在高 a 的竖直面上互相挤压，$A_j=ab$，$F_j=F$：$$#frac{F}{ab}≤[σ_j] ⇒ a≥#frac{F}{b[σ_j]}=#frac{50*10^3}{250*100}=2 #t{mm}$$'],
-      ['结论', 'l ≥ 200 mm，a ≥ 2 mm。']
+      ['按挤压定 a', '两段木料在高 a 的竖直面上互相挤压，$A_j=ab$，$F_j=F$：$$#frac{F}{ab}≤[σ_j] ⇒ a≥#frac{F}{b[σ_j]}=#frac{50*10^3}{250*10}=20 #t{mm}$$'],
+      ['结论', 'l ≥ 200 mm，a ≥ 20 mm。']
     ]
   }],
-  write: [['解：剪切面 A = lb，$F_Q=F$：'], '$#frac{F}{lb}≤[τ]，l≥#frac{50*10^3}{250*1}=200 #t{mm}$', ['挤压面 $A_j=ab$，$F_j=F$：'], '$#frac{F}{ab}≤[σ_j]，a≥#frac{50*10^3}{250*100}=2 #t{mm}$', ['答：l = 200 mm，a = 2 mm。']],
+  write: [['解：剪切面 A = lb，$F_Q=F$：'], '$#frac{F}{lb}≤[τ]，l≥#frac{50*10^3}{250*1}=200 #t{mm}$', ['挤压面 $A_j=ab$，$F_j=F$：'], '$#frac{F}{ab}≤[σ_j]，a≥#frac{50*10^3}{250*10}=20 #t{mm}$', ['答：l = 200 mm，a = 20 mm。']],
   rd: ['剪切面是水平面，长 l、宽 b。', '', '挤压面是竖直面，高 a、宽 b。'],
-  ans: 'l ≥ 200 mm，a ≥ 2 mm。',
+  ans: 'l ≥ 200 mm，a ≥ 20 mm。',
   pit: ['剪切面平行于拉力，挤压面垂直于拉力，不要把 l、a 对应反。']
 });
 
@@ -22902,54 +22944,169 @@ async function chatSend() {
   }
 }
 
+/* ================= 知识点与例题合并页：左边知识点，右边例题 ================= */
+// 一页 = 一道例题（或几道用同一组知识点的例题）+ 它用到的知识点；没有例题用到的知识点单独成页
+const UNITS = [], UNIT_OF = {}, KHOME = {};
+function buildUnits() {
+  TASKS.forEach(t => {
+    const ks = kpsIn(t.id).map(k => k.id), ix = id => ks.indexOf(id);
+    const us = [];
+    probsIn(t.id, 'e').forEach(p => {
+      const own = (p.kp || []).filter(id => KP[id] && KP[id].task === t.id).sort((a, b) => ix(a) - ix(b));
+      const ext = (p.kp || []).filter(id => KP[id] && KP[id].task !== t.id);
+      const sig = own.join() + '|' + ext.join(), last = pNum(p) === 0;
+      const u = !last && us.find(x => x.sig === sig && !x.last);
+      if (u) u.exs.push(p);
+      else us.push({ task: t.id, sig, last, own, kps: own.concat(ext), exs: [p], at: last ? 1e9 : own.length ? ix(own[own.length - 1]) : ks.length });
+    });
+    const used = new Set(us.flatMap(u => u.own));
+    ks.forEach((id, i) => { if (!used.has(id)) us.push({ task: t.id, own: [id], kps: [id], exs: [], at: i }); });
+    us.sort((a, b) => a.at - b.at || a.exs.length - b.exs.length || (a.exs[0] ? pNum(a.exs[0]) : 0) - (b.exs[0] ? pNum(b.exs[0]) : 0));
+    // 相邻的纯知识点页合成一页
+    const out = [];
+    us.forEach(u => { const pr = out[out.length - 1]; if (pr && !pr.exs.length && !u.exs.length) { pr.own.push(...u.own); pr.kps.push(...u.kps); } else out.push(u); });
+    out.forEach(u => {
+      u.key = u.exs.length ? u.exs[0].id : 'kp-' + u.kps[0];
+      u.exs.forEach(p => { UNIT_OF[p.id] = u; });
+      u.own.forEach(id => { if (!KHOME[id]) KHOME[id] = u; });
+      UNITS.push(u);
+    });
+  });
+}
+buildUnits();
+const unitsIn = t => UNITS.filter(u => u.task === t);
+const unitNo = u => !u.exs.length ? '知' : u.exs.length > 1 ? u.exs[0].nav + '–' + u.exs[u.exs.length - 1].nav.replace('例', '') : u.exs[0].nav;
+const unitName = u => u.exs.length ? TX(u.exs[0].short) + (u.exs.length > 1 ? ` 等 ${u.exs.length} 例` : '') : u.kps.map(id => TX(KP[id].title)).join('、');
+const unitKps = u => u.kps.map(id => TX(KP[id].title)).join('、');
+// 目录里用的一行：题号、例题、知识点
+const rowU = u => `<tr><td><a href="#${u.key}">${unitNo(u)}</a></td><td>${u.exs.length ? u.exs.map(p => TX(p.short)).join('；') : '—'}</td><td>${unitKps(u)}</td></tr>`;
+const tblU = us => `<table class="sum"><tr><th>例题</th><th>内容</th><th>知识点</th></tr>${us.map(rowU).join('')}</table>`;
+// 地址 → 目录里高亮的那一项
+function navKey(id) { const p = PROBS.find(x => x.id === id); if (p && UNIT_OF[id]) return UNIT_OF[id].key; const m = /^kp-(.+)$/.exec(id); if (m && KHOME[m[1]]) return KHOME[m[1]].key; return id; }
+
+let ECOL = false, KW = 40;
+try { ECOL = localStorage.getItem('em-ecol') === '1'; KW = +localStorage.getItem('em-kw') || 40; } catch (e) {}
+let UCUR = null;
+
+function unitHTML(u) {
+  const t = TASKS.find(x => x.id === u.task), i = UNITS.indexOf(u), prev = UNITS[i - 1], next = UNITS[i + 1];
+  const card = id => { const k = KP[id], o = TASKS.find(x => x.id === k.task); return `<div class="kpc" id="kc-${id}"><h3>${TX(k.title)}${k.task !== u.task ? `<small>${o.no} ${o.name}</small>` : ''}</h3>${kpBody(k, true)}</div>`; };
+  const solo = !u.exs.length;
+  const tabs = u.exs.length > 1 ? `<div class="etabs">${u.exs.map(p => `<a href="#${p.id}" data-e="${p.id}">${p.nav}</a>`).join('')}</div>` : '';
+  const pn = (q, sm, r) => `<a href="#${q.key}"${r ? ' style="text-align:right"' : ''}><small>${sm}</small>${unitNo(q)} ${unitName(q)}</a>`;
+  return `<article class="unit">
+    <div class="tag"><a href="#${t.id}">${MODS[t.mod]} · ${t.no} ${t.name}</a></div>
+    <div class="duo${solo ? ' solo' : ECOL ? ' col' : ''}" style="--kw:${KW}%">
+      <section class="kpane">
+        <div class="phd"><b>知识点</b>${solo ? '' : `<button class="btn" id="eCol">${ECOL ? '展开例题' : '收起例题'}</button>`}</div>
+        ${u.kps.map(card).join('')}
+      </section>
+      ${solo ? '' : `<div class="split" id="split"></div><section class="epane">${tabs}<div id="ex"></div></section>`}
+    </div>
+    <nav class="pn">${prev ? pn(prev, '上一页') : '<a href="#intro"><small>回到</small>首页</a>'}${next ? pn(next, '下一页', 1) : '<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>'}</nav>
+  </article>`;
+}
+
+// 显示合并页；p 为右边要放的例题，kid 为要定位的知识点。返回 true 表示已处理滚动
+function showUnit(u, p, kid) {
+  const same = UCUR === u && $('#main .unit');
+  if (!same) {
+    $('#main').innerHTML = unitHTML(u); UCUR = u;
+    u.kps.forEach(id => { const k = KP[id], el = $(`#kc-${CSS.escape(id)} .kw`); if (k.w && el) k.w(el); });
+    markSy($('#main .kpane'));
+    bindDuo();
+  }
+  if (same && !p && UNIT_P) { if (!ECOL) S.p = UNIT_P; }   // 同一页里跳到知识点：右边的例题保持原样
+  else if (!same || p !== UNIT_P || !$('#ex .prob')) { UNIT_P = p || u.exs[0] || null; showEx(); }
+  else if (!ECOL) S.p = UNIT_P;
+  if (kid) {
+    const c = $(`#kc-${CSS.escape(kid)}`);
+    if (c) {
+      document.querySelectorAll('.kpc.hit').forEach(x => x.classList.remove('hit'));
+      void c.offsetWidth; c.classList.add('hit');
+      const pane = $('.kpane');
+      if (c === pane.querySelector('.kpc')) { pane.scrollTop = 0; window.scrollTo(0, 0); }
+      else if (window.innerWidth > 960 && pane.scrollHeight > pane.clientHeight + 2) { window.scrollTo(0, 0); pane.scrollTop = c.offsetTop - pane.offsetTop - 6; }
+      else window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - (window.innerWidth <= 960 ? 56 : 12));
+      return true;
+    }
+  }
+  if (same && p) {
+    const e = $('.epane');
+    if (e && e.getBoundingClientRect().top < 0) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - (window.innerWidth <= 960 ? 50 : 10));
+    return true;
+  }
+  return false;
+}
+let UNIT_P = null;
+function showEx() {
+  const p = UNIT_P, host = $('#ex');
+  document.querySelectorAll('.etabs a').forEach(a => a.classList.toggle('on', p && a.dataset.e === p.id));
+  if (!p || !host || ECOL) { S.p = null; if (host) host.innerHTML = ''; return; }
+  S.p = p; S.vi = 0; S.cur = 0;
+  renderProb(p, host, true);
+  fitEx();
+}
+// 右栏窄时题图和步骤改成上下排
+function fitEx() { const e = $('.epane'); if (e) e.classList.toggle('narrow', e.clientWidth < 820); }
+let duoRO = null;
+function bindDuo() {
+  const duo = $('.duo'), sp = $('#split'), b = $('#eCol');
+  if (b) b.onclick = () => {
+    stop(); stopAnim(); stopTween();
+    ECOL = !ECOL; try { localStorage.setItem('em-ecol', ECOL ? '1' : '0'); } catch (e) {}
+    duo.classList.toggle('col', ECOL); b.textContent = ECOL ? '展开例题' : '收起例题';
+    showEx(); track(ECOL ? '收起例题' : '展开例题', UCUR && UCUR.key);
+  };
+  if (duoRO) duoRO.disconnect();
+  if (window.ResizeObserver && $('.epane')) { duoRO = new ResizeObserver(fitEx); duoRO.observe($('.epane')); }
+  if (!sp) return;
+  sp.onpointerdown = e => {
+    e.preventDefault(); sp.setPointerCapture(e.pointerId); sp.classList.add('drag'); document.body.classList.add('dragging');
+    const r = duo.getBoundingClientRect();
+    const mv = ev => { const lo = Math.max(20, 260 / r.width * 100), hi = Math.min(75, 100 - 360 / r.width * 100); KW = Math.round(Math.min(hi, Math.max(lo, (ev.clientX - r.left) / r.width * 100)) * 10) / 10; duo.style.setProperty('--kw', KW + '%'); };
+    const up = () => { sp.removeEventListener('pointermove', mv); sp.classList.remove('drag'); document.body.classList.remove('dragging'); try { localStorage.setItem('em-kw', KW); } catch (e) {} };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up, { once: true }); sp.addEventListener('pointercancel', up, { once: true });
+  };
+  sp.ondblclick = () => { KW = 40; duo.style.setProperty('--kw', '40%'); try { localStorage.setItem('em-kw', 40); } catch (e) {} };
+}
+
 /* ================= 页面：首页、任务页、知识点页、目录、答案汇总 ================= */
 // 旧链接（按章）跳到对应任务
 const ALIAS = { ch1: 't12', ch2: 't13', ch3: 't14', ch4: 't21' };
-const zoneCount = z => z === 'k' ? KPS.length : PROBS.filter(p => zoneOf(p) === z).length;
 const rowP = p => `<tr><td><a href="#${p.id}">${p.no || p.nav}</a></td><td>${TX(p.short)}</td><td>${T(p.sum[0])}</td></tr>`;
-const kcard = k => { const u = kpUse(k.id), e = u.filter(isEx).length, h = u.length - e; return `<a class="kcard" href="#kp-${k.id}"><b>${TX(k.title)}</b><span>${T(k.sum)}</span>${u.length ? `<em>${[e ? '例题 ' + e : '', h ? '作业 ' + h : ''].filter(Boolean).join(' · ')}</em>` : ''}</a>`; };
 
 function introHTML() {
-  const first = z => z === 'k' ? `kp-${KPS[0].id}` : zoneSeq(PROBS.find(p => zoneOf(p) === z))[0].id;
-  const ent = (z, sub) => `<a class="ent" href="#list-${z}"><b>${ZONES[z]}</b><span>${zoneCount(z)} ${z === 'k' ? '个' : '道'}</span><small>${sub}</small></a>`;
+  const nE = PROBS.filter(isEx).length, nH = PROBS.length - nE;
+  const ent = (z, n, sub) => `<a class="ent" href="#list-${z}"><b>${ZONES[z]}</b><span>${n}</span><small>${sub}</small></a>`;
   const rows = TASKS.map(t => { const e = probsIn(t.id, 'e'), h = probsIn(t.id, 'h'), k = kpsIn(t.id); return `<tr><td><a href="#${t.id}">${t.no}</a></td><td>${t.name}<br><small style="color:var(--muted)">${MODS[t.mod]} · ${t.page}</small></td><td>${k.length || '—'}</td><td>${e.length || '—'}</td><td>${h.length || '—'}</td></tr>`; }).join('');
   return `<article>
     <div class="tag">首页</div>
     <div class="ph"><h2>工程力学：知识点、例题、作业</h2></div>
-    <div class="ents">${ent('k', '每条带图，能拖能动')}${ent('e', '教材例题和任务实施')}${ent('h', '思考与练习')}</div>
+    <div class="ents">${ent('k', `${KPS.length} 个知识点 · ${nE} 道例题`, `分 ${UNITS.length} 页`)}${ent('h', nH + ' 道', '思考与练习')}</div>
     <p class="lead">按教材《工程力学（理论力学与材料力学）》的任务编排。图里<b style="color:var(--known)">红色</b>是已知的力，<b style="color:var(--unk)">蓝色</b>是要求的力，<b style="color:var(--res)">绿色</b>是算出来的结果。</p>
     <section class="blk"><h3>任务目录</h3>
       <table class="sum"><tr><th>任务</th><th>内容</th><th>知识点</th><th>例题</th><th>作业</th></tr>${rows}</table>
     </section>
-    <nav class="pn"><span></span><a href="#${first('k')}" style="text-align:right"><small>开始</small>第一个知识点</a></nav>
+    <nav class="pn"><span></span><a href="#${UNITS[0].key}" style="text-align:right"><small>开始</small>${unitName(UNITS[0])}</a></nav>
   </article>`;
 }
 function taskHTML(t) {
   const T0 = TASKS.find(x => x.id === t), i = taskIdx(t), prev = TASKS[i - 1], next = TASKS[i + 1];
-  const ks = kpsIn(t), es = probsIn(t, 'e'), hs = probsIn(t, 'h');
+  const us = unitsIn(t), hs = probsIn(t, 'h');
   const tbl = arr => `<table class="sum"><tr><th>题号</th><th>内容</th><th>要求</th></tr>${arr.map(rowP).join('')}</table>`;
   return `<article>
     <div class="tag">${MODS[T0.mod]} · ${T0.no} · 教材 ${T0.page}</div>
     <div class="ph"><h2>${T0.name}</h2></div>
     ${T0.desc ? `<p class="lead">${T(T0.desc)}</p>` : ''}
-    ${ks.length ? `<section class="blk"><h3>知识点</h3><div class="kcards">${ks.map(kcard).join('')}</div></section>` : ''}
-    ${es.length ? `<section class="blk"><h3>例题</h3>${tbl(es)}</section>` : ''}
+    ${us.length ? `<section class="blk"><h3>知识点与例题</h3>${tblU(us)}</section>` : ''}
     ${hs.length ? `<section class="blk"><h3>作业（思考与练习）</h3>${tbl(hs)}</section>` : ''}
     <nav class="pn">${prev ? `<a href="#${prev.id}"><small>上一个任务</small>${prev.no} ${prev.name}</a>` : '<a href="#intro"><small>回到</small>首页</a>'}${next ? `<a href="#${next.id}" style="text-align:right"><small>下一个任务</small>${MODS[next.mod].slice(0, 3)} ${next.no} ${next.name}</a>` : '<span></span>'}</nav>
   </article>`;
 }
-function kpHTML(id) {
-  const k = KP[id], i = KPS.indexOf(k), prev = KPS[i - 1], next = KPS[i + 1], t = TASKS.find(x => x.id === k.task);
-  return `<article class="kpage">
-    <div class="tag"><a href="#${t.id}">${MODS[t.mod]} · ${t.no} ${t.name}</a> · 知识点</div>
-    <div class="ph"><h2>${TX(k.title)}</h2></div>
-    ${kpBody(k, true)}
-    <nav class="pn">${prev ? `<a href="#kp-${prev.id}"><small>上一个知识点</small>${TX(prev.title)}</a>` : '<a href="#intro"><small>回到</small>首页</a>'}${next ? `<a href="#kp-${next.id}" style="text-align:right"><small>下一个知识点</small>${TX(next.title)}</a>` : '<span></span>'}</nav>
-  </article>`;
-}
 function listHTML(z) {
   const blocks = TASKS.map(t => {
-    if (z === 'k') { const ks = kpsIn(t.id); return ks.length ? `<section class="blk"><h3><a href="#${t.id}">${MODS[t.mod].slice(0, 3)} ${t.no} ${t.name}</a></h3><div class="kcards">${ks.map(kcard).join('')}</div></section>` : ''; }
+    if (z === 'k') { const us = unitsIn(t.id); return us.length ? `<section class="blk"><h3><a href="#${t.id}">${MODS[t.mod].slice(0, 3)} ${t.no} ${t.name}</a></h3>${tblU(us)}</section>` : ''; }
     const ps = probsIn(t.id, z);
     return ps.length ? `<section class="blk"><h3><a href="#${t.id}">${MODS[t.mod].slice(0, 3)} ${t.no} ${t.name}</a></h3><table class="sum"><tr><th>题号</th><th>内容</th><th>要求</th></tr>${ps.map(rowP).join('')}</table></section>` : '';
   }).join('');
@@ -22972,7 +23129,7 @@ function sumHTML() {
 
 /* ---------- 左侧目录：知识点 / 例题 / 作业 三个区 ---------- */
 let ZONE = 'h';
-try { ZONE = localStorage.getItem('em-zone') || 'h'; } catch (e) {}
+try { ZONE = localStorage.getItem('em-zone') === 'h' ? 'h' : 'k'; } catch (e) {}
 let NAVC = new Set();
 try { NAVC = new Set(JSON.parse(localStorage.getItem('em-navc') || '[]')); } catch (e) {}
 function buildNav() {
@@ -22981,7 +23138,7 @@ function buildNav() {
   h += item('intro', '◇', '首页');
   let mod = 0;
   TASKS.forEach(t => {
-    const its = ZONE === 'k' ? kpsIn(t.id).map((k, i) => item('kp-' + k.id, i + 1, TX(k.title))) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, TX(p.short)));
+    const its = ZONE === 'k' ? unitsIn(t.id).map(u => item(u.key, unitNo(u), unitName(u))) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, TX(p.short)));
     if (!its.length) return;
     if (t.mod !== mod) { if (mod) h += '</div>'; mod = t.mod; h += `<div class="nmod${NAVC.has('m' + mod) ? ' shut' : ''}" data-c="m${mod}"><h3 class="nh">${MODS[mod]}</h3>`; }
     h += `<div class="ntask${NAVC.has(t.id) ? ' shut' : ''}" data-c="${t.id}"><h4 class="nh">${t.no} ${t.name}<i>${its.length}</i></h4><div class="nits">${item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ')}${its.join('')}</div></div>`;
@@ -22999,7 +23156,7 @@ function buildNav() {
 }
 function setZone(z) { if (z === ZONE) return; ZONE = z; try { localStorage.setItem('em-zone', z); } catch (e) {} buildNav(); }
 function markNav() {
-  const id = (location.hash || '#intro').slice(1);
+  const id = navKey((location.hash || '#intro').slice(1));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
   const on = document.querySelector('#nav a.on');
   if (on) { let e = on.parentNode; while (e && e.id !== 'nav') { if (e.classList.contains('shut')) e.classList.remove('shut'); e = e.parentNode; } }
@@ -23011,19 +23168,23 @@ function route(h) {
   let id = (typeof h === 'string' ? h : location.hash || '#intro').replace(/^#/, '');
   if (ALIAS[id]) { location.replace('#' + ALIAS[id]); return; }
   const p = PROBS.find(x => x.id === id), km = /^kp-(.+)$/.exec(id), lm = /^list-([keh])$/.exec(id);
-  const z = p ? zoneOf(p) : km ? 'k' : lm ? lm[1] : null;
+  if (lm && lm[1] === 'e') { location.replace('#list-k'); return; }
+  const z = p ? (isEx(p) ? 'k' : 'h') : km ? 'k' : lm ? lm[1] : null;
   if (z && z !== ZONE) setZone(z);
   markNav();
   S.p = null;
+  if (!(p && isEx(p)) && !km) UCUR = null;
   trackPage();
+  let held = false;
   const site = '工程力学讲解';
-  if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.no || p.nav} ${plain(p.short)} · ${site}`; }
-  else if (km && KP[km[1]]) { const k = KP[km[1]]; $('#main').innerHTML = kpHTML(k.id); if (k.w) k.w($('#main .kw')); markSy($('#main')); track('打开知识点', k.id); document.title = `${plain(k.title)} · ${site}`; }
+  if (p && isEx(p)) { held = showUnit(UNIT_OF[p.id], p); track('打开题目', p.id); document.title = `${p.no || p.nav} ${plain(p.short)} · ${site}`; }
+  else if (km && KP[km[1]]) { const k = KP[km[1]]; held = showUnit(KHOME[k.id], null, k.id); track('打开知识点', k.id); document.title = `${plain(k.title)} · ${site}`; }
+  else if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.no || p.nav} ${plain(p.short)} · ${site}`; }
   else if (lm) { $('#main').innerHTML = listHTML(lm[1]); document.title = `${ZONES[lm[1]]} · ${site}`; }
   else if (id === 'sum') { $('#main').innerHTML = sumHTML(); document.title = `答案汇总 · ${site}`; }
   else if (TASKS.some(t => t.id === id)) { const t = TASKS.find(x => x.id === id); $('#main').innerHTML = taskHTML(id); document.title = `${t.no} ${t.name} · ${site}`; }
   else { $('#main').innerHTML = T(introHTML()); document.title = site; }
-  window.scrollTo(0, 0);
+  if (!held) window.scrollTo(0, 0);
   if ($('#aibox') && !chat.msgs.length) setCtx(pageCtx());
 }
 function initTheme() {

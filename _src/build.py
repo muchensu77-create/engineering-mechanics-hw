@@ -7,7 +7,7 @@ out = src.parent / "工程力学作业讲解.html"
 TASKS = ["m1t4", "m1t5", "m1t6", "m2t1", "m2t2", "m2t3", "m2t4", "m3t1", "m3t2", "m3t3", "m3t4", "m3t5", "m3t6",
          "m4t1", "m4t2", "m4t3", "m4t4", "m4t5", "m4t6", "m4t7", "m4t8"]
 BASE = ["config.js", "core.js", "track.js", "extra.js", "tasks.js", "kp11.js", "kp12.js", "kpw.js", "p27.js", "p36.js", "t12.js", "t11.js", "t11b.js", "t13.js"]
-TAIL = ["bal.js", "guide.js", "pages.js"]
+TAIL = ["bal.js", "guide.js", "unit.js", "pages.js"]
 
 
 def files(only=None):

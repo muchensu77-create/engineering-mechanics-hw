@@ -38,7 +38,7 @@ const taskDesc = (id, d) => { TASKS.find(t => t.id === id).desc = d; };
 const BALX = {};
 const kN = v => v + ' kN';
 const isEx = p => p.id.startsWith('e');
-const ZONES = { k: '知识点', e: '例题', h: '作业' };
+const ZONES = { k: "知识点与例题", h: "作业" };
 
 /* 知识点：{ id, task, title, sum, body, w(el) 可选的交互图 } */
 const KPS = [];
