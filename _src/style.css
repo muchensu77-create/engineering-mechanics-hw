@@ -519,7 +519,7 @@ table.sum a:hover{color:var(--known)}
 main:has(.unit){max-width:none}
 .duo{display:grid;grid-template-columns:minmax(0,var(--kw,40%)) 15px minmax(0,1fr);align-items:start;margin-top:6px}
 .duo.col,.duo.solo{grid-template-columns:minmax(0,860px)}
-.duo.col .split,.duo.col .epane{display:none}
+.duo.col .split,.duo.col .epane,.duo.solo .split,.duo.solo .epane,.duo.solo #eCol{display:none}
 .kpane{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:10px;scrollbar-width:thin;overscroll-behavior:contain}
 .duo.col .kpane,.duo.solo .kpane{position:static;max-height:none;overflow:visible;padding-right:0}
 .phd{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:3;background:var(--bg);padding:2px 0 8px;border-bottom:2px solid var(--ink);font:700 15px var(--serif)}
@@ -540,9 +540,10 @@ body.dragging iframe,body.dragging svg{pointer-events:none}
 .epane{min-width:0;padding-left:6px}
 .epane .prob>.ph{padding-top:0}
 .etabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:0 0 12px}
-.etabs a{padding:6px 14px 5px;font:600 13.5px var(--math);color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
-.etabs a:hover{color:var(--ink)}
-.etabs a.on{color:var(--ink);border-bottom-color:var(--known)}
+.etabs:empty{display:none}
+.etabs button{background:none;border:none;border-radius:0;cursor:pointer;padding:6px 14px 5px;font:600 13.5px var(--math);color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.etabs button:hover{color:var(--ink)}
+.etabs button.on{color:var(--ink);border-bottom-color:var(--known)}
 .epane.narrow .stage{grid-template-columns:minmax(0,1fr);gap:14px}
 .epane.narrow .fig{z-index:4;box-shadow:0 1px 0 var(--rule)}
 .epane.narrow .fig svg.dg{max-height:46vh;margin:0 auto}

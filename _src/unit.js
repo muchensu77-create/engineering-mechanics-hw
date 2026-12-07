@@ -46,16 +46,15 @@ function unitHTML(u) {
   const t = TASKS.find(x => x.id === u.task), i = UNITS.indexOf(u), prev = UNITS[i - 1], next = UNITS[i + 1];
   const card = id => { const k = KP[id], o = TASKS.find(x => x.id === k.task); return `<div class="kpc" id="kc-${id}"><h3>${TX(k.title)}${k.task !== u.task ? `<small>${o.no} ${o.name}</small>` : ''}</h3>${kpBody(k, true)}</div>`; };
   const solo = !u.exs.length;
-  const tabs = u.exs.length > 1 ? `<div class="etabs">${u.exs.map(p => `<a href="#${p.id}" data-e="${p.id}">${p.nav}</a>`).join('')}</div>` : '';
   const pn = (q, sm, r) => `<a href="#${q.key}"${r ? ' style="text-align:right"' : ''}><small>${sm}</small>${unitNo(q)} ${unitName(q)}</a>`;
   return `<article class="unit">
     <div class="tag"><a href="#${t.id}">${MODS[t.mod]} · ${t.no} ${t.name}</a></div>
-    <div class="duo${solo ? ' solo' : ECOL ? ' col' : ''}" style="--kw:${KW}%">
+    <div class="duo${solo ? ' solo' : ''}${ECOL ? ' col' : ''}" style="--kw:${KW}%">
       <section class="kpane">
-        <div class="phd"><b>知识点</b>${solo ? '' : `<button class="btn" id="eCol">${ECOL ? '展开例题' : '收起例题'}</button>`}</div>
+        <div class="phd"><b>知识点</b><button class="btn" id="eCol">${ECOL ? '展开题目' : '收起题目'}</button></div>
         ${u.kps.map(card).join('')}
       </section>
-      ${solo ? '' : `<div class="split" id="split"></div><section class="epane">${tabs}<div id="ex"></div></section>`}
+      <div class="split" id="split"></div><section class="epane"><div class="etabs" id="etabs"></div><div id="ex"></div></section>
     </div>
     <nav class="pn">${prev ? pn(prev, '上一页') : '<a href="#intro"><small>回到</small>首页</a>'}${next ? pn(next, '下一页', 1) : '<a href="#sum" style="text-align:right"><small>最后</small>答案汇总</a>'}</nav>
   </article>`;
@@ -65,7 +64,7 @@ function unitHTML(u) {
 function showUnit(u, p, kid) {
   const same = UCUR === u && $('#main .unit');
   if (!same) {
-    $('#main').innerHTML = unitHTML(u); UCUR = u;
+    $('#main').innerHTML = unitHTML(u); UCUR = u; UNIT_X = null;
     u.kps.forEach(id => { const k = KP[id], el = $(`#kc-${CSS.escape(id)} .kw`); if (k.w && el) k.w(el); });
     markSy($('#main .kpane'));
     bindDuo();
@@ -92,10 +91,36 @@ function showUnit(u, p, kid) {
   }
   return false;
 }
-let UNIT_P = null;
+let UNIT_P = null, UNIT_X = null;   // UNIT_X：从知识点里点开的、不属于本页的题
+const tabName = p => !isEx(p) ? '作业 ' + p.nav : UCUR && UCUR.exs.includes(p) ? p.nav : p.no || p.nav;
+function renderTabs() {
+  const el = $('#etabs'); if (!el || !UCUR) return;
+  const list = UCUR.exs.concat(UNIT_X ? [UNIT_X] : []);
+  el.innerHTML = list.length > 1 ? list.map(p => `<button data-e="${p.id}" class="${p === UNIT_P ? 'on' : ''}">${tabName(p)}</button>`).join('') : '';
+}
+// 在右栏放一道题（本页例题、别的例题或作业），不离开当前页
+function pickEx(p) {
+  const u = UCUR, duo = $('.duo'); if (!u || !p || !duo) return;
+  stop(); stopAnim(); stopTween(); hidePop();
+  if (!u.exs.includes(p)) UNIT_X = p;
+  UNIT_P = p;
+  duo.classList.remove('solo');
+  if (ECOL) { ECOL = false; duo.classList.remove('col'); $('#eCol').textContent = '收起题目'; try { localStorage.setItem('em-ecol', '0'); } catch (e) {} }
+  showEx();
+  if (u.exs.includes(p)) history.replaceState(null, '', '#' + p.id);
+  markNav(); track('打开题目', p.id);
+  const e = $('.epane'), mob = window.innerWidth <= 960, top = e.getBoundingClientRect().top;
+  if (mob || top < 0) window.scrollTo({ top: top + window.scrollY - (mob ? 50 : 10), behavior: 'smooth' });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('.kpane a.ulink, #etabs button'); if (!a || !UCUR || !$('#main .unit')) return;
+  const id = a.dataset.e || (a.getAttribute('href') || '').slice(1), p = PROBS.find(x => x.id === id);
+  if (!p) return;
+  e.preventDefault(); pickEx(p);
+});
 function showEx() {
   const p = UNIT_P, host = $('#ex');
-  document.querySelectorAll('.etabs a').forEach(a => a.classList.toggle('on', p && a.dataset.e === p.id));
+  renderTabs();
   if (!p || !host || ECOL) { S.p = null; if (host) host.innerHTML = ''; return; }
   S.p = p; S.vi = 0; S.cur = 0;
   renderProb(p, host, true);
@@ -109,8 +134,8 @@ function bindDuo() {
   if (b) b.onclick = () => {
     stop(); stopAnim(); stopTween();
     ECOL = !ECOL; try { localStorage.setItem('em-ecol', ECOL ? '1' : '0'); } catch (e) {}
-    duo.classList.toggle('col', ECOL); b.textContent = ECOL ? '展开例题' : '收起例题';
-    showEx(); track(ECOL ? '收起例题' : '展开例题', UCUR && UCUR.key);
+    duo.classList.toggle('col', ECOL); b.textContent = ECOL ? '展开题目' : '收起题目';
+    showEx(); track(ECOL ? '收起题目' : '展开题目', UCUR && UCUR.key);
   };
   if (duoRO) duoRO.disconnect();
   if (window.ResizeObserver && $('.epane')) { duoRO = new ResizeObserver(fitEx); duoRO.observe($('.epane')); }
