@@ -69,10 +69,18 @@ function krefs(v, i) {
 }
 
 /* ---------- 知识点抽屉 ---------- */
+// 知识点下的例题、作业列表：展开与否记在本机
+let KUO = {};
+try { KUO = JSON.parse(localStorage.getItem('em-kuo') || '{}'); } catch (e) {}
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches || !d.matches('details.ku')) return;
+  KUO[d.dataset.ku] = d.open; try { localStorage.setItem('em-kuo', JSON.stringify(KUO)); } catch (x) {}
+}, true);
 function kpBody(k, full) {
   const use = kpUse(k.id), ex = use.filter(isEx), hw = use.filter(p => !isEx(p));
   const li = arr => arr.map(p => `<a href="#${p.id}" class="ulink"><span>${p.no || p.nav}</span>${TX(p.short)}</a>`).join('');
-  const uses = use.length ? `<div class="kuse">${ex.length ? `<div><b>例题</b>${li(ex)}</div>` : ''}${hw.length ? `<div><b>作业</b>${li(hw)}</div>` : ''}</div>` : '';
+  const blk = (z, t, arr) => arr.length ? `<details class="ku" data-ku="${z}"${KUO[z] ? ' open' : ''}><summary>${t}<i>${arr.length}</i></summary><div>${li(arr)}</div></details>` : '';
+  const uses = use.length ? `<div class="kuse">${blk('e', '例题', ex)}${blk('h', '作业', hw)}</div>` : '';
   return `<p class="ksum">${T(k.sum)}</p>${k.how ? `<p class="khow">${T(k.how)}</p>` : ''}${uses}${k.body ? `<div class="kbody">${T(k.body)}</div>` : ''}${k.w ? '<div class="kw"></div>' : ''}
     ${full ? '' : `<a class="kfull" href="#kp-${k.id}">打开知识点页</a>`}`;
 }

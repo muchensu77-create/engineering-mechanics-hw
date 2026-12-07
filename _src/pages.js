@@ -57,8 +57,11 @@ function sumHTML() {
 /* ---------- 左侧目录：知识点 / 例题 / 作业 三个区 ---------- */
 let ZONE = 'h';
 try { ZONE = localStorage.getItem('em-zone') === 'h' ? 'h' : 'k'; } catch (e) {}
-let NAVC = new Set();
-try { NAVC = new Set(JSON.parse(localStorage.getItem('em-navc') || '[]')); } catch (e) {}
+// 目录展开状态：模块默认展开，任务默认收起，当前所在任务自动展开；手动开合记在本机
+let NAVS = {}, NAVT = null;
+try { NAVS = JSON.parse(localStorage.getItem('em-nav2') || '{}'); } catch (e) {}
+const navOpen = c => c in NAVS ? NAVS[c] : c[0] === 'm' || c === NAVT;
+const saveNav = () => { try { localStorage.setItem('em-nav2', JSON.stringify(NAVS)); } catch (e) {} };
 function buildNav() {
   const item = (href, no, t, id) => `<a href="#${href}" data-id="${id || href}"><span class="no">${no}</span><span class="t">${t}</span></a>`;
   let h = `<div class="zsw">${Object.keys(ZONES).map(z => `<button data-z="${z}" class="${z === ZONE ? 'on' : ''}">${ZONES[z]}</button>`).join('')}</div>`;
@@ -67,8 +70,8 @@ function buildNav() {
   TASKS.forEach(t => {
     const its = ZONE === 'k' ? unitsIn(t.id).map(u => item(u.key, unitNo(u), unitName(u))) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, TX(p.short)));
     if (!its.length) return;
-    if (t.mod !== mod) { if (mod) h += '</div>'; mod = t.mod; h += `<div class="nmod${NAVC.has('m' + mod) ? ' shut' : ''}" data-c="m${mod}"><h3 class="nh">${MODS[mod]}</h3>`; }
-    h += `<div class="ntask${NAVC.has(t.id) ? ' shut' : ''}" data-c="${t.id}"><h4 class="nh">${t.no} ${t.name}<i>${its.length}</i></h4><div class="nits">${item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ')}${its.join('')}</div></div>`;
+    if (t.mod !== mod) { if (mod) h += '</div>'; mod = t.mod; h += `<div class="nmod${navOpen('m' + mod) ? '' : ' shut'}" data-c="m${mod}"><h3 class="nh">${MODS[mod]}</h3>`; }
+    h += `<div class="ntask${navOpen(t.id) ? '' : ' shut'}" data-c="${t.id}"><h4 class="nh">${t.no} ${t.name}<i>${its.length}</i></h4><div class="nits">${item(t.id, '▸', '本任务总览').replace('<a ', '<a class="chl" ')}${its.join('')}</div></div>`;
   });
   if (mod) h += '</div>';
   h += `<h4>最后</h4>` + item('sum', '✓', '答案汇总');
@@ -76,8 +79,7 @@ function buildNav() {
   $('#nav .zsw').onclick = e => { const b = e.target.closest('button'); if (!b) return; setZone(b.dataset.z); };
   $('#nav').querySelectorAll('.nh').forEach(n => n.onclick = () => {
     const box = n.parentNode, c = box.dataset.c, shut = box.classList.toggle('shut');
-    if (shut) NAVC.add(c); else NAVC.delete(c);
-    try { localStorage.setItem('em-navc', JSON.stringify([...NAVC])); } catch (e) {}
+    NAVS[c] = !shut; saveNav();
   });
   markNav();
 }
@@ -85,8 +87,12 @@ function setZone(z) { if (z === ZONE) return; ZONE = z; try { localStorage.setIt
 function markNav() {
   const id = navKey((location.hash || '#intro').slice(1));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === id));
-  const on = document.querySelector('#nav a.on');
-  if (on) { let e = on.parentNode; while (e && e.id !== 'nav') { if (e.classList.contains('shut')) e.classList.remove('shut'); e = e.parentNode; } }
+  const on = document.querySelector('#nav a.on'), tb = on && on.closest('.ntask');
+  // 换到另一个任务时才自动展开它；同一任务里翻页保持手动开合
+  if (tb && tb.dataset.c !== NAVT) {
+    NAVT = tb.dataset.c; delete NAVS[NAVT]; saveNav();
+    let e = tb; while (e && e.id !== 'nav') { e.classList.remove('shut'); e = e.parentNode; }
+  }
   if (on && window.innerWidth <= 960) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function route(h) {
@@ -114,6 +120,12 @@ function route(h) {
   if (!held) window.scrollTo(0, 0);
   if ($('#aibox') && !chat.msgs.length) setCtx(pageCtx());
 }
+function initNavBtn() {
+  const b = $('#navBtn'), set = v => { document.body.classList.toggle('nonav', !v); b.classList.toggle('on', v); };
+  let v = true; try { v = localStorage.getItem('em-nav') !== '0'; } catch (e) {}
+  set(v);
+  b.onclick = () => { v = !v; set(v); try { localStorage.setItem('em-nav', v ? '1' : '0'); } catch (e) {} };
+}
 function initTheme() {
   const b = $('#theme'), modes = ['auto', 'dark', 'light'], names = { auto: '跟随系统', dark: '深色', light: '浅色' };
   let m = 'auto';
@@ -123,6 +135,7 @@ function initTheme() {
   apply();
 }
 buildNav();
+initNavBtn();
 initTheme();
 try { setRd(localStorage.getItem('em-rd') === '1'); } catch (e) {}
 $('#rdBtn').onclick = () => setRd(!RD.on);

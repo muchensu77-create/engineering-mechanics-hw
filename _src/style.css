@@ -555,3 +555,24 @@ body.dragging iframe,body.dragging svg{pointer-events:none}
   .epane{padding-left:0;margin-top:26px;border-top:2px solid var(--ink);padding-top:12px}
   .epane.narrow .fig svg.dg{max-height:44vh}
 }
+
+/* 知识点下可收起的例题、作业列表 */
+.kuse{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start}
+.ku summary{list-style:none;cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--sans);color:var(--ink2);border:1px solid var(--rule);padding:3px 10px 3px 8px;background:var(--card)}
+.ku summary::-webkit-details-marker{display:none}
+.ku summary::before{content:"";border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;transform:rotate(-90deg);transition:transform .2s}
+.ku[open] summary::before{transform:none}
+.ku summary i{font:600 12px var(--math);color:var(--muted);font-style:normal}
+.ku summary:hover{border-color:var(--ink2)}
+.ku[open]{flex-basis:100%}
+.ku[open] summary{border-color:var(--ink2)}
+.ku>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* 整个目录可隐藏 */
+body.nonav .shell{grid-template-columns:minmax(0,1fr)}
+body.nonav .side{display:none}
+@media (max-width: 960px){
+  #navBtn{display:none}
+  .top h1{white-space:nowrap}
+  body.nonav .side{display:flex}
+}
