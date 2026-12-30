@@ -10,7 +10,7 @@ function introHTML() {
   return `<article>
     <div class="tag">首页</div>
     <div class="ph"><h2>工程力学：知识点、例题、作业</h2></div>
-    <div class="ents">${ent('k', `${KPS.length} 个知识点 · ${nE} 道例题`, `分 ${UNITS.length} 页`)}${ent('h', nH + ' 道', '思考与练习')}</div>
+    <div class="ents"><a class="ent" href="#exam"><b>复习提纲</b><span>${EXAM.length} 条概念 · ${FOCUS.length} 类计算题</span><small>老师划的重点</small></a>${ent('k', `${KPS.length} 个知识点 · ${nE} 道例题`, `分 ${UNITS.length} 页`)}${ent('h', nH + ' 道', '思考与练习')}</div>
     <p class="lead">按教材《工程力学（理论力学与材料力学）》的任务编排。图里<b style="color:var(--known)">红色</b>是已知的力，<b style="color:var(--unk)">蓝色</b>是要求的力，<b style="color:var(--res)">绿色</b>是算出来的结果。</p>
     <section class="blk"><h3>任务目录</h3>
       <table class="sum"><tr><th>任务</th><th>内容</th><th>知识点</th><th>例题</th><th>作业</th></tr>${rows}</table>
@@ -65,7 +65,7 @@ const saveNav = () => { try { localStorage.setItem('em-nav2', JSON.stringify(NAV
 function buildNav() {
   const item = (href, no, t, id) => `<a href="#${href}" data-id="${id || href}"><span class="no">${no}</span><span class="t">${t}</span></a>`;
   let h = `<div class="zsw">${Object.keys(ZONES).map(z => `<button data-z="${z}" class="${z === ZONE ? 'on' : ''}">${ZONES[z]}</button>`).join('')}</div>`;
-  h += item('intro', '◇', '首页');
+  h += item('intro', '◇', '首页') + item('exam', '★', '复习提纲');
   let mod = 0;
   TASKS.forEach(t => {
     const its = ZONE === 'k' ? unitsIn(t.id).map(u => item(u.key, unitNo(u), unitName(u))) : probsIn(t.id, ZONE).map(p => item(p.id, p.nav, TX(p.short)));
@@ -114,11 +114,11 @@ function route(h) {
   else if (km && KP[km[1]]) { const k = KP[km[1]]; held = showUnit(KHOME[k.id], null, k.id); track('打开知识点', k.id); document.title = `${plain(k.title)} · ${site}`; }
   else if (p) { S.p = p; S.vi = 0; S.cur = 0; track('打开题目', p.id); renderProb(p); document.title = `${p.no || p.nav} ${plain(p.short)} · ${site}`; }
   else if (lm) { $('#main').innerHTML = listHTML(lm[1]); document.title = `${ZONES[lm[1]]} · ${site}`; }
+  else if (id === 'exam') { $('#main').innerHTML = examHTML(); bindExam(); document.title = `复习提纲 · ${site}`; }
   else if (id === 'sum') { $('#main').innerHTML = sumHTML(); document.title = `答案汇总 · ${site}`; }
   else if (TASKS.some(t => t.id === id)) { const t = TASKS.find(x => x.id === id); $('#main').innerHTML = taskHTML(id); document.title = `${t.no} ${t.name} · ${site}`; }
   else { $('#main').innerHTML = T(introHTML()); document.title = site; }
   if (!held) window.scrollTo(0, 0);
-  if ($('#aibox') && !chat.msgs.length) setCtx(pageCtx());
 }
 function initNavBtn() {
   const b = $('#navBtn'), set = v => { document.body.classList.toggle('nonav', !v); b.classList.toggle('on', v); };
@@ -130,7 +130,7 @@ function initTheme() {
   const b = $('#theme'), modes = ['auto', 'dark', 'light'], names = { auto: '跟随系统', dark: '深色', light: '浅色' };
   let m = 'auto';
   try { m = localStorage.getItem('em-theme') || 'auto'; } catch (e) {}
-  const apply = () => { if (m === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', m); b.textContent = '主题：' + names[m]; };
+  const apply = () => { if (m === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', m); b.innerHTML = '主题<span>：' + names[m] + '</span>'; };
   b.onclick = () => { m = modes[(modes.indexOf(m) + 1) % 3]; try { localStorage.setItem('em-theme', m); } catch (e) {} apply(); };
   apply();
 }
@@ -139,6 +139,6 @@ initNavBtn();
 initTheme();
 try { setRd(localStorage.getItem('em-rd') === '1'); } catch (e) {}
 $('#rdBtn').onclick = () => setRd(!RD.on);
-$('#aifab').onclick = () => { const b = $('#aibox'); if (b && !b.hidden) b.hidden = true; else chatOpen(); };
+$('#aifab').onclick = () => { const b = $('#aibox'); if (b && !b.hidden) chatClose(); else chatOpen(); };
 window.addEventListener('hashchange', route);
 route();

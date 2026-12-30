@@ -94,7 +94,9 @@ for (const k of myK) {
 for (const z of ['k', 'h']) { try { goto('list-' + z); } catch (e) { F('list-' + z, e.message); } }
 for (const u of UNITS.filter(u => tasks.includes(u.task))) { try { goto(u.key); if (!document.querySelector('#main .unit')) F(u.key, '合并页没有打开'); if (u.exs.length && !document.querySelector('#ex .prob')) F(u.key, '右栏没有例题'); u.kps.forEach(id => { if (!document.getElementById('kc-' + id)) F(u.key, '缺知识点 ' + id); }); } catch (e) { F(u.key, '合并页出错 ' + e.message); } }
 for (const t of tasks) { try { goto(t); } catch (e) { F(t, '任务页出错 ' + e.message); } }
-try { goto('sum'); goto('intro'); } catch (e) { F('sum/intro', e.message); }
+EXAM.forEach(e => { if (tasks.includes(e[1].split('-')[0]) && !KP[e[1]]) F('exam', '提纲条目指向的知识点不存在 ' + e[1]); }); FOCUS.forEach(x => { if (tasks.includes(x[0]) && !PROBS.some(x[2])) F('exam', x[0] + ' 没有重点题'); });
+[...KP_OFF].forEach(id => { if (KP[id]) F(id, '应当删掉'); });
+try { goto('exam'); goto('sum'); goto('intro'); } catch (e) { F('sum/intro', e.message); }
 const o = document.createElement('pre'); o.id = 'qaout'; o.textContent = JSON.stringify(R); document.body.appendChild(o);
 })();
 """

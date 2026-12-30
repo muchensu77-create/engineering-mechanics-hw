@@ -29,7 +29,7 @@ function buildUnits() {
 }
 buildUnits();
 const unitsIn = t => UNITS.filter(u => u.task === t);
-const unitNo = u => !u.exs.length ? '知' : u.exs.length > 1 ? u.exs[0].nav + '–' + u.exs[u.exs.length - 1].nav.replace('例', '') : u.exs[0].nav;
+const unitNo = u => !u.exs.length ? '知' : u.exs.length > 1 ? (pNum(u.exs[u.exs.length - 1]) - pNum(u.exs[0]) === u.exs.length - 1 ? u.exs[0].nav + '–' + u.exs[u.exs.length - 1].nav.replace('例', '') : u.exs.map((p, i) => i ? p.nav.replace('例', '') : p.nav).join('、')) : u.exs[0].nav;
 const unitName = u => u.exs.length ? TX(u.exs[0].short) + (u.exs.length > 1 ? ` 等 ${u.exs.length} 例` : '') : u.kps.map(id => TX(KP[id].title)).join('、');
 const unitKps = u => u.kps.map(id => TX(KP[id].title)).join('、');
 // 目录里用的一行：题号、例题、知识点
@@ -44,7 +44,7 @@ let UCUR = null;
 
 function unitHTML(u) {
   const t = TASKS.find(x => x.id === u.task), i = UNITS.indexOf(u), prev = UNITS[i - 1], next = UNITS[i + 1];
-  const card = id => { const k = KP[id], o = TASKS.find(x => x.id === k.task); return `<div class="kpc" id="kc-${id}"><h3>${TX(k.title)}${k.task !== u.task ? `<small>${o.no} ${o.name}</small>` : ''}</h3>${kpBody(k, true)}</div>`; };
+  const card = id => { const k = KP[id], o = TASKS.find(x => x.id === k.task); return `<div class="kpc" id="kc-${id}"><h3>${TX(k.title)}${k.task !== u.task ? `<small>${o.no} ${o.name}</small>` : ''}${EXAM.some(e => e[1] === id) ? '<small class="tg">提纲</small>' : ''}</h3>${kpBody(k, true)}</div>`; };
   const solo = !u.exs.length;
   const pn = (q, sm, r) => `<a href="#${q.key}"${r ? ' style="text-align:right"' : ''}><small>${sm}</small>${unitNo(q)} ${unitName(q)}</a>`;
   return `<article class="unit">
